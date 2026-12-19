@@ -21,7 +21,7 @@ Questions and results: [theripper81791@gmail.com](mailto:theripper81791@gmail.co
 
 | Works on the test phone | Does not work | Not tried |
 |---|---|---|
-| Boot, screen, touch, Wi-Fi, SSH over USB, photos (front and rear) | Sound, video recording, calls, texts, mobile data, Bluetooth, fingerprint, auto-rotate | GPS, suspend over long periods, brightness, flashlight |
+| Boot, screen, touch, Wi-Fi, SSH over USB, photos (front and rear), video (laggy, silent) | Sound, calls, texts, mobile data, Bluetooth, fingerprint, auto-rotate | GPS, suspend over long periods, brightness, flashlight |
 
 Calls, texts, mobile data, Bluetooth, fingerprint and rotation are switched off on purpose for now.
 Full status: [Device-Distro Map](../DEVICE_DISTRO_MAP.md).
@@ -93,7 +93,7 @@ The password is `1234`. **Change it at once** with `passwd`: SSH also answers ov
 
 1. Screen and touch. Lock and unlock.
 2. Wi-Fi: connect, restart, check it comes back (it takes about a minute after boot).
-3. Camera: photo with the rear and front camera. Video is expected to freeze.
+3. Camera: photo with the rear and front camera, and a short video. Video lags and has no sound.
 4. `systemctl --failed` should list nothing.
 5. Restart three times. Note any logo that stays or loops, and how long it lasted.
 6. Charging and battery percentage.

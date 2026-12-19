@@ -4,7 +4,7 @@ This is an experimental multi-distro port kit, not a validated daily-driver ROM.
 
 ## 2026-12-19
 
-- Camera photos work on the installed system (front and rear) after moving the sensor hub and autofocus fixes into `common/sparse`. Video recording still freezes.
+- Camera photos work on the installed system (front and rear) after moving the sensor hub and autofocus fixes into `common/sparse`. Video recording works, with lag and no sound.
 - Wi-Fi came back by itself after restarts.
 - `install.sh` also turns off `ofono` and repairs `lxc-net`; no failed services after a restart. No calls, texts or mobile data.
 - The installer waits for the bootloader after flashing stock; `fastboot getvar` calls have a time limit.

@@ -1,0 +1,4 @@
+# Apps allocate camera and codec buffers from these. 70-droidian.rules means to open them but
+# matches KERNEL=="dma_heap/..." which never matches, leaving them root only: video recording
+# then fails with "cannot allocate memory".
+SUBSYSTEM=="dma_heap", KERNEL=="system|system-uncached|mtk_mm|mtk_mm-uncached", MODE="0444"
