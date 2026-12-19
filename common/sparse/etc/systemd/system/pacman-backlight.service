@@ -1,0 +1,9 @@
+[Unit]
+Description=Keep the panel backlight in step with the system
+
+[Service]
+ExecStart=/usr/local/sbin/pacman-backlight.sh
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
