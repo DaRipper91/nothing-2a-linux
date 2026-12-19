@@ -126,7 +126,7 @@ covers release assets too. The owner does the posting.
 | Mobile data | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
 | Bluetooth | 🟥 | 🟥 | ⬜ | ⬜ | ⬜ |
 | Camera photos | 🟩 | 🟩 | ⬜ | ⬜ | ⬜ |
-| Video recording | 🟥 | 🟥 | ⬜ | ⬜ | ⬜ |
+| Video recording | 🟨 laggy, no sound | 🟥 | ⬜ | ⬜ | ⬜ |
 | Location (GNSS) | ⬜ | 🟥 no fix | ⬜ | ⬜ | ⬜ |
 | Sensors and rotation | 🟥 | 🟥 | ⬜ | 🟥 | ⬜ |
 | Fingerprint | 🟥 | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -278,9 +278,11 @@ Every distro needs these. Do them once on Droidian, then reuse.
   files were empty. Android's log showed the server aborting itself because the stabiliser's startup
   overran while the sensor framework waited to be ready: the fault Sailfish fixed with
   `pacman-no-sar.conf`. That and `pacman-pda.conf`, now in `common/sparse`, were added to the
-  installed system: front and rear photos saved (owner). Video still freezes on record: the
-  app's pipeline reports no `droidcamsrc` element, and GStreamer had blacklisted `libgstdroid.so`.
-  Its plugin cache was set aside; recording not yet retried.
+  installed system: front and rear photos saved (owner). Video froze on record until three
+  fixes, then recorded after a restart, with lag and no sound (owner, 2026-12-19): the app loads
+  Android's own audio library ahead of the vendor's older one (`pacman-camera`), a silent
+  microphone stands in for the missing sound card, and the `dma_heap` buffers are readable.
+  Not tried from a freshly built image.
 - **Black screen on start:** seen repeatedly on 2026-12-19: the panel stayed at level 0 because
   a level set before it was ready never reached it. With `pacman-backlight.service` three
   restarts came up lit (owner). Not tried from a freshly built image.
