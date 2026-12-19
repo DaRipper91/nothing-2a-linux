@@ -43,6 +43,20 @@ fi
 for unit in droidian-fpd.service iio-sensor-proxy.service bluebinder.service ofono.service; do
   ln -sf /dev/null "/etc/systemd/system/$unit"
 done
+# Camera app: start it through pacman-camera, or video recording fails.
+cam=/usr/share/applications/droidian-camera.desktop
+if [ -f "$cam" ]; then
+  chmod 755 /usr/local/bin/pacman-camera
+  mkdir -p /usr/local/share/applications
+  sed 's|^Exec=[^ ]*droidian-camera|Exec=/usr/local/bin/pacman-camera|; s|^DBusActivatable=true|DBusActivatable=false|' \
+    "$cam" > /usr/local/share/applications/droidian-camera.desktop
+fi
+# There is no sound card yet, so the real microphone never delivers and a recording stalls.
+# A silent one keeps video recording working. Remove these lines once sound works.
+pa=/etc/pulse/default.pa
+if [ -f "$pa" ] && ! grep -q 'source_name=silent_mic' "$pa"; then
+  printf '\n.nofail\nload-module module-null-source source_name=silent_mic\nset-default-source silent_mic\n.fail\n' >> "$pa"
+fi
 systemctl daemon-reload
 chmod 755 /usr/local/sbin/pacman-wifi.sh /usr/local/sbin/pacman-backlight.sh
 systemctl enable android-odm.mount pacman-modules.service pacman-wifi.service pacman-backlight.service
