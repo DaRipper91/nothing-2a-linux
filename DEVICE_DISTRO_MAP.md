@@ -281,6 +281,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
   installed system: front and rear photos saved (owner). Video still freezes on record: the
   app's pipeline reports no `droidcamsrc` element, and GStreamer had blacklisted `libgstdroid.so`.
   Its plugin cache was set aside; recording not yet retried.
+- **Black screen on start:** seen repeatedly on 2026-12-19: the panel stayed at level 0 because
+  a level set before it was ready never reached it. With `pacman-backlight.service` three
+  restarts came up lit (owner). Not tried from a freshly built image.
 - **Also seen:** SMS, GPS, Glyph, flashlight and vibration untested; the proximity module
   loads but the sensor is untested; first-run setup was rough (the time zone page bug above).
 
