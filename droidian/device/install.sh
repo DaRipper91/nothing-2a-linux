@@ -44,7 +44,7 @@ for unit in droidian-fpd.service iio-sensor-proxy.service bluebinder.service ofo
   ln -sf /dev/null "/etc/systemd/system/$unit"
 done
 systemctl daemon-reload
-chmod 755 /usr/local/sbin/pacman-wifi.sh
-systemctl enable android-odm.mount pacman-modules.service pacman-wifi.service
+chmod 755 /usr/local/sbin/pacman-wifi.sh /usr/local/sbin/pacman-backlight.sh
+systemctl enable android-odm.mount pacman-modules.service pacman-wifi.service pacman-backlight.service
 sync
 echo "installed for kernel $V; reboot the phone"
