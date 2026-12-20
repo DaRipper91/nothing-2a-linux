@@ -5,7 +5,7 @@ This is an experimental multi-distro port kit, not a validated daily-driver ROM.
 ## 2026-12-20
 
 - Brightness works (screen and slider). Suspend works with the screen off and the cable out; sound and Wi-Fi return after waking. Long sleeps and battery drain while asleep are untested.
-- Charging and the battery gauge work (tested with a discharge log). The 8 GB system disk filled up on the test phone; cleared the apt cache and journal, and noted a larger image as a to-do.
+- Charging and the battery gauge work (tested with a discharge log). The 8 GB system disk filled up on the test phone; cleared the apt cache and journal, and found the installer already has a grow step (Step 10, `grow-system.py`) that testers should run after the first boot. It has not been run on the test phone yet.
 - The earpiece plays sound (owner). USB-C headphones are untested. The volume keys work (tested after a fresh restart: the volume bar shows and the level changes in steps of about 6%).
 - Sound worked for the first time, set up by hand on the test phone: speaker and microphone. It needs a patched audio module (`34-build-audio.sh`), four drivers and the audio DSP settings turned off. `pacman-sound.service` does this at startup, with a crash guard; after installing it and restarting the test phone, sound came up by itself, and video recording has sound, with slight lag.
 

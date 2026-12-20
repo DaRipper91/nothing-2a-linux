@@ -32,7 +32,10 @@ unplug, press the power button, and press it again to wake. Sound, Wi-Fi and ser
 **Known issue: the system disk is small.** The installer makes an 8 GB system image, and a fresh install with
 Firefox, the Flatpak apps and some camera videos fills it (the test phone hit 100% with 2.9 MB free). When it
 is full, apps fail in odd ways. To free space: `sudo apt-get clean`, `sudo journalctl --vacuum-size=100M`,
-and delete videos in `~/Videos`. A larger image is on the to-do list.
+and delete videos in `~/Videos`. To make the disk bigger, run the installer's **Step 10, Grow system storage**,
+once the first boot has worked (or `sudo python3 grow-system.py` from `common/installer/` on the phone). It grows
+the system while the phone runs and leaves 8 GB of the data partition free. It has not been run on the test phone
+yet, so please tell us how it goes.
 Full status: [Device-Distro Map](../DEVICE_DISTRO_MAP.md).
 
 The image you were sent was built from this repository and has been booted **once**, on the test
@@ -91,6 +94,7 @@ python3 common/installer/tui.py
 5. The first start installs the fixes and restarts once. Allow 25 minutes. Do not pull the cable.
    The screen may stay black during this first start: the fix for that is installed during it. Wait.
    If it is still black after the restart, press power once or twice and report it.
+6. When the phone is up, run **Step 10, Grow system storage**, so the system is not stuck at 8 GB.
 
 If anything stops with an error, **do not improvise a flash**. Keep the log the installer names
 (under `workshop/logs/`) and ask.
