@@ -54,4 +54,6 @@ Ubuntu Touch keeps its own, slightly different copies of the loader and Wi-Fi fi
   loading (the saved console log ends in `mt6886_afe`). `snd_soc_mt6886_afe`,
   `mt6886-mt6368`, `adsp_v1` and `adsp_v2` are blacklisted today (see `sparse/etc/modprobe.d/pacman.conf`),
   and `pacman-modules.sh` skips every audio module. By hand on 2026-12-15, `snd-soc-mtk-common` and
-  `snd-soc-tfa98xx` loaded without trouble; the AFE and machine driver were not tried.
+  `snd-soc-tfa98xx` loaded without trouble; the AFE and machine driver were not tried. Since
+  2026-12-20 `pacman-sound.service` loads all four by name, only with the patched audio module
+  (`patches/audio-dsp-no-buffer.patch`) and with a crash guard. It has run on Droidian only.
