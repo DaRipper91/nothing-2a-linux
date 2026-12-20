@@ -2,14 +2,15 @@
 # Runs once, on the phone, on the first start of a freshly built image.
 # Installs the drivers and fixes, grows userdata to fill the phone, then restarts.
 # A failed step is logged and the start continues, so SSH still gets installed for debugging.
-d=/var/lib/pacman-install
-log=/var/log/pacman-firstboot.log
+d=${PACMAN_INSTALL_DIR:-/var/lib/pacman-install}
+log=${PACMAN_FIRSTBOOT_LOG:-/var/log/pacman-firstboot.log}
 exec >>"$log" 2>&1
 failed=
 step() {
   echo "== $1"
   shift
   "$@" || { echo "FAILED (exit $?)"; failed=1; }
+  sync   # keep the log if the next step crashes the phone
 }
 
 # The developer tools are packages that the restart below installs; they add the SSH server.
@@ -29,9 +30,20 @@ if [ -f "$d/keys-only" ]; then
 fi
 
 # install.sh reads the stock module list, so wait for the Android partitions.
-i=0
-while [ ! -f /android/vendor_dlkm/lib/modules/modules.load ] && [ "$i" -lt 60 ]; do sleep 2; i=$((i + 1)); done
-step "drivers and fixes" sh "$d/install.sh"
+# The attempt is recorded before it is made: if it crashes the phone, the next boot skips it and
+# still finishes, so SSH comes up with the log instead of the phone looping.
+if [ -e "$d/drivers.tried" ]; then
+  echo "== drivers and fixes SKIPPED: the last attempt did not finish. Run: sudo sh $d/install.sh"
+  failed=1
+else
+  : > "$d/drivers.tried"
+  sync
+  i=0
+  while [ ! -f "${PACMAN_MODULES_LOAD:-/android/vendor_dlkm/lib/modules/modules.load}" ] && [ "$i" -lt 60 ]; do
+    sleep 2; i=$((i + 1))
+  done
+  step "drivers and fixes" sh "$d/install.sh"
+fi
 # The image is built small. The startup image cannot grow it on this phone's storage.
 step "grow userdata" python3 "$d/grow-userdata.py"
 

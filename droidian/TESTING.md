@@ -26,8 +26,10 @@ Questions and results: [theripper81791@gmail.com](mailto:theripper81791@gmail.co
 Calls, texts, mobile data, Bluetooth, fingerprint and rotation are switched off on purpose for now.
 Full status: [Device-Distro Map](../DEVICE_DISTRO_MAP.md).
 
-The image you were sent was built from this repository and **has not been booted**. The camera
-fix in it was tried on an installed phone, not on a fresh image.
+The image you were sent was built from this repository and has been booted **once**, on the test
+phone, by writing only `userdata`. The full install from stock that you will run has not been tried,
+and the camera fix has not been rechecked on a fresh image. An earlier build of this image looped on
+its first start; if yours does, hold Volume Down + Power and report it.
 
 ## You need
 
