@@ -100,6 +100,8 @@ The password is `1234`. **Change it at once** with `passwd`: SSH also answers ov
 3. Camera: photo with the rear and front camera, and a short video. Video lags and has no sound.
 4. `systemctl --failed` should list nothing.
 5. Restart three times. Note any logo that stays or loops, and how long it lasted.
+   **Known issue:** one of three restarts on the test phone stayed on the Droidian logo while
+   shutting down. Holding Power for about 10 seconds recovered it. The cause is not known.
 6. Charging and battery percentage.
 
 Do **not** load sound drivers (`snd_soc_mt6886_afe`, `mt6886-mt6368`, `adsp_v1`, `adsp_v2`):
