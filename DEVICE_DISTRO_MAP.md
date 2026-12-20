@@ -121,12 +121,12 @@ covers release assets too. The owner does the posting.
 | Touch | 🟨 | 🟩 | 🟩 | 🟩 | ⬜ |
 | Wi-Fi | 🟩 | 🟩 | 🟩 | 🟩 | ⬜ |
 | SSH over USB | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
-| Sound | 🟥 | 🟥 | 🟥 | 🟥 | ⬜ |
+| Sound | 🟨 speaker and mic | 🟥 | 🟥 | 🟥 | ⬜ |
 | Calls | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
 | Mobile data | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
 | Bluetooth | 🟥 | 🟥 | ⬜ | ⬜ | ⬜ |
 | Camera photos | 🟩 | 🟩 | ⬜ | ⬜ | ⬜ |
-| Video recording | 🟨 laggy, no sound | 🟥 | ⬜ | ⬜ | ⬜ |
+| Video recording | 🟨 slight lag | 🟥 | ⬜ | ⬜ | ⬜ |
 | Location (GNSS) | ⬜ | 🟥 no fix | ⬜ | ⬜ | ⬜ |
 | Sensors and rotation | 🟥 | 🟥 | ⬜ | 🟥 | ⬜ |
 | Fingerprint | 🟥 | ⬜ | ⬜ | ⬜ | ⬜ |
