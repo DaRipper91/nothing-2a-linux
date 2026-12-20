@@ -10,6 +10,7 @@ This is an experimental multi-distro port kit, not a validated daily-driver ROM.
 - The installer waits for the bootloader after flashing stock; `fastboot getvar` calls have a time limit.
 - Sailfish and FuriOS preparation no longer needs a parked Droidian install (not yet run on a phone).
 - Added a testing guide for outside testers.
+- The installer picks the Phone (2a) among connected devices and never sends anything to another phone; menu entry 3 can also restart into fastbootd, recovery or the system (not yet run on a phone).
 - The installer no longer waits 25 minutes on an image that does not have its SSH key; it says how to log in (not yet seen on a phone).
 
 ## 2026-12-14

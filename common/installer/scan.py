@@ -102,8 +102,9 @@ def scan(run=core.run, listening=firstboot.listening, release=read_release, bann
     result = {"mode": phone.detect(run, listening), "system": None, "detail": "", "guess": [],
               "seen": ""}
     mode = result["mode"]
-    if mode in ("android", "recovery") and phone.is_2a(run) is False:
-        result["detail"] = "That device is not a Nothing Phone (2a)"
+    note = phone.ignored_note(run)
+    if note and mode == "none":
+        result["detail"] = note
         return result
     if mode == "android":
         result["system"], result["detail"] = android_system(run)
