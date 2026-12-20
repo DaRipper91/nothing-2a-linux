@@ -21,9 +21,14 @@ Questions and results: [theripper81791@gmail.com](mailto:theripper81791@gmail.co
 
 | Works on the test phone | Does not work | Not tried |
 |---|---|---|
-| Boot, screen, touch, Wi-Fi, SSH over USB, photos (front and rear), video with sound (slight lag), speaker, earpiece, microphone and volume keys | Calls, texts, mobile data, Bluetooth, fingerprint, auto-rotate | GPS, suspend over long periods, brightness, flashlight, USB-C headphones |
+| Boot, screen, touch, Wi-Fi, SSH over USB, photos (front and rear), video with sound (slight lag), speaker, earpiece, microphone, volume keys, charging and battery gauge | Calls, texts, mobile data, Bluetooth, fingerprint, auto-rotate | GPS, suspend over long periods, brightness, flashlight, USB-C headphones |
 
 Calls, texts, mobile data, Bluetooth, fingerprint and rotation are switched off on purpose for now.
+
+**Known issue: the system disk is small.** The installer makes an 8 GB system image, and a fresh install with
+Firefox, the Flatpak apps and some camera videos fills it (the test phone hit 100% with 2.9 MB free). When it
+is full, apps fail in odd ways. To free space: `sudo apt-get clean`, `sudo journalctl --vacuum-size=100M`,
+and delete videos in `~/Videos`. A larger image is on the to-do list.
 Full status: [Device-Distro Map](../DEVICE_DISTRO_MAP.md).
 
 The image you were sent was built from this repository and has been booted **once**, on the test

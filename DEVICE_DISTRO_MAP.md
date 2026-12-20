@@ -250,7 +250,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
   that survived a restart. Not yet run: the full route from stock Nothing OS. After the erase
   the setup wizard's Wi-Fi page connected the phone (wlan0 connected, 10 h up). 2026-12-19: Wi-Fi came back by
   itself after two restarts (one after offline updates, one by the owner), connected about 60 s
-  into the boot and passed a ping over `wlan0`. Touch, charging, the lock screen and Wi-Fi work (owner). Camera: the
+  into the boot and passed a ping over `wlan0`. Touch, charging, the lock screen and Wi-Fi work (owner). Battery tested 2026-12-20: the gauge reads, the status flips to Discharging when unplugged and Charging when plugged in (about 1.3 A), and the level fell 1% in 15 minutes of light use. Camera: the
   kernel shows `/dev/video*` and `/dev/media0`-`4`, nothing tried. No sound card: the
   `mt6368-sound` "-517" error at boot is only a deferred probe and cleared; `snd_soc_mt6886_afe`
   and `mt6886-mt6368` stay blacklisted (they crashed a kernel before), `adsp_v1`/`adsp_v2` too.
@@ -281,7 +281,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
   kernel has USB audio built in. The volume keys work (a volume bar shows and the level changes). `adsp-v2` stays off.
 - **Next step:** flash the image with sound and check it from clean; then the full route from stock Nothing OS.
 - **All steps left:** A, B, C, D, E; flash the newest image;
-  test charging, battery, brightness, suspend, headphones; known-issues page; release. Calls and data are optional and untestable without a SIM.
+  test brightness, suspend, headphones; make the system image larger (the 8 GB one fills up); known-issues page; release. Calls and data are optional and untestable without a SIM.
 - **Estimate:** not re-estimated since sound started working.
 
 - **Camera:** 2026-12-19, the Droidian Camera app showed a black screen. Android's

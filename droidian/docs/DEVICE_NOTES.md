@@ -61,6 +61,12 @@ Also: `mtk_gpufreq_mt6835` auto-loads ahead of the mt6886 one and is blacklisted
 - The default password is `1234`. Change it.
 - `vendor_boot` built with the new module list has not been flashed yet. The tested image had the four modules appended by hand.
 
+## Battery and storage (2026-12-20)
+
+- Battery: `/sys/class/power_supply/battery` reports capacity, voltage and current. Unplugged: `Discharging`, `usb` offline, 120 to 160 mA idle with spikes to about 1.3 A under load. Plugged in: `Charging` at about 1.3 A from a wall charger. Quirks: `charge_full_design` reads 499000 against 4998000 for `charge_full` (a missing digit in the driver), and `primary_chg` says Full while `battery` says Charging at 100%.
+- The kernel log is flooded with `mt6375_adc_read_channel` lines, many per second.
+- Storage: the root disk is the installer's 8 GB `rootfs.img` on the data partition. A fresh install reached 100% (2.9 MB free) with a 707 MB apt cache, an 820 MB journal, Flatpak apps (1.6 GB) and a camera video. Cleared with `apt-get clean` and `journalctl --vacuum-size=100M`. The installer should create a larger image.
+
 ## Hardware checklist
 
 What works, what is broken and what is left: [Device-Distro Map](../../DEVICE_DISTRO_MAP.md#feature-test-matrix).
