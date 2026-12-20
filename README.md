@@ -293,7 +293,7 @@ Flashing the kernel is not enough on its own: the phone boots but the screen sta
    DRY_RUN=0 ./scripts/55-device-fixes.sh
    ```
 
-`55-device-fixes.sh` collects fixes that were first applied by hand on the test phone; the script itself has not yet been run against a device (its `install.sh` was run by hand on 2026-12-19). Sound (speaker, earpiece and built-in microphone) works on the test phone: it needs the audio module from `34-build-audio.sh`, and `pacman-sound.service` loads the drivers at startup. Headphones and volume keys are untested. See [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md) for what each fix does.
+`55-device-fixes.sh` collects fixes that were first applied by hand on the test phone; the script itself has not yet been run against a device (its `install.sh` was run by hand on 2026-12-19). Sound (speaker, earpiece and built-in microphone) works on the test phone: it needs the audio module from `34-build-audio.sh`, and `pacman-sound.service` loads the drivers at startup. Headphones are untested, and the volume keys do nothing yet. See [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md) for what each fix does.
 
 ### 7) Wi-Fi and Bluetooth
 
