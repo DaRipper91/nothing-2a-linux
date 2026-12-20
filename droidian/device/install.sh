@@ -24,6 +24,8 @@ chmod 755 /usr/local/sbin/pacman-modules.sh
 sync
 sed 's/\.ko$//' /android/vendor_dlkm/lib/modules/modules.load > /etc/pacman-modules.list
 depmod "$V"
+# Takes up the settings defaults in sparse/ (see zz_pacman.gschema.override).
+glib-compile-schemas /usr/share/glib-2.0/schemas
 # The setup wizard's time zone page is wider than the screen and hides its Next button (seen on every
 # flash). Skip it; the time zone can be set in Settings. A package update may restore the original file,
 # so this runs again whenever the fixes are installed.

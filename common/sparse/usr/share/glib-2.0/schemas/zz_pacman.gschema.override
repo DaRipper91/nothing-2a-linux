@@ -1,0 +1,5 @@
+# Keep system and user services running with the screen off. Frozen services stay frozen during a
+# restart, and the system manager then waits forever on a helper it starts inside a frozen group.
+# Apps are still suspended.
+[org.adishatz.Mps]
+suspend-services=false
