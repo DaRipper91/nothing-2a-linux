@@ -278,10 +278,10 @@ Every distro needs these. Do them once on Droidian, then reuse.
   playback started; it is patched (`common/patches/audio-dsp-no-buffer.patch`), and
   `pacman-sound.service` loads the drivers at startup. Seen after one restart. The earpiece also works
   (owner, 2026-12-20). Headphones (USB-C only; the phone has no jack, Bluetooth is off) are untested; the
-  kernel has USB audio built in. The volume keys are seen by the kernel but do nothing in the desktop (cause not found); setting the volume by command works. `adsp-v2` stays off.
+  kernel has USB audio built in. The volume keys work (a volume bar shows and the level changes). `adsp-v2` stays off.
 - **Next step:** flash the image with sound and check it from clean; then the full route from stock Nothing OS.
 - **All steps left:** A, B, C, D, E; flash the newest image;
-  test charging, battery, brightness, suspend, headphones; fix the volume keys; known-issues page; release. Calls and data are optional and untestable without a SIM.
+  test charging, battery, brightness, suspend, headphones; known-issues page; release. Calls and data are optional and untestable without a SIM.
 - **Estimate:** not re-estimated since sound started working.
 
 - **Camera:** 2026-12-19, the Droidian Camera app showed a black screen. Android's
