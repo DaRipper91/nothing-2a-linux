@@ -4,7 +4,7 @@ This is an experimental multi-distro port kit, not a validated daily-driver ROM.
 
 ## 2026-12-19
 
-- Video recording froze on a freshly flashed image because the default microphone did not stay on the silent one. The camera wrapper now asks for it (the wrapper change is not yet tried on a phone).
+- Video recording froze on a freshly flashed image because the default microphone did not stay on the silent one. The camera wrapper now asks for it (recording works with the new wrapper on the test phone, with lag at the start).
 - A freshly flashed clean image looped: the first start crashed before saving its files and reran on every boot. Driver blocklists are now written and saved first, and a failed driver step is skipped on the next boot. The rebuilt image started cleanly on the test phone; the skip itself has only run in a test.
 - Camera photos work on the installed system (front and rear) after moving the sensor hub and autofocus fixes into `common/sparse`. Video recording works, with lag and no sound.
 - Wi-Fi came back by itself after restarts.
