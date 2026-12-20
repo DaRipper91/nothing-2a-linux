@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 60-build-userdata.sh — build Droidian's userdata image on the computer.
 # Writes only into $WORK_ROOT/build/droidian. It does not touch the phone and needs no root.
-# The image has not been booted on a phone yet.
+# A build with no password has been booted once, by writing only userdata.
 # Optional: PASSWORD_HASH (from "openssl passwd -6"), SSH_KEYS (a file of public keys),
 # SSH=off to leave out the developer tools that provide the SSH server,
 # SSH_PASSWORD=off to accept SSH keys only.

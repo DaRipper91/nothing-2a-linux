@@ -4,7 +4,7 @@ This is an experimental multi-distro port kit, not a validated daily-driver ROM.
 
 ## 2026-12-19
 
-- A freshly flashed clean image looped: the first start crashed before saving its files and reran on every boot. Driver blocklists are now written and saved first, and a failed driver step is skipped on the next boot (not yet seen on a phone).
+- A freshly flashed clean image looped: the first start crashed before saving its files and reran on every boot. Driver blocklists are now written and saved first, and a failed driver step is skipped on the next boot. The rebuilt image started cleanly on the test phone; the skip itself has only run in a test.
 - Camera photos work on the installed system (front and rear) after moving the sensor hub and autofocus fixes into `common/sparse`. Video recording works, with lag and no sound.
 - Wi-Fi came back by itself after restarts.
 - `install.sh` also turns off `ofono` and repairs `lxc-net`; no failed services after a restart. No calls, texts or mobile data.
