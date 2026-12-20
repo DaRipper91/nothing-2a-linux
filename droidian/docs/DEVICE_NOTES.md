@@ -67,6 +67,14 @@ Also: `mtk_gpufreq_mt6835` auto-loads ahead of the mt6886 one and is blacklisted
 - The kernel log is flooded with `mt6375_adc_read_channel` lines, many per second.
 - Storage: the root disk is the installer's 8 GB `rootfs.img` on the data partition. A fresh install reached 100% (2.9 MB free) with a 707 MB apt cache, an 820 MB journal, Flatpak apps (1.6 GB) and a camera video. Cleared with `apt-get clean` and `journalctl --vacuum-size=100M`. The installer should create a larger image.
 
+## Brightness and suspend (2026-12-20)
+
+- Brightness: the backlight is `/sys/class/leds/lcd-backlight` (`max_brightness` 4095); there is no `/sys/class/backlight` device. Writing 25%, 50% and 100% changed the screen, and the pull-down slider works (owner).
+- Suspend: only `s2idle` exists (`/sys/power/mem_sleep`). The RTC (`mt6685-rtc`) can wake it with `wakealarm` once `device/power/wakeup` is `enabled`; the power button also wakes it.
+- What blocks sleep: with the cable in, `clkchk` lists `usb_ck`, `ssusb_xhci_ck`, `univpll` and `perao_usb_*` and fails the `noirq` stage (`pdchk` can fail it too); with the screen on, it lists `mm_smi_common` and `mminfra_gce*`. Both return -1 and the kernel stays awake, harmlessly.
+- Result: cable out, screen off via the power button, sleep on the first try; woke on the power button after 14 s; Wi-Fi, `pacman-sound.service` and a played tone all came back, with no restart.
+- Not tested: long sleeps, battery drain while asleep, wake by a call or notification.
+
 ## Hardware checklist
 
 What works, what is broken and what is left: [Device-Distro Map](../../DEVICE_DISTRO_MAP.md#feature-test-matrix).
