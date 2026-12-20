@@ -13,6 +13,15 @@ for f in "$here"/wifi-bt/*.ko; do
 done > /etc/modprobe.d/pacman-wifi.conf
 sync
 if [ -d "$here/modules/$V" ]; then mkdir -p /usr/lib/modules && cp -r "$here/modules/$V" /usr/lib/modules/; fi
+# Sound needs an audio module rebuilt by 34-build-audio.sh. pacman-sound.sh loads the drivers only
+# while the installed file matches this checksum.
+dsp=/usr/lib/modules/$V/kernel/sound/soc/mediatek/audio_dsp/snd-soc-audiodsp-common.ko
+sound=/etc/pacman-sound.enabled
+rm -f "$sound" /var/lib/pacman-sound.loading
+if [ -f "$here/audio/snd-soc-audiodsp-common.ko" ] && [ -f "$dsp" ]; then
+  cp "$here/audio/snd-soc-audiodsp-common.ko" "$dsp"
+  sha256sum "$dsp" > "$sound"
+fi
 if [ -d "$here/mali" ]; then mkdir -p "/usr/lib/modules/$V/extra" && cp "$here"/mali/*.ko "/usr/lib/modules/$V/extra/"; fi
 # Wi-Fi and Bluetooth are not in the kernel package; pacman-wifi.service loads them.
 if [ -d "$here/wifi-bt" ]; then
@@ -62,14 +71,17 @@ if [ -f "$cam" ]; then
   sed 's|^Exec=[^ ]*droidian-camera|Exec=/usr/local/bin/pacman-camera|; s|^DBusActivatable=true|DBusActivatable=false|' \
     "$cam" > /usr/local/share/applications/droidian-camera.desktop
 fi
-# There is no sound card yet, so the real microphone never delivers and a recording stalls.
-# A silent one keeps video recording working. Remove these lines once sound works.
+# Without a sound card the real microphone never delivers and a recording stalls, so a silent one is
+# loaded too. It is the default only when this install has no sound.
 pa=/etc/pulse/default.pa
-if [ -f "$pa" ] && ! grep -q 'source_name=silent_mic' "$pa"; then
-  printf '\n.nofail\nload-module module-null-source source_name=silent_mic\nset-default-source silent_mic\n.fail\n' >> "$pa"
+if [ -f "$pa" ]; then
+  grep -q 'source_name=silent_mic' "$pa" ||
+    printf '\n.nofail\nload-module module-null-source source_name=silent_mic\n.fail\n' >> "$pa"
+  sed -i '/^set-default-source silent_mic$/d' "$pa"
+  [ -f "$sound" ] || sed -i '/^load-module module-null-source source_name=silent_mic$/a set-default-source silent_mic' "$pa"
 fi
 systemctl daemon-reload
-chmod 755 /usr/local/sbin/pacman-wifi.sh /usr/local/sbin/pacman-backlight.sh
-systemctl enable android-odm.mount pacman-modules.service pacman-wifi.service pacman-backlight.service
+chmod 755 /usr/local/sbin/pacman-wifi.sh /usr/local/sbin/pacman-backlight.sh /usr/local/sbin/pacman-sound.sh
+systemctl enable android-odm.mount pacman-modules.service pacman-wifi.service pacman-backlight.service pacman-sound.service
 sync
 echo "installed for kernel $V; reboot the phone"

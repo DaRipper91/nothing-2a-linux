@@ -14,7 +14,7 @@ agents and do not apply to you. Its **Safety** rules do.
 - Never touch `preloader`, `lk`, `nvram`, `nvdata`, `nvcfg`, `protect1`, `protect2`, `proinfo`
   or `persist`. Never edit an IMEI or use another phone's files.
 - Check the **Stop here** list in `TESTING.md` with the tester first. If one applies, say so and stop.
-- Do not load sound drivers.
+- Do not load sound drivers by hand; `pacman-sound.service` does it.
 - When something fails, collect evidence first. Do not try fixes by flashing.
 - Do not push to the repository or open issues unless the tester asks.
 - Say what you ran and what you saw. Do not call something working because it was expected to.
