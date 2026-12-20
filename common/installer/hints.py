@@ -9,8 +9,9 @@ ACTIONS = [
      "Looks for adb, fastboot and the other tools, and what the phone answers. Writes nothing. Start here."),
     ("scan", "Scan the phone", SAFE, None,
      "Works out which system is on the phone so the right install mode is marked. You can correct it."),
-    ("ready", "Get the phone ready", REBOOT, None,
-     "Finds the phone's mode and restarts it into the bootloader after asking. Unplug other phones first."),
+    ("ready", "Restart the phone (bootloader and other modes)", REBOOT, None,
+     "Finds the Phone (2a), ignoring other devices, and restarts it into the bootloader, fastbootd, "
+     "recovery or the system after asking."),
     ("files", "Check downloaded files", SAFE, None,
      "Checks every firmware, distro and startup file against its checksum."),
     ("plan", "Show the install plan", SAFE, None,
@@ -29,7 +30,7 @@ ACTIONS = [
 
 CHEAT_SHEET = [
     "Order for a first install:",
-    "  check computer, check files, set password, build, get the phone ready,",
+    "  check computer, check files, set password, build, restart into the bootloader,",
     "  install (dry run first), watch, then make the system bigger.",
     "",
     "Buttons:",

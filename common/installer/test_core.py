@@ -134,10 +134,15 @@ assert not firstboot.watch(1, said.append, lambda h, p: False, lambda s: None, l
 assert firstboot.watch(1, said.append, lambda h, p: p == 22, lambda s: None, lambda: 0, lambda: True)
 logins = iter([False, False, True])
 assert firstboot.watch(1, said.append, lambda h, p: p == 22, lambda s: None, lambda: 0, lambda: next(logins))
+# SSH up but the key never accepted: give up with None, well before the full wait.
+times = iter(range(0, 10 ** 6, 100))
+assert firstboot.watch(25, said.append, lambda h, p: p == 22, lambda s: None, lambda: next(times),
+                       lambda: False) is None
 
 def state(fast="", adb="", userspace="no", device="", ssh=False):
     return (fake({"fastboot devices": fast, "adb devices": "List of devices attached\n" + adb,
                   "fastboot getvar is-userspace": f"is-userspace: {userspace}\n",
+                  "adb -s x shell getprop ro.product.device": device,
                   "adb shell getprop ro.product.device": device}),
             lambda host, port: ssh and port == 22)
 
@@ -169,6 +174,30 @@ said = []                                      # still answering: the login was 
 assert not modes.to_bootloader(*state(ssh=True), ask=lambda q: "y", say=said.append,
                                call=sent.append, wait=lambda: False, sleep=lambda s: None)
 assert any("refused" in line for line in said)
+
+import os
+# The computer has another phone on adb as well: only the 2a is picked and pinned.
+two = fake({"adb devices": "List of devices attached\np\tdevice\nn\tdevice\n",
+            "adb -s p shell getprop ro.product.device": "blazer\n",
+            "adb -s n shell getprop ro.product.device": "Pacman\n",
+            "adb shell getprop ro.product.device": "Pacman\n"})
+quiet = lambda host, port: False
+assert modes.detect(two, quiet) == "android" and os.environ["ANDROID_SERIAL"] == "n"
+assert modes.ignored_note(two).startswith("Ignoring blazer")
+pixel = dict(adb="x\tdevice\n", device="blazer\n")
+assert modes.detect(*state(**pixel)) == "none" and "ANDROID_SERIAL" not in os.environ
+assert modes.detect(*state(ssh=True, **pixel)) == "linux"
+for where, command in (("recovery", ["adb", "reboot", "recovery"]),
+                       ("fastbootd", ["adb", "reboot", "fastboot"]), ("system", ["adb", "reboot"])):
+    sent.clear()
+    assert modes.restart(where, two, quiet, ask=lambda q: "y", say=lambda t: None, call=sent.append)
+    assert sent == [command] and os.environ["ANDROID_SERIAL"] == "n"
+sent.clear()
+assert not modes.restart("recovery", *state(**pixel), ask=lambda q: "y", say=lambda t: None,
+                         call=sent.append) and not sent
+assert not modes.restart("system", two, quiet, ask=lambda q: "n", say=lambda t: None,
+                         call=sent.append) and not sent
+modes.target(None)
 
 assert scan.from_release('ID=sailfishos\nNAME="Sailfish OS"\n') == "sailfish"
 assert scan.from_release("ID=droidian\nID_LIKE=debian\n") == "droidian"

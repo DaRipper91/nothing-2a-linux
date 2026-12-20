@@ -10,6 +10,8 @@ import core
 PHONE = "10.15.19.82"
 RESCUE = "192.168.2.15"   # the startup image's telnet shell, offered when it cannot boot
 HERE = Path(__file__).resolve().parent
+# How long SSH may answer while refusing the installer's key before we stop waiting for it.
+KEY_GRACE = 240
 
 
 def key_path(root=None):
@@ -81,20 +83,29 @@ def key_login_works(root=None):
 
 def watch(minutes=25, say=print, listening=listening, sleep=time.sleep, clock=time.monotonic,
           login=key_login_works):
-    """Report what answers over USB until SSH comes up. Returns True when it does."""
-    last = None
+    """Report what answers over USB until SSH comes up.
+
+    True when the key login works. None when SSH is up but keeps refusing the key, as an image
+    built elsewhere (without this computer's key) does. False when nothing answered.
+    """
+    last = since = None
     end = clock() + minutes * 60
     while clock() < end:
         if listening(PHONE, 22):
             if login():
                 say("SSH answers and the key login works.")
                 return True
+            since = clock() if since is None else since
+            if clock() - since >= KEY_GRACE:
+                say("SSH answers, but does not accept this computer's key.")
+                return None
             state = "SSH answers, but the key login is not ready yet (first start is still running)."
             if state != last:
                 say(f"{time.strftime('%H:%M:%S')}  {state}")
                 last = state
             sleep(5)
             continue
+        since = None
         if listening(RESCUE, 23):
             state = f"The startup image could not boot. Its shell is at: telnet {RESCUE}"
         else:

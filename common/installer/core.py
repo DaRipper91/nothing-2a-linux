@@ -59,7 +59,7 @@ def check_phone(run=run):
             return False, msgs + ["The bootloader is locked. It must be unlocked first (this erases the phone)."]
         return True, msgs + ["Bootloader is unlocked."]
     if run(["adb", "get-state"]).strip() in ("device", "recovery"):
-        return False, ["Phone is in Android or recovery. Restart it into the bootloader: adb reboot bootloader"]
+        return False, ["Phone is in Android or recovery. Use 'Restart the phone' in the menu: it picks the 2a."]
     return False, ["No phone seen. Power it off, hold Volume Down + Power, then connect USB."]
 
 

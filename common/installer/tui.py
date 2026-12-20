@@ -31,7 +31,13 @@ def check_computer():
     for tool, found in core.check_tools():
         lines.append(f"  {tool}: {'found' if found else 'MISSING'}")
     lines.append("")
-    lines += core.check_phone()[1]
+    mode = phone.detect()
+    note = phone.ignored_note()
+    lines += [note] if note else []
+    if mode in ("bootloader", "fastbootd"):
+        lines += core.check_phone()[1]
+    else:
+        lines.append(phone.MODES[mode])
     return lines
 
 
@@ -68,9 +74,19 @@ def look(win):
 
 def phone_mode():
     def work():
-        system = scan.recall()[0]
-        ready = phone.to_bootloader(default_user=scan.USERS.get(system, "droidian"))
-        return ["The phone is ready to install." if ready else "The phone is not in the bootloader."]
+        user = scan.USERS.get(scan.recall()[0], "droidian")
+        print("Restart the phone into:")
+        for number, (_, text, _) in enumerate(phone.TARGETS, 1):
+            print(f"  {number}. {text}")
+        choice = input("Number [1]: ").strip() or "1"
+        if choice not in [str(n) for n in range(1, len(phone.TARGETS) + 1)]:
+            return ["Nothing was sent: not one of the numbers."]
+        where = phone.TARGETS[int(choice) - 1][0]
+        if where == "bootloader":
+            ready = phone.to_bootloader(default_user=user)
+            return ["The phone is ready to install." if ready else "The phone is not in the bootloader."]
+        sent = phone.restart(where, default_user=user)
+        return ["The restart command was sent." if sent else "Nothing was sent."]
     return outside_menu(work)
 
 
@@ -188,7 +204,13 @@ def grow(distro):
 def follow(distro):
     if "image" not in distro:
         return ["Watching is not set up for this distro."]
-    if not firstboot.watch():
+    up = firstboot.watch()
+    if up is None:
+        return ["The phone started and SSH is running, but this image does not have this",
+                "computer's key, so the automatic check was skipped. Log in yourself:",
+                f"    ssh droidian@{firstboot.PHONE}",
+                "The password is 1234 unless the image was built with another. Change it with passwd."]
+    if not up:
         return ["The phone did not answer. Note what the screen shows.",
                 "Then choose 'Watch the phone and check it' again, or repair the startup files."]
     ok, output = firstboot.check_phone_system()
