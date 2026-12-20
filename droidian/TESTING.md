@@ -21,9 +21,13 @@ Questions and results: [theripper81791@gmail.com](mailto:theripper81791@gmail.co
 
 | Works on the test phone | Does not work | Not tried |
 |---|---|---|
-| Boot, screen, touch, Wi-Fi, SSH over USB, photos (front and rear), video with sound (slight lag), speaker, earpiece, microphone, volume keys, charging and battery gauge | Calls, texts, mobile data, Bluetooth, fingerprint, auto-rotate | GPS, suspend over long periods, brightness, flashlight, USB-C headphones |
+| Boot, screen, touch, Wi-Fi, SSH over USB, photos (front and rear), video with sound (slight lag), speaker, earpiece, microphone, volume keys, charging, battery gauge, brightness and suspend (screen off, cable out) | Calls, texts, mobile data, Bluetooth, fingerprint, auto-rotate | GPS, suspend over long periods, flashlight, USB-C headphones |
 
 Calls, texts, mobile data, Bluetooth, fingerprint and rotation are switched off on purpose for now.
+
+**Suspend only works with the screen off and the USB cable out.** A lit screen or a plugged cable keeps clocks
+running and the kernel refuses to sleep (`clkchk`, `pdchk` in the log). So SSH over USB cannot survive a sleep:
+unplug, press the power button, and press it again to wake. Sound, Wi-Fi and services come back by themselves.
 
 **Known issue: the system disk is small.** The installer makes an 8 GB system image, and a fresh install with
 Firefox, the Flatpak apps and some camera videos fills it (the test phone hit 100% with 2.9 MB free). When it
