@@ -77,6 +77,8 @@ python3 common/installer/tui.py
    not been tried from this guide. Each script asks you to type `YES`. **This erases the phone.** It writes slot A,
    `userdata` and the logical partitions, never `preloader` or `lk`.
 5. The first start installs the fixes and restarts once. Allow 25 minutes. Do not pull the cable.
+   The screen may stay black during this first start: the fix for that is installed during it. Wait.
+   If it is still black after the restart, press power once or twice and report it.
 
 If anything stops with an error, **do not improvise a flash**. Keep the log the installer names
 (under `workshop/logs/`) and ask.
