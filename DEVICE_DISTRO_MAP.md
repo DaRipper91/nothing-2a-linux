@@ -187,7 +187,8 @@ These need an on-screen keyboard such as `wvkbd` or `squeekboard`, and gestures 
 | Sway | Needs the wlroots libhybris fork | Good candidate, light | |
 | labwc | As Sway | Good candidate, light | Window-based, small on a phone |
 | Wayfire | Already runs under Plasma Mobile on Droidian | Possible | Has a software renderer option that is untested here |
-| niri | Unknown | Likely slow | Supports touch screens, no touch gestures |
+| niri | Unknown | Likely slow | Supports touch screens, no touch gestures. An outside tester reports it fails on the Android graphics layer (not seen here) |
+| Noctalia (shell) | Reported to run smoothly on the Phone (2a) by an outside tester (2026-12-20, not seen here) | Unknown | Candidate shell option beside Phosh and Plasma Mobile; ask the tester for the exact setup |
 | Hyprland | Unknown | Poor | Expects a working graphics chip |
 | GNOME desktop | Needs the newer display stack | Likely slow | |
 | KDE Plasma desktop | Unknown | Likely slow | Installed on Arch, login screen never seen |
@@ -217,6 +218,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
 | C | Bring phones on newer Nothing OS to the 2.6 base safely (not solved) | Unknown, 6 h or more |
 | D | Documented and tested way back to stock | 3–6 h |
 | E | Keep the audio drivers from loading at boot (they crashed one Sailfish start). On Droidian they now load from a guarded service with a patched module; not tried on the other systems | 1–3 h |
+| F | After a way back to stock, put the phone's own identity partitions (`nvram`, `nvdata`, `nvcfg`, `protect1`, `protect2`, `proinfo`, `persist`) back from its own backup. An outside tester reports the IMEI breaks after restoring stock until those are flashed separately (not seen here). The installer already saves and checks them, and no script here writes them; only a restore from the same phone's backup is in scope, never another phone's | 2–4 h |
+| G | Chromium and Telegram launchers with the EGL fixes. The tester reports both run once EGL patches are applied; we have not seen the patches. Ask for them first | 1–3 h |
+| H | Later: Android and Linux side by side (loop-mounted `rootfs.img` or A/B slot switching), once the first beta's hardware work settles. Not started; no plan yet | Unknown |
 
 ## Per distro
 
