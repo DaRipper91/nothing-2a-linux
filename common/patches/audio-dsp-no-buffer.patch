@@ -1,0 +1,16 @@
+Skip the audio DSP message when the DSP's shared buffer was never allocated (no adsp-v2 driver).
+Without this, starting playback writes through a null pointer and the kernel crashes.
+
+--- a/sound/soc/mediatek/audio_dsp/mtk-dsp-common.c
++++ b/sound/soc/mediatek/audio_dsp/mtk-dsp-common.c
+@@ -388,6 +388,10 @@
+ 
+ 	dsp_memif = (struct mtk_base_dsp_mem *)&dsp->dsp_mem[task_id];
+ 
++	/* Without a running audio DSP the shared buffer is never allocated. */
++	if (!dsp_memif->msg_atod_share_buf.va_addr)
++		return -1;
++
+ 	/* send msg by task by unsing common function */
+ 	switch (command) {
+ 	case AUDIO_DSP_TASK_PCM_HWPARAM:

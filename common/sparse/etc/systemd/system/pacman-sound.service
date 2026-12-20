@@ -1,0 +1,15 @@
+[Unit]
+Description=Nothing Phone (2a) sound drivers
+Before=phosh.service
+After=pacman-modules.service alsa-restore.service alsa-state.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/pacman-sound.sh
+# A restart or shutdown soon after starting is not a crash.
+ExecStop=/bin/sh -c '[ ! -e /run/pacman-sound.loaded ] || rm -f /var/lib/pacman-sound.loading'
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target

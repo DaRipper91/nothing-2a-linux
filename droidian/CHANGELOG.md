@@ -2,6 +2,10 @@
 
 This is an experimental multi-distro port kit, not a validated daily-driver ROM. Historical entries describe changes at the time; current status is in [Device-Distro Map](../DEVICE_DISTRO_MAP.md).
 
+## 2026-12-20
+
+- Sound worked for the first time, set up by hand on the test phone: speaker and microphone. It needs a patched audio module (`34-build-audio.sh`), four drivers and the audio DSP settings turned off. `pacman-sound.service` does this at startup, with a crash guard; **not yet run from a boot**.
+
 ## 2026-12-19
 
 - Restarts could hang on the Droidian logo because services frozen with the screen off were never unfrozen. Service freezing is now off (three screen-off restarts came back on the test phone with the setting changed by hand).

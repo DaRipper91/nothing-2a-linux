@@ -5,6 +5,6 @@
 export HYBRIS_LD_LIBRARY_PATH=/system/lib64
 export GST_REGISTRY="${XDG_CACHE_HOME:-$HOME/.cache}/gstreamer-1.0/registry.camera.bin"
 # With no sound card the real microphone delivers nothing and a recording freezes. The system
-# default does not stay on the silent one install.sh adds, so ask for it here. Remove once sound works.
-export PULSE_SOURCE=silent_mic
+# default does not stay on the silent one install.sh adds, so ask for it here.
+grep -q mt6886 /proc/asound/cards 2>/dev/null || export PULSE_SOURCE=silent_mic
 exec /usr/bin/droidian-camera "$@"

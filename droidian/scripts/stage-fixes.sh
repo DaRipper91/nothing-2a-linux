@@ -15,6 +15,12 @@ mali=("$WORK_ROOT"/mali/*.ko)
 wifi=("$COMMON_ROOT"/drivers/wifi-bt/*.ko)
 ((${#mali[@]} && ${#wifi[@]})) || die "GPU or Wi-Fi drivers missing from $COMMON_ROOT/drivers"
 
+if [[ -s "$WORK_ROOT/audio/snd-soc-audiodsp-common.ko" ]]; then
+  mkdir -p "$stage/audio"
+  cp "$WORK_ROOT/audio/snd-soc-audiodsp-common.ko" "$stage/audio/"
+else warn "no patched audio module (34-build-audio.sh): installing without sound"
+fi
+
 mkdir -p "$stage/mali" "$stage/wifi-bt" "$stage/modules" "$stage/x"
 cp -a "$STARTER_ROOT/device/." "$stage/"
 cp -a "$COMMON_ROOT/sparse" "$COMMON_ROOT/wifi-up.sh" "$stage/"
