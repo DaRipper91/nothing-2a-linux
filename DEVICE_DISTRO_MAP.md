@@ -281,7 +281,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
   kernel has USB audio built in. The volume keys work (a volume bar shows and the level changes). `adsp-v2` stays off.
 - **Next step:** flash the image with sound and check it from clean; then the full route from stock Nothing OS.
 - **All steps left:** A, B, C, D, E; flash the newest image;
-  test headphones; make the system image larger (the 8 GB one fills up); known-issues page; release. Calls and data are optional and untestable without a SIM.
+  test headphones; run the installer's Step 10 (grow system storage) on the test phone and tell testers to use it, and ask whether the 8 GB default should be larger; known-issues page; release. Calls and data are optional and untestable without a SIM.
 - **Estimate:** not re-estimated since sound started working.
 
 - **Camera:** 2026-12-19, the Droidian Camera app showed a black screen. Android's

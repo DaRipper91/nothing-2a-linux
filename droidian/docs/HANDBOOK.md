@@ -609,7 +609,7 @@ To find which module panics, load them one at a time and record each name, with 
 
 ## 3.9a "Out of storage" when installing apps
 
-The system is an 8 GB file (`/userdata/rootfs.img`) even though the data partition is much larger. Check free space with `df -h / /userdata` and confirm the active root loop device and its backing file before resizing (do not assume `/dev/loop1` is invariant across boots or distros):
+The system is an 8 GB file (`/userdata/rootfs.img`) even though the data partition is much larger. The installer's **Step 10, Grow system storage** (`common/installer/grow-system.py`) does the growing for you while the phone runs; it has not been run on the test phone yet, so the manual route below is the one that was written first. Check free space with `df -h / /userdata` and confirm the active root loop device and its backing file before resizing (do not assume `/dev/loop1` is invariant across boots or distros):
 
 ```sh
 ROOT_DEV=$(findmnt -no SOURCE /)
