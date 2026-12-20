@@ -48,7 +48,7 @@ It is not Android. Play Store apps do not run.
 
 What works, what is broken and what is left: [Device-Distro Map](../../DEVICE_DISTRO_MAP.md#feature-test-matrix).
 
-> ⚠️ **Watch Out:** do not rely on this phone for calls or emergencies. Calls and mobile data are switched off. Sound is new: speaker, earpiece and built-in microphone have been tried; headphones have not, and the volume keys do nothing yet.
+> ⚠️ **Watch Out:** do not rely on this phone for calls or emergencies. Calls and mobile data are switched off. Sound is new: speaker, earpiece and built-in microphone have been tried; the volume keys work (a volume bar shows); headphones have not been tried.
 
 ## 1.3 First five minutes
 
@@ -799,7 +799,7 @@ python3 scripts/tools/check-fragments.py --help
 1. Flash and test an image built from the new module list.
 2. Run `55-device-fixes.sh` against a clean install.
 3. Script the root filesystem install (SOP-7).
-4. Audio: make the volume keys work; test USB-C headphones; try sound on a freshly flashed image.
+4. Audio: test USB-C headphones; try sound on a freshly flashed image.
 5. Check Wi-Fi comes back after a restart, and test Bluetooth pairing (SOP-14).
 6. Test modem, sensors, camera and power management.
 7. Ubuntu Touch: find why its own boot images loop, fix the charger driver panic and the display lag, add AppArmor, and rebuild the image with the current fixes (SOP-16).
