@@ -4,6 +4,7 @@ This is an experimental multi-distro port kit, not a validated daily-driver ROM.
 
 ## 2026-12-20
 
+- The earpiece plays sound (owner). USB-C headphones and the volume keys are untested.
 - Sound worked for the first time, set up by hand on the test phone: speaker and microphone. It needs a patched audio module (`34-build-audio.sh`), four drivers and the audio DSP settings turned off. `pacman-sound.service` does this at startup, with a crash guard; after installing it and restarting the test phone, sound came up by itself, and video recording has sound, with slight lag.
 
 ## 2026-12-19

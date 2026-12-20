@@ -121,7 +121,7 @@ covers release assets too. The owner does the posting.
 | Touch | 🟨 | 🟩 | 🟩 | 🟩 | ⬜ |
 | Wi-Fi | 🟩 | 🟩 | 🟩 | 🟩 | ⬜ |
 | SSH over USB | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
-| Sound | 🟨 speaker and mic | 🟥 | 🟥 | 🟥 | ⬜ |
+| Sound | 🟨 speaker, earpiece, mic | 🟥 | 🟥 | 🟥 | ⬜ |
 | Calls | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
 | Mobile data | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
 | Bluetooth | 🟥 | 🟥 | ⬜ | ⬜ | ⬜ |
@@ -276,11 +276,12 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **Sound (2026-12-20):** speaker and built-in microphone work on the installed system, and video
   records with sound, with slight lag (owner). The stock audio DSP module crashed the kernel when
   playback started; it is patched (`common/patches/audio-dsp-no-buffer.patch`), and
-  `pacman-sound.service` loads the drivers at startup. Seen after one restart. Earpiece, headphones
-  and volume keys are untested; `adsp-v2` stays off.
+  `pacman-sound.service` loads the drivers at startup. Seen after one restart. The earpiece also works
+  (owner, 2026-12-20). Headphones (USB-C only; the phone has no jack, Bluetooth is off) and volume keys
+  are untested; the kernel has USB audio built in. `adsp-v2` stays off.
 - **Next step:** flash the image with sound and check it from clean; then the full route from stock Nothing OS.
 - **All steps left:** A, B, C, D, E; flash the newest image;
-  test charging, battery, brightness, suspend, earpiece and headphones; known-issues page; release. Calls and data are optional and untestable without a SIM.
+  test charging, battery, brightness, suspend, headphones and volume keys; known-issues page; release. Calls and data are optional and untestable without a SIM.
 - **Estimate:** not re-estimated since sound started working.
 
 - **Camera:** 2026-12-19, the Droidian Camera app showed a black screen. Android's

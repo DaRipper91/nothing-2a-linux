@@ -21,7 +21,7 @@ Questions and results: [theripper81791@gmail.com](mailto:theripper81791@gmail.co
 
 | Works on the test phone | Does not work | Not tried |
 |---|---|---|
-| Boot, screen, touch, Wi-Fi, SSH over USB, photos (front and rear), video with sound (slight lag), speaker and microphone | Calls, texts, mobile data, Bluetooth, fingerprint, auto-rotate | GPS, suspend over long periods, brightness, flashlight, earpiece, headphones, volume keys |
+| Boot, screen, touch, Wi-Fi, SSH over USB, photos (front and rear), video with sound (slight lag), speaker, earpiece and microphone | Calls, texts, mobile data, Bluetooth, fingerprint, auto-rotate | GPS, suspend over long periods, brightness, flashlight, USB-C headphones, volume keys |
 
 Calls, texts, mobile data, Bluetooth, fingerprint and rotation are switched off on purpose for now.
 Full status: [Device-Distro Map](../DEVICE_DISTRO_MAP.md).
