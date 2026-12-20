@@ -58,7 +58,7 @@ The numbers in brackets are the distro's number in the overview.
 | Skipped | Mobian (7), which duplicates Droidian |
 
 **First on Droidian:** boot the built image; check screen, touch, SSH, Wi-Fi after a restart and
-full storage; then sound, which every beta needs; then finish the installer (flashing, password
+full storage; then sound, which every beta needs (speaker and microphone work since 2026-12-20); then finish the installer (flashing, password
 setup, way back to stock). The plain Linux systems of wave 3 may never meet the Wi-Fi and sound
 bar; expect them to stay experimental.
 
@@ -216,7 +216,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
 | B | Fetch and check `android-rootfs.img` without needing Droidian parked (`common/fetch-android-rootfs.sh` does it on the computer; the Sailfish and FuriOS scripts use it, not yet run) | 3–6 h |
 | C | Bring phones on newer Nothing OS to the 2.6 base safely (not solved) | Unknown, 6 h or more |
 | D | Documented and tested way back to stock | 3–6 h |
-| E | Keep the audio drivers from loading at boot (they crashed one Sailfish start) | 1–3 h |
+| E | Keep the audio drivers from loading at boot (they crashed one Sailfish start). On Droidian they now load from a guarded service with a patched module; not tried on the other systems | 1–3 h |
 
 ## Per distro
 
@@ -266,11 +266,18 @@ Every distro needs these. Do them once on Droidian, then reuse.
   title and Next button are cut off and the wizard cannot be finished from it. Fixed by hand on
   2026-12-15 by adding `timezone` to `skip=` in `/etc/gnome-initial-setup/vendor.conf`: the page
   was skipped (owner). `install.sh` does the same for new images; not yet run from clean.
-- **Next step:** camera; rebuild with the `install.sh` fixes and check them from clean; sound (AFE and machine driver, only with someone at the phone); then the full route from stock Nothing OS.
-- **All steps left:** A, B, C, D, E; build from clean and install;
-  test charging, battery, brightness, camera, suspend; sound; known-issues page; release. Calls and data are optional and untestable without a SIM.
-- **Estimate:** current step 15–30 h. To a Wi-Fi and sound beta 40–100 h; the sound fault is
-  partly diagnosed (see above), so this could still be far off.
+- **Since 2026-12-19:** a clean image built on the computer was installed. It first looped (the first
+  start crashed before saving its files); after that fix it started cleanly and restarted. A hang on
+  restart, from services frozen with the screen off, was fixed by not freezing them.
+- **Sound (2026-12-20):** speaker and built-in microphone work on the installed system, and video
+  records with sound, with slight lag (owner). The stock audio DSP module crashed the kernel when
+  playback started; it is patched (`common/patches/audio-dsp-no-buffer.patch`), and
+  `pacman-sound.service` loads the drivers at startup. Seen after one restart. Earpiece, headphones
+  and volume keys are untested; `adsp-v2` stays off.
+- **Next step:** flash the image with sound and check it from clean; then the full route from stock Nothing OS.
+- **All steps left:** A, B, C, D, E; flash the newest image;
+  test charging, battery, brightness, suspend, earpiece and headphones; known-issues page; release. Calls and data are optional and untestable without a SIM.
+- **Estimate:** not re-estimated since sound started working.
 
 - **Camera:** 2026-12-19, the Droidian Camera app showed a black screen. Android's
   `camerahalserver` was killed (signal 9) twice, about 2.5 s after the app opened and 16 s later,
@@ -282,7 +289,8 @@ Every distro needs these. Do them once on Droidian, then reuse.
   fixes, then recorded after a restart, with lag and no sound (owner, 2026-12-19): the app loads
   Android's own audio library ahead of the vendor's older one (`pacman-camera`), a silent
   microphone stands in for the missing sound card, and the `dma_heap` buffers are readable.
-  Not tried from a freshly built image.
+  Recording on a freshly flashed image froze until the camera wrapper asked for the silent
+  microphone; with sound working it uses the real one.
 - **Black screen on start:** seen repeatedly on 2026-12-19: the panel stayed at level 0 because
   a level set before it was ready never reached it. With `pacman-backlight.service` three
   restarts came up lit (owner). Not tried from a freshly built image.

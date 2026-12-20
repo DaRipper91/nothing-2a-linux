@@ -281,7 +281,7 @@ The full step-by-step, with troubleshooting, is in the **[Master Handbook](droid
 
 Flashing the kernel is not enough on its own: the phone boots but the screen stays black until the steps below are done.
 
-1. **Install the Droidian root filesystem.** The tested route used the official API 33 `rootfs.img` and devtools from Droidian's nightlies, copied to `userdata` by hand. The current adaptation/rootfs builder and device-fix installer have not been validated as a complete replacement for that manual route.
+1. **Install the Droidian root filesystem.** `scripts/60-build-userdata.sh` builds a userdata image on the computer from Droidian's official API 33 files, with the fixes included; such an image has been installed and booted on the test phone. For sound, run `DRY_RUN=0 ./scripts/34-build-audio.sh` first. The newest image, with sound, has not been flashed, and the full route from stock Nothing OS has not been run.
 2. **Connect over USB.** With devtools installed the phone answers SSH at `droidian@10.15.19.82`. The default password is `1234`: change it.
 3. **Build the GPU driver** on the build host:
    ```bash
@@ -293,7 +293,7 @@ Flashing the kernel is not enough on its own: the phone boots but the screen sta
    DRY_RUN=0 ./scripts/55-device-fixes.sh
    ```
 
-`55-device-fixes.sh` collects fixes that were first applied by hand on the test phone; the script itself has not yet been run against a device (its `install.sh` was run by hand on 2026-12-19). Audio does not work: the sound card driver panics the kernel and is not loaded. See [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md) for what each fix does.
+`55-device-fixes.sh` collects fixes that were first applied by hand on the test phone; the script itself has not yet been run against a device (its `install.sh` was run by hand on 2026-12-19). Sound (speaker and built-in microphone) works on the test phone: it needs the audio module from `34-build-audio.sh`, and `pacman-sound.service` loads the drivers at startup. Earpiece, headphones and volume keys are untested. See [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md) for what each fix does.
 
 ### 7) Wi-Fi and Bluetooth
 
