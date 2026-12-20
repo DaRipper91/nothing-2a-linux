@@ -188,7 +188,13 @@ def grow(distro):
 def follow(distro):
     if "image" not in distro:
         return ["Watching is not set up for this distro."]
-    if not firstboot.watch():
+    up = firstboot.watch()
+    if up is None:
+        return ["The phone started and SSH is running, but this image does not have this",
+                "computer's key, so the automatic check was skipped. Log in yourself:",
+                f"    ssh droidian@{firstboot.PHONE}",
+                "The password is 1234 unless the image was built with another. Change it with passwd."]
+    if not up:
         return ["The phone did not answer. Note what the screen shows.",
                 "Then choose 'Watch the phone and check it' again, or repair the startup files."]
     ok, output = firstboot.check_phone_system()

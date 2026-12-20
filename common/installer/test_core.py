@@ -134,6 +134,10 @@ assert not firstboot.watch(1, said.append, lambda h, p: False, lambda s: None, l
 assert firstboot.watch(1, said.append, lambda h, p: p == 22, lambda s: None, lambda: 0, lambda: True)
 logins = iter([False, False, True])
 assert firstboot.watch(1, said.append, lambda h, p: p == 22, lambda s: None, lambda: 0, lambda: next(logins))
+# SSH up but the key never accepted: give up with None, well before the full wait.
+times = iter(range(0, 10 ** 6, 100))
+assert firstboot.watch(25, said.append, lambda h, p: p == 22, lambda s: None, lambda: next(times),
+                       lambda: False) is None
 
 def state(fast="", adb="", userspace="no", device="", ssh=False):
     return (fake({"fastboot devices": fast, "adb devices": "List of devices attached\n" + adb,
