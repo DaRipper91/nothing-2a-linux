@@ -85,7 +85,8 @@ python3 common/installer/tui.py
 1. Choose **Check the computer and the phone**.
    If it offers a file check, "Droidian downloads" will show as missing. That is expected: those
    are only needed to build the image, and you were sent a built one.
-2. Choose install, then **Full install, starting from stock Nothing OS**.
+2. Choose install, then **Full install, starting from stock Nothing OS**. (Or pick **Easy install**
+   after choosing Droidian: it runs these checks and steps in order. It is new and untried on a phone.)
 3. Run the **Dry run** first and read what it would do.
 4. Then **Do it**. **The installer will not install without a verified copy of your IMEI
    partitions.** Stock Nothing OS gives no root, so after unlocking, patch your build's `init_boot`

@@ -148,6 +148,31 @@ def _good(image, expected):
     return sha256(image) == expected
 
 
+def journal_file(root=None):
+    return (root or work_root()) / "easy-install.json"
+
+
+def read_journal(root=None):
+    """The last install's progress, or None. A damaged file reads as none."""
+    try:
+        data = json.loads(journal_file(root).read_text())
+        return data if isinstance(data, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def write_journal(entry, root=None):
+    path = journal_file(root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(entry))
+
+
+def set_stage(stage, root=None):
+    entry = read_journal(root)
+    if entry:
+        write_journal({**entry, "stage": stage}, root)
+
+
 def plan(distro):
     lines = [f"{distro['name']}: what an install will do", ""]
     for number, step in enumerate(distro["plan"], 1):

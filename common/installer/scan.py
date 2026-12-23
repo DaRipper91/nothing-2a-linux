@@ -88,6 +88,10 @@ def remember(system, root=None):
     path.write_text(json.dumps({"system": system, "when": time.strftime("%Y-%m-%d %H:%M")}))
 
 
+def forget(root=None):
+    memory_file(root).unlink(missing_ok=True)
+
+
 def recall(root=None):
     try:
         data = json.loads(memory_file(root).read_text())
@@ -108,6 +112,7 @@ def scan(run=core.run, listening=firstboot.listening, release=read_release, bann
         return result
     if mode == "android":
         result["system"], result["detail"] = android_system(run)
+        result["release"] = run(["adb", "shell", "getprop", "ro.build.version.release"]).strip()
     elif mode == "linux":
         result["system"] = from_release(release())
         if not result["system"]:

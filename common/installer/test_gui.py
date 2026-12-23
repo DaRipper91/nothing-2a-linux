@@ -33,6 +33,7 @@ assert "bootloader" in window.phone.text(), window.phone.text()
 
 assert window.distro()["name"] == "Droidian"
 assert window.action_list.count() == len(hints.ACTIONS)
+assert window.easy.isEnabled()
 assert "[WRITES PHONE]" in window.action_list.item(7).text()
 window.action_list.setCurrentRow(6)
 assert "1234" in window.action_hint.text()
