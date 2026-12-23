@@ -52,6 +52,7 @@
   "image": "build/droidian/userdata.sparse.img",
   "modes": [
     {
+      "id": "system",
       "name": "Install the system only (startup files already on the phone)",
       "about": "Erases the data partition and writes the built image. Tried once, on 2026-12-14.",
       "needs_slot": true,
@@ -77,6 +78,7 @@
       "leaves": "droidian"
     },
     {
+      "id": "full",
       "name": "Full install, starting from stock Nothing OS",
       "needs_files": ["Droidian boot images"],
       "about": "Erases the phone, writes the stock 2.6 base, the startup files and the image. This route has been run once, by an outside tester.",
@@ -105,6 +107,7 @@
       "leaves": "droidian"
     },
     {
+      "id": "repair",
       "name": "Repair the startup files",
       "needs_files": ["Droidian boot images"],
       "backup": "warn",
@@ -121,6 +124,7 @@
       ]
     },
     {
+      "id": "stock",
       "name": "Return to stock Nothing OS",
       "backup": "warn",
       "about": "Erases the phone and writes the stock 2.6 system to slot a.",

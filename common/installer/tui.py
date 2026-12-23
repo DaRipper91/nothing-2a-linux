@@ -190,11 +190,17 @@ def run_install(distro, mode, dry, system=None):
             return False, ["Nothing was written.", ""] + messages
         if not backup_gate(mode):
             return False, ["Nothing was written: there is no backup."]
+        # From here the phone is no longer what it was, so a stopped run can be picked up again.
+        serial = core.fastboot_var("serialno", core.run(["fastboot", "getvar", "serialno"]))
+        core.write_journal({"phone": core.phone_id(serial), "mode": mode.get("id"),
+                            "system": system, "stage": "writing"})
+        scan.forget()
     code = flash.run_steps(flash.commands(distro, mode), flash.script_env(dry), log)
     if code != 0:
         return False, [f"Stopped with an error. See {log}"]
     if dry:
         return True, [f"Dry run finished; nothing was written. Log: {log}"]
+    core.set_stage("written")
     if "leaves" in mode:
         scan.remember(mode["leaves"])
     if input("\nRestart the phone now and watch it start? [Y/n] ").strip().lower() != "n":
@@ -223,6 +229,8 @@ def follow(distro):
     if "image" not in distro:
         return ["Watching is not set up for this distro."]
     up = firstboot.watch()
+    if up or up is None:
+        core.set_stage("done")
     if up is None:
         return ["The phone started and SSH is running, but this image does not have this",
                 "computer's key, so the automatic check was skipped. Log in yourself:",
@@ -281,6 +289,11 @@ def install(win, distro):
     if how == 1 and refusal(mode, system):
         return refusal(mode, system)
     return do_install(distro, mode, dry=how == 0, system=system)
+
+
+def easy_install(distro):
+    import easy     # here, because easy imports this module
+    return easy.run(distro)[1]
 
 
 def rescan(win):
@@ -443,6 +456,14 @@ def app(win):
         if pick is None:
             return
         distro = distros[pick]
+        if "image" in distro:
+            how = menu(win, f"{distro['name']}: how", ["1. Easy install (guided)", "2. Expert menu"],
+                       "enter select   q back")
+            if how is None:
+                continue
+            if how == 0:
+                show(win, "Easy install", outside_menu(lambda: easy_install(distro)))
+                continue
         act, found = 0, look(win)
         while True:
             badges = [hints.badge(a, distro) for a in hints.ACTIONS]

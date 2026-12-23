@@ -15,7 +15,7 @@ import scan
 import tui
 
 ENV_SETTINGS = ("PASSWORD_HASH", "SSH", "SSH_PASSWORD", "SSH_KEYS")
-ACTIONS = ("check", "scan", "ready", "files", "plan", "build", "install", "watch", "grow")
+ACTIONS = ("check", "scan", "ready", "files", "plan", "build", "install", "watch", "grow", "easy")
 
 
 class Failed(Exception):
@@ -44,6 +44,12 @@ def run(action, distro, mode=None, dry=True, system=None):
         return tui.watch(distro)
     if action == "grow":
         return tui.grow(distro)
+    if action == "easy":
+        import easy
+        ok, lines = easy.run(distro)
+        if not ok:
+            raise Failed(lines)
+        return lines
     if action == "install":
         modes = tui.flash.modes(distro)
         ok, lines = tui.run_install(distro, modes[mode], dry=dry, system=system)
