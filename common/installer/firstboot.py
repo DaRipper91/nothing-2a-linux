@@ -89,7 +89,21 @@ def watch(minutes=25, say=print, listening=listening, sleep=time.sleep, clock=ti
     built elsewhere (without this computer's key) does. False when nothing answered.
     """
     last = since = None
-    end = clock() + minutes * 60
+    start = told = clock()
+    end = start + minutes * 60
+
+    def report(state):
+        # A change is said at once; an unchanged state once a minute, so the wait never looks hung.
+        nonlocal last, told
+        now = clock()
+        if state != last:
+            say(f"{time.strftime('%H:%M:%S')}  {state}")
+        elif now - told >= 60:
+            say(f"{time.strftime('%H:%M:%S')}  still waiting, {int(now - start) // 60} of {minutes} min")
+        else:
+            return
+        last, told = state, now
+
     while clock() < end:
         if listening(PHONE, 22):
             if login():
@@ -99,10 +113,7 @@ def watch(minutes=25, say=print, listening=listening, sleep=time.sleep, clock=ti
             if clock() - since >= KEY_GRACE:
                 say("SSH answers, but does not accept this computer's key.")
                 return None
-            state = "SSH answers, but the key login is not ready yet (first start is still running)."
-            if state != last:
-                say(f"{time.strftime('%H:%M:%S')}  {state}")
-                last = state
+            report("SSH answers, but the key login is not ready yet (first start is still running).")
             sleep(5)
             continue
         since = None
@@ -110,9 +121,7 @@ def watch(minutes=25, say=print, listening=listening, sleep=time.sleep, clock=ti
             state = f"The startup image could not boot. Its shell is at: telnet {RESCUE}"
         else:
             state = "Waiting (the phone restarts itself twice; SSH comes last)."
-        if state != last:
-            say(f"{time.strftime('%H:%M:%S')}  {state}")
-            last = state
+        report(state)
         sleep(5)
     say("Gave up waiting. Note what the screen shows.")
     return False

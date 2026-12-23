@@ -48,6 +48,8 @@ Put an `installer.json` in the distro's folder. The menu picks it up.
 
 `scan.py` works out which system is installed, `phone.py` finds the phone's mode, `hints.py` holds the menu text and badges, `core.py` holds the checks, `flash.py` runs the scripts, `firstboot.py` and `phone_checks.sh`
 watch and check the phone, `tui.py` is the menu, `stock-U2.6.sha256` the pinned checksums of
-the stock images, taken from the list published with that firmware.
+the stock images, taken from the list published with that firmware. `fetch-stock.sh` downloads
+missing stock archives and checks them against `stock-U2.6-archives.sha256` (GitHub's digests for
+those release files).
 
 Test: `python3 common/installer/test_core.py`

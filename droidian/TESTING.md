@@ -49,8 +49,9 @@ its first start; if yours does, hold Volume Down + Power and report it.
 - A Linux computer with about 20 GB free, a data USB cable, `python3`, `adb`, `fastboot`,
   `img2simg`, `mke2fs`, `7z`.
 - A charged phone.
-- The stock 2.6 archives `Pacman_U2.6-241021-2253-image-boot.7z` and `...-image-logical.7z.001`
-  to `.004` from [nothing_archive](https://github.com/spike0en/nothing_archive).
+- An internet connection for the stock 2.6 archives (about 3.3 GB). The installer downloads any
+  that are missing from [nothing_archive](https://github.com/spike0en/nothing_archive), with
+  `aria2c` if you have it (faster) and `curl` if not, and checks each one.
 - From the sender: `userdata.sparse.img`, `boot.img`, `init_boot.img`, `vendor_boot.img`,
   `vbmeta.img`, `SHA256SUMS`.
 
@@ -70,8 +71,8 @@ mkdir -p workshop/images workshop/build/droidian workshop/downloads/stock-U2.6
 ```
 
 `workshop/` sits beside the clone, not inside it. Put the four boot images in `workshop/images/`,
-`userdata.sparse.img` and `SHA256SUMS` in `workshop/build/droidian/`, and the stock archives in
-`workshop/downloads/stock-U2.6/`.
+and `userdata.sparse.img` and `SHA256SUMS` in `workshop/build/droidian/`. If you already have the
+stock archives, put them in `workshop/downloads/stock-U2.6/` to skip the download.
 
 ## Install
 

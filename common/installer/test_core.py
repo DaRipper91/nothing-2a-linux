@@ -69,6 +69,7 @@ for d in distros:
 pinned = core.read_sums(core.REPO / "common/installer/stock-U2.6.sha256")
 assert len(pinned) == 15 and all(len(v) == 64 for v in pinned.values())
 assert not {"preloader.img", "lk.img"} & set(pinned)
+assert len(core.read_sums(core.REPO / "common/installer/stock-U2.6-archives.sha256")) == 5
 
 droidian = distros[0]
 with tempfile.TemporaryDirectory() as tmp:
@@ -132,6 +133,9 @@ said = []
 times = iter(range(0, 10000, 5))
 assert not firstboot.watch(1, said.append, lambda h, p: False, lambda s: None, lambda: next(times))
 assert firstboot.watch(1, said.append, lambda h, p: p == 22, lambda s: None, lambda: 0, lambda: True)
+beats, times = [], iter(range(0, 10000, 5))
+firstboot.watch(3, beats.append, lambda h, p: False, lambda s: None, lambda: next(times))
+assert any("still waiting, 1 of 3 min" in line for line in beats), beats
 logins = iter([False, False, True])
 assert firstboot.watch(1, said.append, lambda h, p: p == 22, lambda s: None, lambda: 0, lambda: next(logins))
 # SSH up but the key never accepted: give up with None, well before the full wait.

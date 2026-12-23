@@ -15,6 +15,7 @@ if check; then
   exit 0
 fi
 command -v 7z >/dev/null || { echo "7z is missing (install p7zip)"; exit 1; }
+bash "$here/fetch-stock.sh" "$src" "$here/stock-U2.6-archives.sha256"
 boot=("$src"/*-image-boot.7z)
 logical=("$src"/*-image-logical.7z.001)
 [[ -f ${boot[0]} && -f ${logical[0]} ]] || { echo "stock archives not found in $src"; exit 1; }
