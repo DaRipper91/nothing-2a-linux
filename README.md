@@ -281,7 +281,7 @@ The full step-by-step, with troubleshooting, is in the **[Master Handbook](droid
 
 Flashing the kernel is not enough on its own: the phone boots but the screen stays black until the steps below are done.
 
-1. **Install the Droidian root filesystem.** `scripts/60-build-userdata.sh` builds a userdata image on the computer from Droidian's official API 33 files, with the fixes included; such an image has been installed and booted on the test phone. For sound, run `DRY_RUN=0 ./scripts/34-build-audio.sh` first. The newest image, with sound, has not been flashed, and the full route from stock Nothing OS has not been run.
+1. **Install the Droidian root filesystem.** `scripts/60-build-userdata.sh` builds a userdata image on the computer from Droidian's official API 33 files, with the fixes included; such an image has been installed and booted on the test phone. For sound, run `DRY_RUN=0 ./scripts/34-build-audio.sh` first. The full route from stock Nothing OS has been run once, by an outside tester (2026-12-22).
 2. **Connect over USB.** With devtools installed the phone answers SSH at `droidian@10.15.19.82`. The default password is `1234`: change it.
 3. **Build the GPU driver** on the build host:
    ```bash

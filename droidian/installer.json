@@ -40,7 +40,7 @@
       "built": true
     },
     {
-      "text": "Flash the stock 2.6 base if needed, the startup files, then userdata (only userdata has been tried)",
+      "text": "Flash the stock 2.6 base if needed, the startup files, then userdata (the full route has been run once, by an outside tester)",
       "built": true
     },
     {
@@ -79,7 +79,7 @@
     {
       "name": "Full install, starting from stock Nothing OS",
       "needs_files": ["Droidian boot images"],
-      "about": "Erases the phone, writes the stock 2.6 base, the startup files and the image. These startup files have booted; this whole route has not been tried.",
+      "about": "Erases the phone, writes the stock 2.6 base, the startup files and the image. This route has been run once, by an outside tester.",
       "steps": [
         [
           "common/installer/extract-stock.sh"

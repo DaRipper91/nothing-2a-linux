@@ -219,7 +219,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
 | D | Documented and tested way back to stock | 3–6 h |
 | E | Keep the audio drivers from loading at boot (they crashed one Sailfish start). On Droidian they now load from a guarded service with a patched module; not tried on the other systems | 1–3 h |
 | F | After a way back to stock, put the phone's own identity partitions (`nvram`, `nvdata`, `nvcfg`, `protect1`, `protect2`, `proinfo`, `persist`) back from its own backup. An outside tester reports the IMEI breaks after restoring stock until those are flashed separately (not seen here). The installer already saves and checks them, and no script here writes them; only a restore from the same phone's backup is in scope, never another phone's | 2–4 h |
-| G | Chromium and Telegram launchers with the EGL fixes. The tester reports both run once EGL patches are applied; we have not seen the patches. Ask for them first | 1–3 h |
+| G | Chromium and Telegram launchers. The tester first reported that both needed EGL patches, then (2026-12-21) that Chromium runs with no patches or flags and Telegram needs one Qt environment variable, not yet named (not seen here). Ask for the variable first | 1–3 h |
 | H | Later: Android and Linux side by side (loop-mounted `rootfs.img` or A/B slot switching), once the first beta's hardware work settles. Not started; no plan yet | Unknown |
 
 ## Per distro
@@ -247,7 +247,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
   card. 2026-12-15: the rebuilt image was installed by the text installer ("system only" mode,
   from a running Droidian, `userdata` erased) and booted without the crash, with `adsp-v2` not
   loaded and the display and GPU up. The installer's grow option then made the system 97 GB, and
-  that survived a restart. Not yet run: the full route from stock Nothing OS. After the erase
+  that survived a restart. The full route from stock Nothing OS had not been run at that date. After the erase
   the setup wizard's Wi-Fi page connected the phone (wlan0 connected, 10 h up). 2026-12-19: Wi-Fi came back by
   itself after two restarts (one after offline updates, one by the owner), connected about 60 s
   into the boot and passed a ping over `wlan0`. Touch, charging, the lock screen and Wi-Fi work (owner). Battery tested 2026-12-20: the gauge reads, the status flips to Discharging when unplugged and Charging when plugged in (about 1.3 A), and the level fell 1% in 15 minutes of light use. Brightness works: `/sys/class/leds/lcd-backlight` (0 to 4095) changes the screen and the panel slider follows (owner). Suspend works (2026-12-20): `s2idle` is the only mode; with the screen off and the cable out the phone slept and woke on the power button, and sound and Wi-Fi came back (owner heard a tone). A lit screen or a plugged cable blocks it. Camera: the
@@ -282,7 +282,10 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **Storage (2026-12-22):** on the clean install, `grow-system.py` (run over SSH, not from the menu)
   grew the system from 8 GB to 97 GB; after a restart it was still that size, with no failed units and
   Wi-Fi connected.
-- **Next step:** flash the image with sound and check it from clean; then the full route from stock Nothing OS.
+- **Full route from stock (2026-12-22):** an outside tester ran the installer's full install; its log shows
+  the stock base, startup files and system image all written without error, and the tester reports
+  audio and camera working. One run on one phone, not seen here.
+- **Next step:** flash the image with sound and check it from clean.
 - **All steps left:** A, B, C, D, E; flash the newest image;
   test headphones; try the installer's Step 10 menu entry (its script has been run on the test phone), and ask whether the 8 GB default should be larger; known-issues page; release. Calls and data are optional and untestable without a SIM.
 - **Estimate:** not re-estimated since sound started working.
