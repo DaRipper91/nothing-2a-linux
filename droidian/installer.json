@@ -55,6 +55,7 @@
       "name": "Install the system only (startup files already on the phone)",
       "about": "Erases the data partition and writes the built image. Tried once, on 2026-12-14.",
       "needs_slot": true,
+      "needs_known_system": true,
       "steps": [
         [
           "droidian/scripts/40-flash.sh",
@@ -77,6 +78,7 @@
     },
     {
       "name": "Full install, starting from stock Nothing OS",
+      "needs_files": ["Droidian boot images"],
       "about": "Erases the phone, writes the stock 2.6 base, the startup files and the image. These startup files have booted; this whole route has not been tried.",
       "steps": [
         [
@@ -104,6 +106,7 @@
     },
     {
       "name": "Repair the startup files",
+      "needs_files": ["Droidian boot images"],
       "backup": "warn",
       "about": "Rewrites boot, init_boot, vendor_boot and vbmeta on slot a. Keeps your data.",
       "steps": [

@@ -52,6 +52,13 @@ def preflight(distro, mode, root=None, run=core.run):
         if core.read_sums(sums).get(image.name) != core.sha256(image):
             return False, messages + [f"The image does not match its checksum: {image}"]
         messages.append("The built image matches its checksum.")
+    # Files a later script needs. Checked now: an earlier script may already have erased the phone.
+    for group in distro.get("files", []):
+        if group["label"] in mode.get("needs_files", []):
+            good, notes = core.verify_group(group, root=root)
+            if not good:
+                return False, messages + notes
+            messages += notes
     return True, messages
 
 
