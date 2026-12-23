@@ -8,6 +8,7 @@ The [Device-Distro Map](../../DEVICE_DISTRO_MAP.md) covers release artifacts and
 
 ## Read first
 
+- [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) — what does not work and what to do about it.
 - [`../SETUP_GUIDE.md`](../SETUP_GUIDE.md) — the ordered bring-up sequence with the three gates.
 - [`../AGENT_BRIEF.md`](../AGENT_BRIEF.md) — rules and task lanes for kernel/adaptation/debug work.
 - [`DEVICE_NOTES.md`](DEVICE_NOTES.md) — live device facts and the hardware checklist (fill with evidence).
