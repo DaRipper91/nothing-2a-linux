@@ -70,6 +70,17 @@ def grow_system(size="", run=subprocess.run):
     return run(ssh + ["-t", target, command + "; r=$?; rm -f .n2a-grow.py; exit $r"]).returncode == 0
 
 
+def install_bluetooth(binary=None, run=subprocess.run):
+    """Send the patched bluebinder and its setup script to a running phone."""
+    binary = Path(binary or core.work_root() / "bluetooth" / "bluebinder")
+    ssh = ["ssh", "-i", str(key_path()), "-o", "StrictHostKeyChecking=no",
+           "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR"]
+    sent = run(ssh + [f"droidian@{PHONE}", "cat > .n2a-bluebinder"], input=binary.read_bytes())
+    if sent.returncode != 0:
+        return False
+    return run_on_phone("bluetooth.py", ".n2a-bluebinder", run)
+
+
 def key_login_works(root=None):
     """True when the installer's key gets a shell. The SSH port answers a while before this does."""
     cmd = ["ssh", "-i", str(key_path(root)), "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",

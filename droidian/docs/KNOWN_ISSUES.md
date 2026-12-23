@@ -7,7 +7,6 @@ Seen on the one test phone, as of 2026-12-22. Full record: [Device-Distro Map](.
 | What | Why |
 |---|---|
 | Calls, texts, mobile data | Switched off on purpose (`ofono`, `ModemManager`). The test phone has no SIM, so they cannot be tested. |
-| Bluetooth | Switched off (`bluebinder` is masked). |
 | Fingerprint, auto-rotate | Switched off for now. |
 
 ## Problems and what to do
@@ -19,6 +18,8 @@ Seen on the one test phone, as of 2026-12-22. Full record: [Device-Distro Map](.
 | The screen stays black during the first start. | Wait; allow 25 minutes. If it is still black after the restart, press power once or twice. |
 | The setup wizard's time zone page is wider than the screen. | New images skip the page; that has not been run from a clean install. |
 | Video lags slightly behind sound. | Not fixed. |
+| Bluetooth is off on images built without the patched `bluebinder`. | Run `droidian/scripts/36-build-bluebinder.sh`, then the installer's Step 10 extras, choice 2. |
+| Bluetooth takes about a minute longer than the rest at start-up. | Wait; its first start times out and the second works. |
 | A restart stays on the Droidian logo. | A fix is in. If it lasts more than 6 minutes, hold Power until the screen goes off and report it. |
 
 ## Do not
@@ -28,7 +29,7 @@ Seen on the one test phone, as of 2026-12-22. Full record: [Device-Distro Map](.
 
 ## Not tried
 
-USB-C headphones, GPS, flashlight, vibration, Glyph lights, proximity sensor, suspend over long
+Bluetooth sound, USB-C headphones, GPS, flashlight, vibration, Glyph lights, proximity sensor, suspend over long
 periods.
 
 The full install from stock Nothing OS has been run once, by an outside tester.

@@ -219,10 +219,29 @@ def ask_grow():
     return ["The system storage is done." if ok else "It did not work; the messages above say why."]
 
 
+def ask_bluetooth():
+    """Turn on Bluetooth on a running phone. Returns the lines to show."""
+    if not (core.work_root() / "bluetooth" / "bluebinder").is_file():
+        return ["Build the patched bluebinder first: DRY_RUN=0 bash droidian/scripts/36-build-bluebinder.sh"]
+    print("The phone may ask for your password, more than once.")
+    ok = firstboot.install_bluetooth()
+    return ["Bluetooth is set up." if ok else "It did not work; the messages above say why."]
+
+
+def ask_extras():
+    print("1. Make the system storage bigger\n2. Turn on Bluetooth")
+    choice = input("Number (Enter to go back): ").strip()
+    if choice == "1":
+        return ask_grow()
+    if choice == "2":
+        return ask_bluetooth()
+    return ["Nothing was changed."]
+
+
 def grow(distro):
     if "image" not in distro:
         return ["This is only set up for Droidian."]
-    return outside_menu(ask_grow)
+    return outside_menu(ask_extras)
 
 
 def follow(distro):

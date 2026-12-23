@@ -52,7 +52,7 @@ fi
 # - lxc-net needs IPv6 NAT, which this kernel does not have (CONFIG_IP6_NF_NAT is not set).
 # - droidian-fpd waits for a HIDL fingerprint service; the vendor image only has the AIDL one.
 # - iio-sensor-proxy cannot reach the sensors HAL through sensorfw and crashes.
-# - bluebinder restarts in a loop (about 2000 restarts in 10 h seen), Bluetooth is not part of the beta.
+# - bluebinder restarts in a loop (about 2000 restarts in 10 h seen) unless replaced, see below.
 # - ofono fails; calls and mobile data are not part of the beta. Masked: no calls, texts or mobile data.
 # The file normally has neither setting (lxc-net then defaults both to true), so drop and append.
 if [ -f /etc/default/lxc-net ]; then
@@ -63,6 +63,12 @@ fi
 for unit in droidian-fpd.service iio-sensor-proxy.service bluebinder.service ofono.service; do
   ln -sf /dev/null "/etc/systemd/system/$unit"
 done
+# Bluetooth needs a bluebinder rebuilt by 36-build-bluebinder.sh; with it the unit is unmasked again.
+# A failure here must not stop the first start.
+if [ -f "$here/bluetooth/bluebinder" ]; then
+  python3 -I "$here/bluetooth/bluetooth.py" "$here/bluetooth/bluebinder" --no-start ||
+    echo "Bluetooth was not set up" >&2
+fi
 # Camera app: start it through pacman-camera, or video recording fails.
 cam=/usr/share/applications/droidian-camera.desktop
 if [ -f "$cam" ]; then
