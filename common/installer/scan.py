@@ -73,7 +73,7 @@ def android_system(run):
     build, release = prop("ro.build.display.id"), prop("ro.build.version.release")
     system = "nothing-os" if build.startswith("Pacman-") else "android"
     detail = f"Android {release}, build {build}" if release else build
-    if release and release != "13":
+    if release and release not in ("13", "14"):   # 2.6 itself is Android 14
         detail += ". Coming from a version newer than Nothing OS 2.6 has not been solved yet"
     return system, detail
 

@@ -96,6 +96,11 @@ with tempfile.TemporaryDirectory() as tmp:
     image.write_bytes(b"image")
     (image.parent / "SHA256SUMS").write_text(f"{core.sha256(image)}  {image.name}\n")
     assert flash.preflight(droidian, system, root, answering())[0]
+    # Boot images are checked before anything is written, not by the script that follows the erase.
+    full = flash.modes(droidian)[1]
+    ok, msgs = flash.preflight(droidian, full, root, answering())
+    assert not ok and any("boot.img" in line for line in msgs), msgs
+    assert all("needs_files" in m for m in flash.modes(droidian) if any("kernel" in s for s in m["steps"]))
     assert not flash.preflight(droidian, system, root, answering(slot="b"))[0]
     assert not flash.preflight(droidian, system, root, answering(battery="no"))[0]
     image.write_bytes(b"tampered")
@@ -255,3 +260,30 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(hints.ACTIONS) <= 10, "number keys cover ten entries"
 
 print("all checks passed")
+
+# Refusals and failures hold for every caller, not only the menu.
+import contextlib
+import io
+import scan
+import tui
+import headless
+
+system_only, full_install = flash.modes(droidian)[:2]
+assert tui.refusal(system_only, "nothing-os") and tui.refusal(system_only, None)
+assert not tui.refusal(system_only, "droidian") and not tui.refusal(full_install, None)
+saved = flash.run_steps, flash.new_log
+flash.run_steps = lambda *a: (_ for _ in ()).throw(AssertionError("a refused install ran a script"))
+flash.new_log = lambda name: Path("unused.log")
+with contextlib.redirect_stdout(io.StringIO()):
+    assert headless.main(["install", droidian["name"], "--mode", "0", "--real", "--system", "nothing-os"]) == 1
+    assert headless.main(["install", droidian["name"], "--mode", "0", "--real"]) == 1
+    flash.run_steps = lambda *a: 3
+    assert headless.main(["install", droidian["name"], "--mode", "0"]) == 1
+    flash.run_steps = lambda *a: 0
+    assert headless.main(["install", droidian["name"], "--mode", "0"]) == 0
+flash.run_steps, flash.new_log = saved
+
+for release, warned in (("13", False), ("14", False), ("15", True), ("16", True)):
+    detail = scan.android_system(lambda cmd: release if cmd[-1].endswith("release") else "Pacman-x")[1]
+    assert ("newer than" in detail) is warned, release
+print("install refusal checks passed")

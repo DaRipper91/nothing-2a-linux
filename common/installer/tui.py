@@ -158,31 +158,49 @@ Saving them needs a root shell (a custom recovery, or Android rooted with Magisk
     return warn_only
 
 
+def refusal(mode, system):
+    """Why this mode must not write to a phone running `system`, as lines. Empty when it may."""
+    if scan.fit(mode, system) == "not suitable":
+        return [f"Not done. This does not fit {scan.SYSTEMS[system]}:",
+                "its startup files are Android's, so the phone would not start.",
+                "Choose the mode marked [recommended].",
+                "", "If that system is wrong, choose 'Scan the phone'."]
+    if mode.get("needs_known_system") and system not in scan.SYSTEMS:
+        return ["Not done. This mode needs to know what is on the phone now, because it",
+                "relies on the startup files already there. Start the phone and choose 'Scan the phone'."]
+    return []
+
+
 def do_install(distro, mode, dry, system=None):
-    def work():
-        log = flash.new_log("dry-run" if dry else "install")
-        print(f"{mode['name']}\n{mode['about']}\nLog: {log}\n")
-        if not dry:
-            if not phone.to_bootloader(default_user=scan.USERS.get(system, "droidian")):
-                return ["Nothing was written: the phone is not in the bootloader."]
-            ok, messages = flash.preflight(distro, mode)
-            print("\n".join(messages))
-            if not ok:
-                return ["Nothing was written.", ""] + messages
-            if not backup_gate(mode):
-                return ["Nothing was written: there is no backup."]
-        code = flash.run_steps(flash.commands(distro, mode), flash.script_env(dry), log)
-        if code != 0:
-            return [f"Stopped with an error. See {log}"]
-        if dry:
-            return [f"Dry run finished; nothing was written. Log: {log}"]
-        if "leaves" in mode:
-            scan.remember(mode["leaves"])
-        if input("\nRestart the phone now and watch it start? [Y/n] ").strip().lower() != "n":
-            subprocess.run(["fastboot", "reboot"])
-            return follow(distro)
-        return [f"Written. Restart with: fastboot reboot. Log: {log}"]
-    return outside_menu(work)
+    return outside_menu(lambda: run_install(distro, mode, dry, system)[1])
+
+
+def run_install(distro, mode, dry, system=None):
+    """(succeeded, lines to show). Every install, from the menu, GUI or headless, goes here."""
+    if not dry and refusal(mode, system):
+        return False, refusal(mode, system)
+    log = flash.new_log("dry-run" if dry else "install")
+    print(f"{mode['name']}\n{mode['about']}\nLog: {log}\n")
+    if not dry:
+        if not phone.to_bootloader(default_user=scan.USERS.get(system, "droidian")):
+            return False, ["Nothing was written: the phone is not in the bootloader."]
+        ok, messages = flash.preflight(distro, mode)
+        print("\n".join(messages))
+        if not ok:
+            return False, ["Nothing was written.", ""] + messages
+        if not backup_gate(mode):
+            return False, ["Nothing was written: there is no backup."]
+    code = flash.run_steps(flash.commands(distro, mode), flash.script_env(dry), log)
+    if code != 0:
+        return False, [f"Stopped with an error. See {log}"]
+    if dry:
+        return True, [f"Dry run finished; nothing was written. Log: {log}"]
+    if "leaves" in mode:
+        scan.remember(mode["leaves"])
+    if input("\nRestart the phone now and watch it start? [Y/n] ").strip().lower() != "n":
+        subprocess.run(["fastboot", "reboot"])
+        return True, follow(distro)
+    return True, [f"Written. Restart with: fastboot reboot. Log: {log}"]
 
 
 def ask_grow():
@@ -260,11 +278,8 @@ def install(win, distro):
                hint=lambda i: hints.run_hint(mode, i == 0), styles=["safe", "writes"])
     if how is None:
         return None
-    if how == 1 and fits[pick] == "not suitable":
-        return [f"Not done. This does not fit {scan.SYSTEMS[system]}:",
-                "its startup files are Android's, so the phone would not start.",
-                "Choose the mode marked [recommended].",
-                "", "If that system is wrong, choose 'Scan the phone'."]
+    if how == 1 and refusal(mode, system):
+        return refusal(mode, system)
     return do_install(distro, mode, dry=how == 0, system=system)
 
 
