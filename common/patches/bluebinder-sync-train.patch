@@ -1,0 +1,23 @@
+diff --git a/bluebinder.c b/bluebinder.c
+index d5a0610..26d6958 100644
+--- a/bluebinder.c
++++ b/bluebinder.c
+@@ -403,7 +403,17 @@ process_packet:
+         return G_SOURCE_CONTINUE;
+     }
+ 
+-    host_write_packet(proxy, proxy->host_buf, pktlen);
++    /* The Nothing Phone (2a) controller claims synchronization train support but answers
++     * Read Synchronization Train Parameters (0x0c77) with "Unknown HCI Command", and the
++     * kernel then gives up on the whole controller. Answer it here, with zeros. */
++    if ((guint8)proxy->host_buf[0] == HCI_COMMAND_PKT &&
++        (guint8)proxy->host_buf[1] == 0x77 && (guint8)proxy->host_buf[2] == 0x0c) {
++        uint8_t reply[] = { HCI_EVENT_PKT, 0x0e, 11, 1, 0x77, 0x0c,
++                            0, 0, 0, 0, 0, 0, 0, 0 };
++        dev_write_packet(proxy, reply, sizeof(reply));
++    } else {
++        host_write_packet(proxy, proxy->host_buf, pktlen);
++    }
+ 
+     if (proxy->host_len > pktlen) {
+         memmove(proxy->host_buf, proxy->host_buf + pktlen,

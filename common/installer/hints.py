@@ -24,8 +24,8 @@ ACTIONS = [
      "Install, repair or return to stock. You pick a mode, then a dry run or the real thing."),
     ("watch", "Watch the phone and check it", SAFE, "image",
      "Waits up to 25 minutes for the first start over USB, then saves a report. Safe to repeat."),
-    ("grow", "After install: make the system storage bigger", WRITES, "image",
-     "Grows Droidian's system from 8 GB to as much as safely fits, while it runs."),
+    ("grow", "After install: extras (storage, Bluetooth)", WRITES, "image",
+     "Grows Droidian's system from 8 GB, or turns on Bluetooth, while it runs."),
 ]
 
 CHEAT_SHEET = [

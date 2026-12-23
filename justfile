@@ -15,6 +15,7 @@ tests:
     python3 common/installer/test_core.py
     python3 common/installer/test_gui.py
     python3 common/installer/test_easy.py
+    python3 common/installer/test_bluetooth.py
     python3 common/installer/test_fetch_stock.py
     python3 droidian/scripts/test_wait_bootloader.py
     python3 droidian/scripts/test_firstboot.py

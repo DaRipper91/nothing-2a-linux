@@ -124,7 +124,7 @@ covers release assets too. The owner does the posting.
 | Sound | 🟨 speaker, earpiece, mic | 🟥 | 🟥 | 🟥 | ⬜ |
 | Calls | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
 | Mobile data | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
-| Bluetooth | 🟥 | 🟥 | ⬜ | ⬜ | ⬜ |
+| Bluetooth | 🟨 pairs | 🟥 | ⬜ | ⬜ | ⬜ |
 | Camera photos | 🟩 | 🟩 | ⬜ | ⬜ | ⬜ |
 | Video recording | 🟨 slight lag | 🟥 | ⬜ | ⬜ | ⬜ |
 | Location (GNSS) | ⬜ | 🟥 no fix | ⬜ | ⬜ | ⬜ |
@@ -285,6 +285,12 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **Full route from stock (2026-12-22):** an outside tester ran the installer's full install; its log shows
   the stock base, startup files and system image all written without error, and the tester reports
   audio and camera working. One run on one phone, not seen here.
+- **Bluetooth (2026-12-22):** two faults. The package's address step failed, so systemd kept killing a
+  working `bluebinder`; and the controller rejects `Read Synchronization Train Parameters`, so it never
+  came up. A patched `bluebinder` (`common/patches/bluebinder-sync-train.patch`, built by
+  `36-build-bluebinder.sh`) and the phone's own stored address fixed both: a scan found devices and
+  pairing worked (owner). It came back after a restart, on the second start attempt. Sound over
+  Bluetooth, a saved pairing across a restart and a clean image are untested.
 - **Next step:** flash the image with sound and check it from clean.
 - **All steps left:** A, B, C, D, E; flash the newest image;
   test headphones; try the installer's Step 10 menu entry (its script has been run on the test phone), and ask whether the 8 GB default should be larger; known-issues page; release. Calls and data are optional and untestable without a SIM.

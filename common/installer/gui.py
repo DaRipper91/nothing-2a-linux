@@ -355,7 +355,7 @@ class Window(QMainWindow):
         if key == "install":
             return self.install()
         if key == "grow" and QMessageBox.question(
-                self, "Make the system bigger", "Grow the running Droidian system on the phone now?\n"
+                self, "After-install extras", "Change the running Droidian system on the phone now?\n"
                 "The phone must be running and connected over USB.") != QMessageBox.StandardButton.Yes:
             return
         self.launch(key)

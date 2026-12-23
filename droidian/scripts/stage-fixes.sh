@@ -21,6 +21,12 @@ if [[ -s "$WORK_ROOT/audio/snd-soc-audiodsp-common.ko" ]]; then
 else warn "no patched audio module (34-build-audio.sh): installing without sound"
 fi
 
+if [[ -s "$WORK_ROOT/bluetooth/bluebinder" ]]; then
+  mkdir -p "$stage/bluetooth"
+  cp "$WORK_ROOT/bluetooth/bluebinder" "$STARTER_ROOT/../common/installer/bluetooth.py" "$stage/bluetooth/"
+else warn "no patched bluebinder (36-build-bluebinder.sh): installing without Bluetooth"
+fi
+
 mkdir -p "$stage/mali" "$stage/wifi-bt" "$stage/modules" "$stage/x"
 cp -a "$STARTER_ROOT/device/." "$stage/"
 cp -a "$COMMON_ROOT/sparse" "$COMMON_ROOT/wifi-up.sh" "$stage/"
