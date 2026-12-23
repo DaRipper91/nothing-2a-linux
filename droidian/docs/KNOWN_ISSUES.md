@@ -29,4 +29,6 @@ Seen on the one test phone, as of 2026-12-22. Full record: [Device-Distro Map](.
 ## Not tried
 
 USB-C headphones, GPS, flashlight, vibration, Glyph lights, proximity sensor, suspend over long
-periods, and the full install from stock Nothing OS.
+periods.
+
+The full install from stock Nothing OS has been run once, by an outside tester.

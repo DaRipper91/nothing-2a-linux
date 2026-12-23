@@ -1,7 +1,7 @@
 # Testing the Droidian build on a Nothing Phone (2a)
 
 For an outside tester. Build of 2026-12-19. **Experimental: it can leave a phone unbootable, and
-the full route below has never been run start to finish.** You do it at your own risk.
+the full route below has been run only once, by one outside tester.** You do it at your own risk.
 
 Questions and results: [theripper81791@gmail.com](mailto:theripper81791@gmail.com)
 
@@ -40,7 +40,7 @@ there, not from the menu, so please tell us how Step 10 goes.
 Full status: [Device-Distro Map](../DEVICE_DISTRO_MAP.md).
 
 The image you were sent was built from this repository and has been booted **once**, on the test
-phone, by writing only `userdata`. The full install from stock that you will run has not been tried,
+phone, by writing only `userdata`. The full install from stock that you will run was run once by an outside tester (2026-12-22),
 Video recording needed a further fix, tried by copying it onto the installed phone: the image you
 have contains it but has not itself been flashed to a phone. An earlier build of this image looped on
 its first start; if yours does, hold Volume Down + Power and report it.
