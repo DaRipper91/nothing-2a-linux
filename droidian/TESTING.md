@@ -34,8 +34,9 @@ Firefox, the Flatpak apps and some camera videos fills it (the test phone hit 10
 is full, apps fail in odd ways. To free space: `sudo apt-get clean`, `sudo journalctl --vacuum-size=100M`,
 and delete videos in `~/Videos`. To make the disk bigger, run the installer's **Step 10, Grow system storage**,
 once the first boot has worked (or `sudo python3 grow-system.py` from `common/installer/` on the phone). It grows
-the system while the phone runs and leaves 8 GB of the data partition free. It has not been run on the test phone
-yet, so please tell us how it goes.
+the system while the phone runs and leaves 8 GB of the data partition free. On the test phone
+(2026-12-22) the script grew it from 8 GB to 97 GB and that held after a restart. It was run over SSH
+there, not from the menu, so please tell us how Step 10 goes.
 Full status: [Device-Distro Map](../DEVICE_DISTRO_MAP.md).
 
 The image you were sent was built from this repository and has been booted **once**, on the test

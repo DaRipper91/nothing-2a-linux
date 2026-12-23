@@ -279,9 +279,12 @@ Every distro needs these. Do them once on Droidian, then reuse.
   `pacman-sound.service` loads the drivers at startup. Seen after one restart. The earpiece also works
   (owner, 2026-12-20). Headphones (USB-C only; the phone has no jack, Bluetooth is off) are untested; the
   kernel has USB audio built in. The volume keys work (a volume bar shows and the level changes). `adsp-v2` stays off.
+- **Storage (2026-12-22):** on the clean install, `grow-system.py` (run over SSH, not from the menu)
+  grew the system from 8 GB to 97 GB; after a restart it was still that size, with no failed units and
+  Wi-Fi connected.
 - **Next step:** flash the image with sound and check it from clean; then the full route from stock Nothing OS.
 - **All steps left:** A, B, C, D, E; flash the newest image;
-  test headphones; run the installer's Step 10 (grow system storage) on the test phone and tell testers to use it, and ask whether the 8 GB default should be larger; known-issues page; release. Calls and data are optional and untestable without a SIM.
+  test headphones; try the installer's Step 10 menu entry (its script has been run on the test phone), and ask whether the 8 GB default should be larger; known-issues page; release. Calls and data are optional and untestable without a SIM.
 - **Estimate:** not re-estimated since sound started working.
 
 - **Camera:** 2026-12-19, the Droidian Camera app showed a black screen. Android's
