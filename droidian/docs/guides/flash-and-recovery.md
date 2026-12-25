@@ -2,6 +2,8 @@
 
 This guide describes the numbered Droidian flash scripts, run from `droidian/`. Their dry-run/confirmation guards do not apply to direct phone commands or other distro preparation scripts. Read the [handbook](../HANDBOOK.md) for the manually tested rootfs-copy path; the adaptation-generated image path below remains unverified end to end.
 
+Phone looping with no fastboot or recovery? See [boot-loop recovery](boot-loop-recovery.md).
+
 ## Golden rules
 
 1. Backup before every risky step (`05-backup-partitions.sh`). Keep a second copy.
