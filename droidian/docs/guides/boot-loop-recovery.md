@@ -1,0 +1,85 @@
+# Guide: boot loop with no fastboot and no recovery
+
+For a Nothing Phone (2a) that keeps restarting and reaches neither fastboot nor a recovery
+menu. If fastboot works, use [flash, backup & recovery](flash-and-recovery.md) instead.
+
+Used once, on 2026-12-25, on a dual-boot test phone (Droidian on slot b), from an ARM Linux
+computer. Other computers and phone layouts have not been tried.
+
+> **Warning:** this tool works by exploiting the phone's download loader, which gives it write
+> access to every partition. A wrong write can brick the phone. Never write `preloader` or
+> `lk`. Read first, keep the copy, and write only what you have a reason to change.
+
+## Get the tool
+
+Follow [R0rt1z2/pacman-flash-tool](https://github.com/R0rt1z2/pacman-flash-tool). It uses
+[Penumbra](https://github.com/shomykohai/penumbra) (`antumbra`). Get the loader, auth file
+and preloader from their release: do not add them to this repository.
+
+On an ARM computer, build `antumbra` from the Penumbra source (`cargo +nightly build
+--release`) and use it in place of the released binary.
+
+All commands below run from the tool's folder:
+
+```bash
+OPTS="--da bin/DA_MT6886.bin --auth bin/auth_sv6.auth --pl bin/preloader_raw.img"
+```
+
+## Reach download mode
+
+`lsusb` shows the mode: `0e8d:2000` is the preloader, `0e8d:0003` is download mode (BROM).
+
+From a freshly started preloader, no buttons are needed:
+
+```bash
+rm -f .antumbra_state
+bin/antumbra crash
+```
+
+Otherwise force the phone off, then hold **Volume Up + Volume Down** while plugging in USB.
+
+## Two traps
+
+- **Delete `.antumbra_state` before every run.** With a leftover file, a new run can skip
+  authentication. Seen as `Partition ... not found` or `An auth file is needed`.
+- **Run one command per download-mode session.** Before the next command, unplug, force the
+  phone off and reach download mode again.
+
+## Look before writing
+
+`misc` carries notes to the bootloader and `expdb` holds the preloader and bootloader logs.
+Read several partitions in one session with `read-all`, naming everything to **skip** with
+`-s a,b,c`, or read one at a time:
+
+```bash
+rm -f .antumbra_state
+bin/antumbra upload misc misc.bin $OPTS
+head -c 2048 misc.bin | strings
+```
+
+These copies contain device data. Do not commit or share them.
+
+## Fix: a stale recovery command
+
+If `misc` shows `boot-recovery` (the case seen here also had `--prompt_and_wipe_data` and
+`--reason=init_user0_failed`) and the slot you boot has no Android recovery, nothing clears
+the command. In the case above the phone looped, and it booted again after the command was
+removed.
+
+Blank only the first 2048 bytes. The A/B slot record starts right after them.
+
+```bash
+cp misc.bin misc-cleared.bin
+dd if=/dev/zero of=misc-cleared.bin bs=2048 count=1 conv=notrunc
+cmp <(tail -c +2049 misc.bin) <(tail -c +2049 misc-cleared.bin) && echo "rest unchanged"
+```
+
+Reach download mode again, then:
+
+```bash
+rm -f .antumbra_state
+bin/antumbra download misc misc-cleared.bin $OPTS
+```
+
+Unplug, force the phone off and start it normally. To undo, write the original `misc.bin`
+back the same way.
