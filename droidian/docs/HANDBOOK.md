@@ -136,7 +136,13 @@ The installer (`common/installer/`) and `scripts/60-build-userdata.sh` are the c
    ```
 4. Record the printed values in [`DEVICE_NOTES.md`](DEVICE_NOTES.md).
 
-`FLASH_SLOT` and `RECOVERY_SLOT` must differ. The flash script refuses to run otherwise.
+`FLASH_SLOT` and `RECOVERY_SLOT` must differ, but the scripts only partly enforce it:
+
+- `40-flash.sh kernel` refuses when the two are the same.
+- `40-flash.sh restore` and `restore-recovery` do not check. They write `FLASH_SLOT` even if it is your recovery slot.
+- `45-flash-stock.sh` always writes slot `a`, whatever `FLASH_SLOT` says. It refuses only when `RECOVERY_SLOT` is `a`.
+
+> ⚠️ **Watch Out:** **The installer sets `RECOVERY_SLOT=none` and writes slot `a`,** so neither refusal applies. A custom recovery on slot `a` is overwritten by any choice that writes the startup files (full install, repair, return to stock).
 
 ## SOP-2: Back up 🟨
 
@@ -346,7 +352,7 @@ For a phone that keeps restarting with no fastboot and no recovery, see [boot-lo
 | Situation | Command |
 |---|---|
 | Kernel bad, user data intact (boot images only) | `DRY_RUN=0 ./scripts/40-flash.sh restore <backup-dir>` |
-| You kept a recovery on the other slot | `fastboot set_active b && fastboot reboot recovery` |
+| You kept a recovery on the other slot | `fastboot set_active <recovery slot>`, then `fastboot reboot recovery` |
 | Droidian already installed (**erases all data**) | `DRY_RUN=0 ./scripts/45-flash-stock.sh os` |
 | Restore the backup of stage 1 (untested) | `DRY_RUN=0 ./scripts/45-flash-stock.sh undo <backup-dir>` |
 
@@ -462,6 +468,8 @@ For a phone that keeps restarting with no fastboot and no recovery, see [boot-lo
 5. Last resort: Nothing's official flash tool in MediaTek download mode. mtkclient does not work on this phone.
 
 ## 3.2 Logo loop, or the wrong slot boots
+
+The commands below assume Droidian is on slot `a`. If yours is on `b`, use `b` instead, and slot number `1` in the last command.
 
 **Why it happens:** each slot has a retry counter (6). Every start that is not marked successful uses one. At zero, the bootloader marks the slot unbootable and tries the other one.
 
@@ -921,7 +929,7 @@ python3 scripts/tools/check-fragments.py --help
 ```bash
 # bootloader
 fastboot getvar all
-fastboot set_active a
+fastboot set_active a            # a = your Droidian slot
 fastboot reboot bootloader
 
 # phone
