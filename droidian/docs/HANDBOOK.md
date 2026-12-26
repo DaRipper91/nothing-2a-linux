@@ -103,6 +103,8 @@ Brightness and suspend: see the [Device-Distro Map](../../DEVICE_DISTRO_MAP.md) 
 4. **Keep the backup private.** It contains your IMEI and app tokens. Never put it on shared storage unencrypted.
 5. **Do not count on mtkclient.** Its download agent is rejected on this phone (`DAA_SIG_VERIFY_FAILED`).
 
+> ⚠️ **Watch Out:** **Do not use these flash steps on a phone with the slot-`b` LVM dual-boot layout.** There Droidian uses the `_a` partitions inside `super`, and `45-flash-stock.sh os` or `undo` replaces `super`. See [the layout](DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23).
+
 ### The order of work
 
 ```text
@@ -208,7 +210,7 @@ Results:
    ./scripts/40-flash.sh kernel
    DRY_RUN=0 ./scripts/40-flash.sh kernel    # type YES
    ```
-4. Erase user data, then start the phone. The test phone's `userdata` already held an f2fs filesystem from an Android factory reset:
+4. **This erases all user data**, including anything Android saved since the downgrade, and the "user data intact" row in SOP-13 no longer applies afterwards. Erase it, then start the phone. The test phone's `userdata` already held an f2fs filesystem from an Android factory reset:
    ```bash
    fastboot -w
    fastboot reboot
@@ -217,6 +219,8 @@ Results:
 > 🟨 **Wrapper provenance:** the first run of `40-flash.sh kernel` wrote `boot`, `init_boot` and `vendor_boot` before failing on `vbmeta` (`AVB_MAGIC`) because of extra `--disable` flags. The test phone was finished manually with plain `fastboot flash vbmeta_a vbmeta.img`, `fastboot set_active a`, `fastboot reboot bootloader` and slot verification (see [section 3.2](#32-logo-loop-or-the-wrong-slot-boots)). The current wrapper removes those flags, but a fresh end-to-end rerun has not been recorded yet.
 
 ## SOP-6: Gate 1, prove the kernel boots ✅
+
+> ⚠️ **Watch Out:** **Treat Android's data as at risk at Gate 1.** The startup image listed in `droidian/boot-images.sha256` runs `e2fsck -y` on `userdata`, then `resize2fs -f` if the partition is larger than the filesystem, before it looks for a Linux system. This was read from the script inside the image; what it does to Android's data was not tested.
 
 With no Droidian root filesystem yet, the Halium initramfs offers a debug shell over USB.
 
@@ -412,6 +416,19 @@ Both extra packages are needed. Without `formcard` the home screen does not load
 Ubuntu Touch runs on the phone with Droidian's boot images and its own system file. **Finish the Droidian install first** and keep a copy of Droidian's `boot`, `init_boot` and `vendor_boot`.
 
 1. Move Droidian's `rootfs.img` on the data partition aside. The startup image picks it before anything else.
+
+   ```sh
+   # in Droidian, only while rootfs.img is Droidian's
+   test -e /userdata/rootfs.img && test ! -e /userdata/droidian-rootfs.img && sudo mv /userdata/rootfs.img /userdata/droidian-rootfs.img
+   ```
+
+   To go back to Droidian, from Ubuntu Touch:
+
+   ```sh
+   test ! -e /userdata/rootfs.img && test -e /userdata/droidian-rootfs.img && sudo mv /userdata/droidian-rootfs.img /userdata/rootfs.img && sudo reboot
+   ```
+
+   Neither command has been run as written.
 2. Download `ubuntu.img.zst` from the [releases page](https://github.com/DaRipper91/nothing-2a-linux/releases), decompress it, and put it on the data partition as `ubuntu.img`.
 3. Restart. The first start is slow.
 4. The published image predates the fixes in `ubuntu-touch/port/overlay`, so expect a black logo until `odm` is mounted (see below).

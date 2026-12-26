@@ -35,8 +35,10 @@ test ! -e /userdata/rootfs.img && mv /userdata/arch.img /userdata/rootfs.img && 
 ```
 
 If `/userdata/rootfs.img` already exists (an installed Droidian uses that name), this command
-stops without moving or restarting anything. Move that file aside under another name first, or it
-would be overwritten.
+stops without moving or restarting anything. Move that file aside first, or it
+would be overwritten. If it is Droidian's, name it `droidian-rootfs.img` ([the guarded command](../ubuntu-touch/README.md#how-it-runs-today)).
+
+These switch steps were not checked against the [LVM dual-boot layout](../droidian/docs/DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23).
 
 Then from the computer (the phone is `10.15.19.82`, SSH with your key):
 
@@ -45,7 +47,13 @@ ssh root@10.15.19.82 'touch /run/keep'       # cancel the ten-minute restart
 ssh -N -R 1080 root@10.15.19.82              # share internet as socks5h://127.0.0.1:1080
 ```
 
-In Arch, with `ALL_PROXY=socks5h://127.0.0.1:1080` set: `sh setup-kde.sh yourname`.
+The build does not put `setup-kde.sh` in the image. Copy it from the computer, in this folder:
+
+```sh
+scp setup-kde.sh root@10.15.19.82:
+```
+
+Then in Arch, with `ALL_PROXY=socks5h://127.0.0.1:1080` set: `sh setup-kde.sh yourname`.
 
 > The two scripts include fixes that were applied by hand during the work.
 > **Neither has been run start to finish in its current form.**

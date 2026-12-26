@@ -303,7 +303,20 @@ Build the drivers with `DRY_RUN=0 ./scripts/33-build-connsys.sh`. The radio need
 
 Ubuntu Touch boots to Lomiri on the 2a. It borrows Droidian's boot images, so **install Droidian first**:
 
-1. Move Droidian's `rootfs.img` on the data partition aside.
+1. Move Droidian's `rootfs.img` on the data partition aside:
+
+   ```sh
+   # in Droidian, only while rootfs.img is Droidian's
+   test -e /userdata/rootfs.img && test ! -e /userdata/droidian-rootfs.img && sudo mv /userdata/rootfs.img /userdata/droidian-rootfs.img
+   ```
+
+   To go back to Droidian, from Ubuntu Touch:
+
+   ```sh
+   test ! -e /userdata/rootfs.img && test -e /userdata/droidian-rootfs.img && sudo mv /userdata/droidian-rootfs.img /userdata/rootfs.img && sudo reboot
+   ```
+
+   Neither command has been run as written.
 2. Download `ubuntu.img.zst` from the [releases page](https://github.com/DaRipper91/nothing-2a-linux/releases), decompress it, and put it there as `ubuntu.img`.
 3. Restart.
 

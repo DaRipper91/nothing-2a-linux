@@ -46,7 +46,7 @@ there, not from the menu, so please tell us how that menu entry goes.
 Full status: [Device-Distro Map](../DEVICE_DISTRO_MAP.md).
 
 The image you were sent was built from this repository and has been booted **once**, on the test
-phone, by writing only `userdata`. The full install from stock that you will run was run once by an outside tester (2026-12-22),
+phone, by writing only `userdata`. The full install from stock that you will run was run once by an outside tester (2026-12-22).
 Video recording needed a further fix, tried by copying it onto the installed phone: the image you
 have contains it but has not itself been flashed to a phone. An earlier build of this image looped on
 its first start; if yours does, hold Volume Down + Power and report it.
