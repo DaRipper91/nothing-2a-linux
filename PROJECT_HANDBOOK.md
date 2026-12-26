@@ -48,7 +48,8 @@ A computer with `fastboot` is still needed to install. That is expected.
 | Android layer | `android-rootfs.img`, used by the libhybris distros and Arch's build | Droidian: its own rootfs. Sailfish and FuriOS: `common/fetch-android-rootfs.sh` (official Droidian release). Ubuntu Touch: the UBports download. Arch: copied from the running system |
 | Distro | One system image on the data partition | That distro's folder |
 
-Arch is different: it does not use the Android layer for its display.
+Arch is different: it does not use the Android layer for its display, so the kernel's Android
+assumptions show up there ([the four found so far](arch/README.md#four-things-the-vendor-kernel-needs)).
 
 ## 4. Where each distro stands
 

@@ -114,13 +114,13 @@ Retouched terminal preview: terminal error text was cleared for presentation (th
   <a href="droidian/docs/assets/screenshots/11-ubuntu-touch-about-nothing-phone-2a.png"><img src="droidian/docs/assets/screenshots/11-ubuntu-touch-about-nothing-phone-2a.png" alt="Ubuntu Touch: About page on Nothing Phone (2a)" width="220"></a>
 </p>
 
-### Arch Linux ARM — display test
+### Arch Linux ARM
 
 <p align="center">
   <a href="droidian/docs/assets/screenshots/5-arch-test-pattern-photo.jpg"><img src="droidian/docs/assets/screenshots/5-arch-test-pattern-photo.jpg" alt="Arch Linux ARM: color test pattern drawn directly on the Nothing Phone (2a) display with modetest" width="220"></a>
 </p>
 
-Arch Linux ARM booted natively, confirmed over USB SSH from an Asahi Linux MacBook. The photo shows a `modetest` color pattern drawn directly on the phone's panel through `mediatek-drm` KMS. A desktop or login screen has not appeared on the device yet; development is paused. See the [Arch notes](arch/README.md) and [paused work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip).
+Arch Linux ARM booted natively, confirmed over USB SSH from an Asahi Linux MacBook. The photo shows the earlier `modetest` color pattern drawn directly on the panel through `mediatek-drm` KMS. On 2026-12-26 KDE Plasma ran on the phone with touch, drawn on the CPU and set up by hand. See the [Arch notes](arch/README.md); the [work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) predates this.
 
 ## Release downloads
 
@@ -410,7 +410,7 @@ Key knobs in [`config/pacman.env`](droidian/config/pacman.env): `KERNEL_FORK`, `
 │   └── third_party/           # reference material under its own licences
 ├── sailfish/                  # Sailfish OS build and extras scripts, notes
 ├── furios/                    # FuriOS build and extras scripts
-├── arch/                      # Arch Linux ARM experiment (paused)
+├── arch/                      # Arch Linux ARM experiment
 └── ubuntu-touch/              # Ubuntu Touch
     ├── images/                # boot images (they loop, do not flash) and checksums
     ├── port/                  # device settings, overlay fixes, build script

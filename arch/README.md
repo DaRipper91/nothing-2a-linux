@@ -1,15 +1,70 @@
 # Arch Linux ARM on the Nothing Phone (2a): work in progress
 
-**Not standalone:** it needs Droidian's boot images, is built and switched from Ubuntu Touch, and takes modules from the running system.
+**Not standalone:** it needs Droidian's boot images. It takes modules from this project's kernel package or from the running system.
 
-**Paused.** What works, what is broken and what is left: [Device-Distro Map](../DEVICE_DISTRO_MAP.md#9-arch-linux-arm).
+**Experimental.** KDE Plasma with touch was running on the test phone on 2026-12-26, started from a
+Droidian dual-boot layout and finished by hand. What works, what is broken and what is left: [Device-Distro Map](../DEVICE_DISTRO_MAP.md#9-arch-linux-arm).
 
 The [paused work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) provides build/setup scripts in source archives, not a prepared Arch image. The scripts act directly as root; `DRY_RUN` does not guard them.
 
-Ubuntu Touch and Droidian are untouched: Arch is one extra image file on `/userdata`,
-and no partition is flashed.
+There are two ways to start it. Both use one image file; neither has been run from a clean
+phone with the scripts alone.
 
-## How it boots
+| Route | Phone layout | What is written | Selected by |
+|---|---|---|---|
+| Rename | Ubuntu Touch on `/userdata` | No partition | File name, one boot |
+| Boot slot | Droidian dual-boot (LVM) | The slot `a` boot partitions | Boot slot |
+
+A desktop has been seen on the boot-slot route only.
+
+## Four things the vendor kernel needs
+
+The kernel is built for Android's userspace. Each of these stopped a plain desktop
+(found on the test phone, 2026-12-26):
+
+| Symptom | Cause | Fix | Where |
+|---|---|---|---|
+| Kernel panic in `mtk_drm_crtc_atomic_begin` when the desktop starts | The driver relabels its write-back output (`Writeback-1`) as DisplayPort and reports it connected. A desktop enables it at 4K, which takes a two-screen path with no table for this chip (`unknown mmsys 6886`) | `video=Writeback-1:d` on the kernel command line | `make-vendor-boot.py` |
+| Phone powers off about 40 seconds after the desktop starts | The battery percentage reads `-1`; `upower` takes it as empty | `CriticalPowerAction=Ignore` | `setup-kde.sh` |
+| Touch does nothing | The driver matches `focaltech,fts`; the SPI device asks for `spi:fts` | Load `focaltech_touch` at boot | `setup-kde.sh` |
+| No keyboard on the login screen | Not found. KWin logs `Input method is trying to show itself but without a context` | Auto-login (`AUTOLOGIN=1`), not a real fix | `setup-kde.sh` |
+
+In the second row a flat battery now gets no clean shutdown. Keep the cable in.
+
+## The boot-slot route
+
+For the [LVM dual-boot layout](../droidian/docs/DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23):
+Droidian stays on slot `b`, Arch starts from slot `a`, and `arch.img` is a file in Droidian's
+home folder. Slot `a`'s own boot images are overwritten, so back them up first.
+
+1. On an aarch64 computer, in an empty folder, check the tarball's `.sig`, then:
+
+   ```sh
+   unshare -r --map-auto bash /path/to/arch/build-on-computer.sh \
+       ArchLinuxARM-aarch64-latest.tar.gz key.pub linux-image-*.deb android-rootfs.img
+   ```
+
+2. Copy `arch.img` to `/home/droidian/arch.img` on the phone and compare checksums. Droidian's
+   root volume must have room for it.
+3. Make the startup image from the `vendor_boot` that starts Droidian on this phone:
+
+   ```sh
+   python3 make-vendor-boot.py --lvm-root vendor_boot_b.img vendor_boot-arch.img
+   ```
+
+4. In the bootloader, flash that Droidian set's `boot`, `init_boot` and `vbmeta` to the `_a`
+   partitions, `vendor_boot-arch.img` to `vendor_boot_a`, then `fastboot set_active a` and reboot.
+5. Over SSH, `touch /run/keep`, then install KDE as under
+   [Desktop](#desktop).
+
+Back to Droidian: in Arch run `systemctl reboot --reboot-argument=bootloader`, then
+`fastboot set_active b` and `fastboot reboot`. A slot that keeps crashing runs out of tries and
+the phone returns to slot `b` by itself; this was seen.
+
+`build-on-computer.sh` is the script used for the test image with only its paths changed, and has
+not been re-run since. `make-vendor-boot.py` reproduces the flashed image byte for byte.
+
+## The rename route
 
 The Halium initramfs looks for `/userdata/rootfs.img` **before** `/userdata/ubuntu.img`.
 
@@ -24,7 +79,7 @@ read-only), `/etc/system-image/writable-paths`, `/var/lib/lxc/android/android-ro
 and `/var/lib/lxc/android/rootfs/`. `systemd-remount-fs` is masked because the initramfs
 writes a read-only `/` line into `fstab`.
 
-## Build and switch
+### Build and switch
 
 On the phone, from Ubuntu Touch, as root. Put the Arch Linux ARM tarball, named `ArchLinuxARM-aarch64-latest.tar.gz` (check its
 `.sig`) and your SSH public key as `key.pub` in one folder:
@@ -38,7 +93,7 @@ If `/userdata/rootfs.img` already exists (an installed Droidian uses that name),
 stops without moving or restarting anything. Move that file aside first, or it
 would be overwritten. If it is Droidian's, name it `droidian-rootfs.img` ([the guarded command](../ubuntu-touch/README.md#how-it-runs-today)).
 
-These switch steps were not checked against the [LVM dual-boot layout](../droidian/docs/DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23).
+This route does not fit the LVM dual-boot layout; use the boot-slot route there.
 
 Then from the computer (the phone is `10.15.19.82`, SSH with your key):
 
@@ -47,19 +102,29 @@ ssh root@10.15.19.82 'touch /run/keep'       # cancel the ten-minute restart
 ssh -N -R 1080 root@10.15.19.82              # share internet as socks5h://127.0.0.1:1080
 ```
 
+## Desktop
+
 The build does not put `setup-kde.sh` in the image. Copy it from the computer, in this folder:
 
 ```sh
 scp setup-kde.sh root@10.15.19.82:
 ```
 
-Then in Arch, with `ALL_PROXY=socks5h://127.0.0.1:1080` set: `sh setup-kde.sh yourname`.
+Then in Arch, with `ALL_PROXY=socks5h://127.0.0.1:1080` set: `sh setup-kde.sh yourname`, and
+`passwd yourname`. For auto-login, `AUTOLOGIN=1 sh setup-kde.sh yourname`.
 
-> The two scripts include fixes that were applied by hand during the work.
-> **Neither has been run start to finish in its current form.**
+The script enables SDDM only if the kernel was started with `video=Writeback-1:d`. On the rename
+route the startup image is Droidian's or Ubuntu Touch's `vendor_boot`, which does not have it:
+running `make-vendor-boot.py` without `--lvm-root` adds it, and that flash has not been tried.
+
+> The scripts include fixes that were applied by hand during the work.
+> **None of them has been run start to finish in its current form.**
 
 ## Traps
 
+- **No graphics acceleration.** There is no `/dev/mali0`; the desktop is drawn on the CPU, and
+  the load average sat around 15.
+- **The clock is in UTC** until you set a time zone (`timedatectl set-timezone`).
 - **A short power-button press shut Arch down** (systemd's default). With the cable in,
   the phone then came back in **charger mode**, where Ubuntu Touch keeps `/userdata`
   read-only. It looks like disk damage and is not. Check `systemctl get-default`
