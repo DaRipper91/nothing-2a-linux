@@ -136,6 +136,10 @@ covers release assets too. The owner does the posting.
 
 Brightness works on Droidian, including the pull-down slider (owner, 2026-12-20), and is untested elsewhere. Flashlight and Glyph lights are untested everywhere. Charging works on Droidian (owner); its behaviour is untested elsewhere.
 
+**2026-12-25, test phone only:** Droidian runs from slot b beside a slot a that holds TWRP 0.1 (seen
+starting, touch and `adb`). Android is not set up there, so this is not yet a dual boot. Details:
+[device notes](droidian/docs/DEVICE_NOTES.md).
+
 ## Desktops and shells
 
 | Distro | Tested | Open (untested) |
