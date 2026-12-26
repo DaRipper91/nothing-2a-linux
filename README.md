@@ -22,7 +22,7 @@ The repository contains kernel packaging, device patches, preparation scripts an
 | **Ubuntu Touch** | [`ubuntu-touch/`](ubuntu-touch/) | Lomiri |
 | **Sailfish OS** | [`sailfish/`](sailfish/) | Lipstick (Silica) |
 | **FuriOS** | [`furios/`](furios/) | Phosh |
-| **Arch Linux ARM** | [`arch/`](arch/) | KDE Plasma |
+| **Arch Linux ARM** | [`arch/`](arch/) | KDE Plasma or Sway |
 
 > 🎯 **The goal:** each distro installs, boots and works by itself. Where that stands and the plan: [project handbook](PROJECT_HANDBOOK.md). Working rules: [AGENTS.md](AGENTS.md).
 
@@ -117,10 +117,12 @@ Retouched terminal preview: terminal error text was cleared for presentation (th
 ### Arch Linux ARM
 
 <p align="center">
-  <a href="droidian/docs/assets/screenshots/5-arch-test-pattern-photo.jpg"><img src="droidian/docs/assets/screenshots/5-arch-test-pattern-photo.jpg" alt="Arch Linux ARM: color test pattern drawn directly on the Nothing Phone (2a) display with modetest" width="220"></a>
+  <a href="arch/README.md"><img src="arch/screenshots/sway-home.png" alt="Arch Linux ARM: Sway home screen with touch dock on the Nothing Phone (2a)" width="220"></a>
+  <a href="arch/README.md"><img src="arch/screenshots/sway-launcher.png" alt="Arch Linux ARM: application launcher" width="220"></a>
+  <a href="arch/README.md"><img src="arch/screenshots/sway-keyboard.png" alt="Arch Linux ARM: terminal with on-screen keyboard" width="220"></a>
 </p>
 
-Arch Linux ARM booted natively, confirmed over USB SSH from an Asahi Linux MacBook. The photo shows the earlier `modetest` color pattern drawn directly on the panel through `mediatek-drm` KMS. On 2026-12-26 KDE Plasma ran on the phone with touch, drawn on the CPU and set up by hand. See the [Arch notes](arch/README.md); the [work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) predates this.
+Arch Linux ARM runs KDE Plasma or Sway with touch on the test phone (2026-12-26), drawn on the CPU and set up partly by hand. No Wi-Fi or sound yet. See the [Arch notes](arch/README.md); the [work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) predates this.
 
 ## Release downloads
 
