@@ -9,7 +9,7 @@ Nothing Phone (2a) with the Nothing OS 2.6 (Android 13) vendor partitions undern
 | `wifi-up.sh` | Loads the Wi-Fi and Bluetooth drivers by hand | Droidian |
 | `kernel/` | Kernel packaging, config fragments, module list and patches | every distro (one shared kernel) |
 | `drivers/` | Prebuilt modules for `5.15.104-nothing-pacman` | every distro |
-| `patches/` | Patches applied to the vendor driver sources | `32-build-mali.sh` |
+| `patches/` | Patches for vendor driver sources and bluebinder | `32-build-mali.sh`, `34-build-audio.sh`, `36-build-bluebinder.sh` |
 | `fetch-android-rootfs.sh` | Gets the Android layer files from the official Droidian release, checked by checksum | Sailfish, FuriOS |
 | `udev/70-droidian.rules` | Device permissions, copied from the test phone | Sailfish, FuriOS |
 | `keys/` | Public signing keys for the build containers | the build scripts |

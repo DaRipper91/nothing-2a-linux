@@ -1,5 +1,7 @@
 # Sailfish OS on the Nothing Phone (2a): experimental bring-up
 
+**Not standalone:** it needs Droidian's boot images, the Android overlay from the Ubuntu Touch port, modules from the running system, and Ubuntu Touch as the fallback.
+
 **2026-12-14.** The community FuriPhone FLX1 (krypton) release, 5.1.0.11 testing-8, boots
 from a file on `/userdata` and runs on your existing kernel. The prepared-image workflow does not flash partitions. The results below were observed on the manually prepared phone; this is not a validated daily-driver build.
 
@@ -43,7 +45,11 @@ on the booted system with Wi-Fi: `sh extras.sh`.
 
 ## Boot it, and switch away
 
-Start it once with `mv /userdata/sailfish.img /userdata/rootfs.img && reboot`.
+Start it once with `test ! -e /userdata/rootfs.img && mv /userdata/sailfish.img /userdata/rootfs.img && reboot`.
+
+If `/userdata/rootfs.img` already exists (an installed Droidian uses that name), this command
+stops without moving or restarting anything. Move that file aside under another name first, or it
+would be overwritten.
 
 - **It stays the boot system by itself.** Early in each boot the file is renamed back to
   `sailfish.img`; once the home screen has stayed up for a minute, `boot-ok` renames it to

@@ -35,19 +35,19 @@ the IMEI: keep them off shared or cloud storage unless encrypted.
 |---|---|---|---|
 | 1 | Check the computer and the phone | First | Built |
 | 2 | Check downloaded files against checksums | First | Built |
-| 3 | Download the needed files itself | First | Not built |
+| 3 | Download the needed files itself | First | Not built (on 2026-12-19); since then `fetch-stock.sh` downloads missing stock archives |
 | 4 | Guide the bootloader unlock and say what it erases | First | Partly: detects a locked bootloader and says so; no guide |
-| 5 | Refuse to start on low battery or low disk space | First | Partly: battery checked before writing; disk space is not |
-| 6 | Show every command before running it (dry run) | First | Built |
+| 5 | Refuse to start on low battery or low disk space | First | Partly: battery checked before writing; disk space is not (on 2026-12-19); since then easy mode requires 20 GB free before a full install |
+| 6 | Show every command before running it (dry run) | First | Built (install modes; the after-install extras have none) |
 | 7 | Keep a log of everything it ran | First | Built |
-| 8 | Safe to run again after a pulled cable or a failure | First | Not shown |
+| 8 | Safe to run again after a pulled cable or a failure | First | Not shown (on 2026-12-19); since then easy mode keeps a journal, not tested on a phone |
 | 9 | Return to stock Nothing OS | First | Built, in the menu; not run on a phone |
 | 10 | Set the user name and password (images start with `1234`) | First | Partly: password; no user name |
 | 11 | Turn SSH on or off, or add a key | First | Built |
 | 12 | After first start, check screen, Wi-Fi and sound and report | First | Built |
 | 13 | Rescue a phone that does not start: get logs, rewrite startup parts | First | Partly: rewrites the startup files; no log rescue |
 | 14 | Collect a bug report with serial, IMEI and network names removed | First | Partly: saves a report with identifiers removed after the first start |
-| 15 | Back up: identity and startup only (small), or everything but data | Later | Script needs root; it can copy the identity partitions alone. An install needs a verified identity backup of this phone; repair and return to stock only warn (not run on a phone). Backup over SSH from Linux: not built |
+| 15 | Back up: identity and startup only (small), or everything but data | Later | Script needs root; it can copy the identity partitions alone. In the Python installer, an install needs a verified identity backup of this phone; repair and return to stock only warn (not run on a phone). Backup over SSH from Linux: not built |
 | 16 | Restore chosen parts, refusing another phone's backup | Later | |
 | 17 | Rescue image so backups work without root | Later | Prototype outside the repo |
 | 18 | Save and restore Linux files when switching distro | Later | |

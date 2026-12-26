@@ -9,8 +9,10 @@
 Droidian is installed first ([`../droidian/`](../droidian/)). Its `boot`, `init_boot` and `vendor_boot` stay on the phone, and only the system file on the data partition changes:
 
 1. Move Droidian's `rootfs.img` aside (the Halium startup image picks it before anything else).
-2. Put the Ubuntu Touch system image from the [releases page](https://github.com/DaRipper91/nothing-2a-linux/releases) there as `ubuntu.img`.
+2. Download `ubuntu.img.zst` from the [releases page](https://github.com/DaRipper91/nothing-2a-linux/releases), decompress it, and put it there as `ubuntu.img`.
 3. Restart.
+
+**The published system image is a debugging build: USB debugging (ADB) accepts any computer without asking. Do not use it as an everyday system.**
 
 Keep a copy of [Droidian's boot images](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/droidian-kernel-20261214) and know how to flash them before you try this. The published system image predates the fixes listed below, so on a first boot expect a black logo until the `odm` fix is in place.
 

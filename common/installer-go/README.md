@@ -2,7 +2,18 @@
 
 Pure Go **Bubble Tea TUI** and **Wails v2 Desktop GUI** for installing Linux on the Nothing Phone (2a) (`pacman` / `k6886v1_64`), sharing one tested core under `internal/`.
 
-Shares the exact same on-disk contract as the Python reference installer in [`../installer/`](../installer/):
+## Not in the Go installer
+
+A full install from the Go installer can erase the phone with no IMEI backup and no boot-image
+checksum check. It has no identity-backup gate, no `needs_files` or `needs_known_system` check, no
+easy mode and no Bluetooth extras. It does keep the model, unlock, battery, slot and image-hash checks
+and the "not suitable" refusal. Use the Python installer, or make and verify an identity backup
+yourself first (`IDENTITY_ONLY=1 DRY_RUN=0 bash droidian/scripts/05-backup-partitions.sh`; see
+[TESTING.md](../../droidian/TESTING.md) for its limits).
+
+## Shared with the Python installer
+
+Uses these files in common with the Python reference installer in [`../installer/`](../installer/):
 - Distro manifests (`*/installer.json`)
 - Pinned checksums (`common/installer/stock-U2.6.sha256`, `droidian/*.sha256`)
 - Phone system memory (`workshop/phone-system.json`)

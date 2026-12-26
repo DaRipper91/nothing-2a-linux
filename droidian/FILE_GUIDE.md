@@ -8,6 +8,19 @@ This guide covers the `droidian/` subtree. Run its host commands from there. "Go
 | `SETUP_GUIDE.md` | stays here | Step-by-step guide with the three gates and how to get back to Android | none |
 | `AGENT_BRIEF.md` | give to opencode / Claude Code | Rules plus tasks K1–K6, D1, A1–A2, with acceptance criteria and STOP gates | none |
 | `FILE_GUIDE.md` | stays here | This table | none |
+| `scripts/60-build-userdata.sh` | build host | Builds the userdata image; no dry run | optional `PASSWORD_HASH`, `SSH_KEYS`, `SSH=off`, `SSH_PASSWORD=off` |
+| `scripts/stage-fixes.sh` | build host | Collects what `device/install.sh` needs; used by 55 and 60 | none |
+| `device/install.sh` | runs on the phone | Installs the modules and fixes | none |
+| `firstboot/pacman-firstboot.sh` | into the image | First-start install of drivers and fixes | none |
+| `firstboot/pacman-firstboot.service` | into the image | Runs the first-start script | none |
+| `firstboot/grow-userdata.py` | into the image | Grows userdata to fill the phone | none |
+| `downloads.sha256` | stays here | Pinned checksums of the Droidian zips | none |
+| `boot-images.sha256` | stays here | Pinned checksums of the boot images | none |
+| `scripts/test_firstboot.py` | stays here | Test of the first-start script | none |
+| `scripts/test_sound.py` | stays here | Test of sound startup | none |
+| `scripts/test_wait_bootloader.py` | stays here | Test of the bootloader wait | none |
+| `scripts/tools/fetch-third-party.sh` | build host | Fetches the kernel config checkers | none |
+| `scripts/tools/team.sh` | build host | Unattended build team (legacy paths) | none |
 | `config/pacman.env` | stays here (shared by numbered host scripts) | Paths, repo URLs, branches, container images, API level, Fedora image, DRY_RUN default | `KERNEL_FORK`, `STOCK_FIRMWARE_BUILD`, `STOCK_FIRMWARE_DIR`, `FLASH_SLOT`, `RECOVERY_SLOT`. Optional: `WORK_ROOT`, `FEDORA_IMAGE` |
 | `scripts/lib.sh` | stays here | Shared helpers: `run` (dry-run aware), `confirm`, `need`, `placeholder_check` | none |
 | `scripts/00-preflight.sh` | stays here | Read-only checks of host tools, disk, docker, and phone state (Android version, vendor API, unlock, root) | none |

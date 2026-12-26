@@ -1,5 +1,8 @@
 # Easy mode and expert mode: design
 
+Update 2026-12-26: `common/installer/easy.py` now exists (commit 4f17c33) and its tests pass; it is untried on a
+phone. The text below is the original design.
+
 Status: proposal, nothing implemented or run. Python installer only. Functions marked NEW do not exist yet;
 all others were read in the code on 2026-12-22.
 
@@ -94,6 +97,9 @@ NEW journal `easy-install.json` in the work folder: phone hash (`core.phone_id`)
 Order: (1) the fixes in the next section, (2) `run_install` and journal, (3) `easy.py`, (4) GUI and docs. The Go installer follows later.
 
 ## Existing gaps found (fix first, they also affect expert mode)
+
+As of 2026-12-26: 2, 3, 4 and 6 are fixed; 1 is partly fixed (`scan.py` accepts releases 13 and 14); 5 is partly
+fixed (the remembered system is cleared on a write; it still has no phone id); 7 is open (the dry run skips preflight).
 1. `scan.android_system` treats only Android release 13 as fine. The repo's docs say 2.6 is an Android **14** system on an
    Android 13 vendor, so a correct 2.6 phone gets the "newer than 2.6" warning. Release 14 alone may not prove 2.6 either.
 2. Before a full install, nothing checks the Droidian boot images. `45-flash-stock.sh os` erases the phone first; only then
