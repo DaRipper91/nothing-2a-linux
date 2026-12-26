@@ -2,7 +2,7 @@
 
 This is the original gated build plan. The [handbook](docs/HANDBOOK.md) records the manually proven rootfs-copy route and subsequent fixes; [Device-Distro Map](../DEVICE_DISTRO_MAP.md) distinguishes observed phone results from unverified current builds. No complete rebuild has been validated since the directory move.
 
-Run the commands below from `droidian/`. The numbered host scripts use dry-run guards; read their output before setting `DRY_RUN=0`. `40-flash.sh` and `45-flash-stock.sh` write partitions. `55-device-fixes.sh` installs files over SSH and `50-fedora-distrobox.sh` installs packages on the phone. Direct device installers and the sibling distro scripts do not inherit these guards.
+Run the commands below from `droidian/`. The numbered host scripts use dry-run guards; read their output before setting `DRY_RUN=0`. `40-flash.sh` and `45-flash-stock.sh` write partitions. `55-device-fixes.sh` installs files over SSH and `50-fedora-distrobox.sh` installs packages on the phone. Direct device installers and the sibling distro scripts do not inherit these guards. Exception: `60-build-userdata.sh` has no dry run. It acts at once and deletes the previous images in its output folder.
 
 There are three gates. Stop at each one, and don't move on until it passes.
 
@@ -30,8 +30,8 @@ The Asahi MacBook is an ARM64 control/USB SSH host used during bring-up. It is n
 
 ## Step 1: Configure and run preflight
 
-1. Unzip this bundle somewhere permanent, for example `~/projects/nothing-2a-linux`.
-2. Edit `config/pacman.env`. You can't fill `STOCK_FIRMWARE_BUILD` and `STOCK_FIRMWARE_DIR` until step 3. Fill `KERNEL_FORK` once your fork exists (step 4).
+1. Clone the repository somewhere permanent, for example `~/projects/nothing-2a-linux`.
+2. Edit `config/pacman.env`. `STOCK_FIRMWARE_BUILD` is already filled in; set `STOCK_FIRMWARE_DIR` in step 3 if the default does not fit. Fill `KERNEL_FORK` once your fork exists (step 4).
 3. Boot Android, enable USB debugging, and grant shell root in Magisk. No Magisk yet: unlock the bootloader, patch your current `init_boot.img` in the Magisk app, and `fastboot flash init_boot` the patched file.
 4. Run:
    ```bash
@@ -71,6 +71,11 @@ Copy the backup folder to a second place, either another drive or cloud storage.
    fastboot reboot
    ```
    Run `firmware` only if calls, Wi-Fi or camera need it. `undo <backup>` puts Android 16 back (without your data). Neither the mix of old OS and new firmware nor `undo` has been run on a real 2a.
+
+   **Warning:** on the test phone the 2.6 stock system did not finish booting after this downgrade.
+   Items 4 to 6 and Step 5 need a booted, rooted Android 2.6, and no other way to do them has been
+   verified. Droidian installed and booted on the test phone without it (handbook SOP-3).
+
 4. Set up Android minimally, patch `init_boot` with Magisk, and grant shell root again.
 5. Run the preflight again. `Vendor API level` must now read `33`.
 6. Back up again (`INCLUDE_SUPER=1 DRY_RUN=0 ./scripts/05-backup-partitions.sh`). **This backup is your restore point** for every later step.
@@ -125,7 +130,7 @@ telnet 192.168.2.15
 dmesg | tail -100        # on the phone, inside telnet
 ```
 
-- **Pass:** you get the telnet shell. Save `dmesg` to `docs/logs/`.
+- **Pass:** you get the telnet shell. Save `dmesg` to `docs/logs/`. Do not commit the log: `docs/logs/` is not ignored by git. Remove serial numbers, IMEI, MAC addresses and network names before sharing it.
 - **Fail:** the phone loops, shows only the bootloader, or no USB network appears. Restore stock (or use `restore-recovery` from OrangeFox) and give the agent the symptoms (task D1):
   ```bash
   DRY_RUN=0 ./scripts/40-flash.sh restore ../../workshop/backup/<android14-backup-folder>
@@ -157,7 +162,7 @@ fastboot reboot
 
 ## Step 9: Bring up the hardware
 
-Work through the checklist in `docs/DEVICE_NOTES.md` one item at a time: display, touch, Wi-Fi, audio, modem and calls, Bluetooth, sensors, camera. Most fixes are modules (`docs/MODULES.md`) or adaptation files. These are agent tasks K6 and A2.
+Work through the [feature test matrix](../DEVICE_DISTRO_MAP.md#feature-test-matrix) in the Device-Distro Map one item at a time: display, touch, Wi-Fi, audio, modem and calls, Bluetooth, sensors, camera. Most fixes are modules (`docs/MODULES.md`) or adaptation files. These are agent tasks K6 and A2.
 
 ## Step 10: Fedora on top (untested)
 

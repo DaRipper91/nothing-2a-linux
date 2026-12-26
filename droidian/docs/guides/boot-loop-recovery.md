@@ -19,7 +19,7 @@ and preloader from their release: do not add them to this repository.
 On an ARM computer, build `antumbra` from the Penumbra source (`cargo +nightly build
 --release`) and use it in place of the released binary.
 
-All commands below run from the tool's folder:
+All commands below run from the tool's folder. Run them in bash or sh; zsh and fish do not split `$OPTS`.
 
 ```bash
 OPTS="--da bin/DA_MT6886.bin --auth bin/auth_sv6.auth --pl bin/preloader_raw.img"
@@ -45,9 +45,20 @@ Otherwise force the phone off, then hold **Volume Up + Volume Down** while plugg
 - **Run one command per download-mode session.** Before the next command, unplug, force the
   phone off and reach download mode again.
 
+Also seen on 2026-12-25:
+
+- **`crash` is for the preloader only.** Run in download mode, it jams the handshake.
+- **`write-all` skipped the first file in the folder and still reported success.** Write one
+  partition at a time, and read back anything that matters.
+- **`set-active-slot` zeroes the start of `misc`,** which erases any boot command. It does
+  nothing if the slot is already active.
+
 ## Look before writing
 
 `misc` carries notes to the bootloader and `expdb` holds the preloader and bootloader logs.
+`expdb` holds only about the last 9 boots, so read it soon after a failure. `lk boot mode = 2`
+there means the bootloader chose recovery.
+
 Read several partitions in one session with `read-all`, naming everything to **skip** with
 `-s a,b,c`, or read one at a time:
 
@@ -65,6 +76,10 @@ If `misc` shows `boot-recovery` (the case seen here also had `--prompt_and_wipe_
 `--reason=init_user0_failed`) and the slot you boot has no Android recovery, nothing clears
 the command. In the case above the phone looped, and it booted again after the command was
 removed.
+
+The same loop can follow a slot change. A request for recovery stays in `misc` until a recovery
+clears it. On the test phone, slot a was given 3 tries with a request set; the bootloader fell
+back to slot b with the request still there, and slot b, which had no recovery, looped.
 
 Blank only the first 2048 bytes. The A/B slot record starts right after them.
 

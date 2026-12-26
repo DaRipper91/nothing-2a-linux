@@ -64,6 +64,8 @@ What works, what is broken and what is left: [Device-Distro Map](../../DEVICE_DI
 
 ## 1.4 Everyday operations
 
+Brightness and suspend: see the [Device-Distro Map](../../DEVICE_DISTRO_MAP.md) and [DEVICE_NOTES](DEVICE_NOTES.md).
+
 | Task | How |
 |---|---|
 | Wake or blank the screen | Press **Power** briefly |
@@ -88,15 +90,16 @@ What works, what is broken and what is left: [Device-Distro Map](../../DEVICE_DI
 | Bootloader | Unlocked. Unlocking erases all user data |
 | Build computer | x86_64 Linux with Docker and about 60 GB free |
 | Tools | `git`, `docker`, `adb`, `fastboot`, `python3`, `sha256sum`, `ar`, `lz4`, `ssh` |
+| Image build (`60-build-userdata.sh`) | `unzip`, `tar`, `ar`, `fuse2fs`, `fusermount3`, `mountpoint`, `debugfs`, `e2fsck`, `resize2fs`, `mke2fs`, `img2simg`, `sha256sum` |
 | Stock firmware | Nothing OS 2.6, `Pacman_U2.6-241021-2253`, with a `SHA256SUMS` file |
-| Droidian images | API 33 `rootfs` and `devtools` zips from Droidian's nightlies |
+| Droidian images | API 33 `rootfs` and `devtools` zips from the pinned Droidian 101.20261023 release, in `workshop/downloads/droidian-101.20261023/` |
 | USB cable | A data cable, plugged straight into the computer |
 
 ### Rules that protect the phone
 
 1. **Never write `preloader` or `lk`.** They keep fastboot reachable. The project's stock flasher refuses them.
 2. **Back up first.** `nvram`, `nvdata`, `nvcfg`, `protect1` and `protect2` hold your IMEI and radio calibration. No downloadable image restores them.
-3. **Dry-run within its scope.** The numbered Droidian host scripts have dry-run guards; direct device installers and sibling distro preparation/build scripts act directly. Setting `DRY_RUN=1` does not guard arbitrary phone commands.
+3. **Dry-run within its scope.** The numbered Droidian host scripts have dry-run guards; direct device installers and sibling distro preparation/build scripts act directly. Setting `DRY_RUN=1` does not guard arbitrary phone commands. Exception: `60-build-userdata.sh` has no dry run. It acts at once and deletes the previous images in its output folder.
 4. **Keep the backup private.** It contains your IMEI and app tokens. Never put it on shared storage unencrypted.
 5. **Do not count on mtkclient.** Its download agent is rejected on this phone (`DAA_SIG_VERIFY_FAILED`).
 
@@ -108,6 +111,12 @@ configure → back up → stock 2.6 → back up again → build kernel → flash
   → build GPU driver → install device fixes → screen
 ```
 
+On the test phone the 2.6 stock system did not finish booting (SOP-3), so the second backup may not be
+possible. Keep the first one.
+
+The installer (`common/installer/`) and `scripts/60-build-userdata.sh` are the current image route; see
+[TESTING.md](../TESTING.md). The installer has an easy mode, which is new and untried on a phone.
+
 ## SOP-1: Configure ✅
 
 1. Clone the project:
@@ -115,13 +124,12 @@ configure → back up → stock 2.6 → back up again → build kernel → flash
    git clone https://github.com/DaRipper91/nothing-2a-linux.git
    cd nothing-2a-linux/droidian
    ```
-2. Edit `config/pacman.env`. Set at least:
-   ```bash
-   STOCK_FIRMWARE_DIR="$PWD/../../workshop/stock/U2.6"
-   FLASH_SLOT="a"
-   RECOVERY_SLOT="b"     # "none" if you keep no custom recovery
-   KERNEL_FORK="<your kernel fork>"
-   ```
+2. Edit `config/pacman.env`.
+   Keep the `${NAME:-value}` form of each line and change only the value after `:-`, or set the variable on
+   the command line. The installer overrides `FLASH_SLOT` and `RECOVERY_SLOT` through the environment and
+   needs this form. It installs to slot a. Set `KERNEL_FORK`; `FLASH_SLOT` (`a`); `RECOVERY_SLOT` (`b`, or
+   `none` if you keep no custom recovery). Leave `STOCK_FIRMWARE_DIR` as shipped unless your firmware is
+   elsewhere, then give a full path.
 3. Boot Android with USB debugging on and run the read-only check:
    ```bash
    ./scripts/00-preflight.sh
@@ -221,7 +229,7 @@ With no Droidian root filesystem yet, the Halium initramfs offers a debug shell 
 
 ## SOP-7: Install the Droidian root filesystem 🟨
 
-No script covers this step. These are the operations that worked on the test phone, typed by hand. The test transfer used a small Python sender on the computer where netcat appears below.
+`scripts/60-build-userdata.sh` builds a userdata image on the computer and the installer writes it. The steps below are the older manual route. These are the operations that worked on the test phone, typed by hand. The test transfer used a small Python sender on the computer where netcat appears below.
 
 1. On the computer, extract the root filesystem from the rootfs zip and note its checksum:
    ```bash
@@ -304,7 +312,14 @@ It installs:
 | `/etc/systemd/system/android-odm.mount` | Mounts the stock `odm` partition |
 | `/etc/systemd/system/pacman-modules.service` | Loads modules at boot |
 | `/usr/local/sbin/pacman-modules.sh` | The loader, with a crash guard |
-| `/etc/modprobe.d/pacman.conf` | Blocks three drivers from auto-loading |
+| `/etc/modprobe.d/pacman.conf` | Blocks six drivers from auto-loading (section 4.8) |
+| `pacman-sound.service` and `pacman-sound.sh` | Loads the sound drivers, with a crash guard |
+| `pacman-wifi.service` and `pacman-wifi.sh` | Loads the Wi-Fi drivers |
+| `pacman-backlight.service` and `pacman-backlight.sh` | Sets the panel level at startup |
+| `pacman-camera` | Camera wrapper |
+| `pacman-no-sar.conf`, `pacman-pda.conf` | Sensor hub fix, autofocus fix |
+| `71-pacman-dma-heap.rules` | Video memory permissions |
+| `zz_pacman.gschema.override` | Desktop settings defaults |
 
 To send to a different address, set `PHONE=user@host`.
 
@@ -325,6 +340,8 @@ ssh -t droidian@10.15.19.82 'DRY_RUN=0 bash ~/50-fedora-distrobox.sh'
 Then `distrobox enter fedora`. The phone needs internet access (see SOP-14 for Wi-Fi). This is an untested recipe: Fedora container startup and exported GUI applications have not been demonstrated on the phone.
 
 ## SOP-13: Return to Android ⬜
+
+For a phone that keeps restarting with no fastboot and no recovery, see [boot-loop recovery](guides/boot-loop-recovery.md).
 
 | Situation | Command |
 |---|---|
@@ -350,6 +367,14 @@ After `scripts/55-device-fixes.sh`, `pacman-wifi.service` is meant to do step 2 
 The radio chip is calibrated only after **both** the Wi-Fi and Bluetooth drivers have registered. With only the Wi-Fi driver, switching the radio on times out with `wlan_func_on_by_chrdev ... Timeout, pre_cal_flow: 0` and nothing mentions Bluetooth.
 
 > ⚠️ The commands in `wifi-up.sh` worked when typed by hand; the script and the build script have not been run as written. On the installed system Wi-Fi came back after two restarts (2026-12-19). If it is gone, repeat step 2.
+
+### Bluetooth
+
+Bluetooth needs a rebuilt `bluebinder`. Build it with `DRY_RUN=0 ./scripts/36-build-bluebinder.sh`, then
+run the installer's "After install: extras (storage, Bluetooth)", choice 2. Known limit: the script passes
+`--arch arm64` to the container engine, and `docker run` (29.10.2, the configured default) rejects that
+flag. No working engine setting has been verified. Status:
+[Device-Distro Map](../../DEVICE_DISTRO_MAP.md#feature-test-matrix).
 
 ## SOP-15: KDE Plasma Mobile 🟨
 
@@ -421,6 +446,8 @@ adb devices
 | `0fce:7169` | Droidian is running |
 
 ## 3.1 The phone seems dead
+
+For a phone that keeps restarting with no fastboot and no recovery, see [boot-loop recovery](guides/boot-loop-recovery.md).
 
 1. Charge it for 30 minutes.
 2. Hold **Power** until the phone vibrates or restarts, release, then hold **Volume Down + Power**.
@@ -609,7 +636,7 @@ To find which module panics, load them one at a time and record each name, with 
 
 ## 3.9a "Out of storage" when installing apps
 
-The system is an 8 GB file (`/userdata/rootfs.img`) even though the data partition is much larger. The installer's **Step 10, Grow system storage** (`common/installer/grow-system.py`) does the growing for you while the phone runs; it has not been run on the test phone yet, so the manual route below is the one that was written first. Check free space with `df -h / /userdata` and confirm the active root loop device and its backing file before resizing (do not assume `/dev/loop1` is invariant across boots or distros):
+The system is an 8 GB file (`/userdata/rootfs.img`) even though the data partition is much larger. The storage choice in the installer's **After install: extras (storage, Bluetooth)** (`common/installer/grow-system.py`) does the growing for you while the phone runs; on 2026-12-22 the script, run over SSH and not from the menu, grew the test phone's system from 8 GB to 97 GB and that held after a restart. The manual route below was written first. Check free space with `df -h / /userdata` and confirm the active root loop device and its backing file before resizing (do not assume `/dev/loop1` is invariant across boots or distros):
 
 ```sh
 ROOT_DEV=$(findmnt -no SOURCE /)
@@ -720,7 +747,7 @@ The stock partitions stay untouched.
 
 `pacman-modules.sh` reads `/etc/pacman-modules.list`, which the installer derives from the stock `vendor_dlkm` load order. It skips audio, Mali and the `mt6835` clock driver. Then it loads the three Mali modules under a **crash guard**: it writes a flag file, loads, and removes the flag. A panic leaves the flag behind, and the next boot leaves graphics off so you can still log in.
 
-Three drivers are blocked from auto-loading in `/etc/modprobe.d/pacman.conf`: `mtk_gpufreq_mt6835`, `mali_kbase_mt6886` and `mt6886-mt6368`; `snd_soc_mt6886_afe` and `adsp_v1`/`adsp_v2` are blocked too.
+Six drivers are blocked from auto-loading in `/etc/modprobe.d/pacman.conf`: `mtk_gpufreq_mt6835`, `mali_kbase_mt6886`, `mt6886-mt6368`, `snd_soc_mt6886_afe`, `adsp_v1` and `adsp_v2`.
 
 **Sound** is loaded by `pacman-sound.service`, after the module loader. It needs `snd-soc-audiodsp-common` rebuilt on the computer (`DRY_RUN=0 ./scripts/34-build-audio.sh`), because the stock build crashes the kernel when playback starts. It loads four drivers, then turns off the `dsp_*_default_en` mixer controls so Android's audio library does not use the audio DSP, which is not running. It has the same kind of crash guard: after a start that did not last, sound stays off until `/var/lib/pacman-sound.loading` is removed. A kernel package update replaces the patched module, and sound then stays off.
 
@@ -762,7 +789,7 @@ Ubuntu Touch, Sailfish, FuriOS and Arch live beside `droidian/`. Their READMEs d
 
 ## 5.2 Script conventions
 
-These conventions describe numbered Droidian host scripts. They are not implemented by every script in the repository: direct device helpers, Ubuntu Touch build scripts and sibling distro preparations act directly.
+These conventions describe numbered Droidian host scripts. They are not implemented by every script in the repository: direct device helpers, Ubuntu Touch build scripts and sibling distro preparations act directly. Exception: `60-build-userdata.sh` has no dry run. It acts at once and deletes the previous images in its output folder.
 
 - Source `lib.sh`. It sets strict mode and loads the configuration.
 - Wrap every change in `run`, so the default dry run only prints.
@@ -798,11 +825,10 @@ python3 scripts/tools/check-fragments.py --help
 
 1. Flash and test an image built from the new module list.
 2. Run `55-device-fixes.sh` against a clean install.
-3. Script the root filesystem install (SOP-7).
-4. Audio: test USB-C headphones; try sound on a freshly flashed image.
-5. Check Wi-Fi comes back after a restart, and test Bluetooth pairing (SOP-14).
-6. Test modem, sensors, camera and power management.
-7. Ubuntu Touch: find why its own boot images loop, fix the charger driver panic and the display lag, add AppArmor, and rebuild the image with the current fixes (SOP-16).
+3. Audio: test USB-C headphones; try sound on a freshly flashed image.
+4. Test Bluetooth sound and a saved pairing across a restart (SOP-14).
+5. Test modem, sensors and long suspends.
+6. Ubuntu Touch: find why its own boot images loop, fix the charger driver panic and the display lag, add AppArmor, and rebuild the image with the current fixes (SOP-16).
 
 ---
 
@@ -844,11 +870,14 @@ python3 scripts/tools/check-fragments.py --help
 | `30-build-kernel.sh` | computer | no |
 | `32-build-mali.sh` | computer | no |
 | `33-build-connsys.sh` 🟨 | computer | no |
+| `34-build-audio.sh` | computer | no |
+| `36-build-bluebinder.sh` | computer | no |
 | `35-adaptation-rootfs.sh` ⬜ | computer | no |
 | `40-flash.sh kernel \| rootfs <img> \| restore <dir> \| restore-recovery <dir>` | computer | **yes** |
 | `45-flash-stock.sh os \| firmware \| undo <dir>` | computer | **yes** |
 | `50-fedora-distrobox.sh` ⬜ | phone | installs packages |
 | `55-device-fixes.sh` 🟨 | computer | installs files over SSH |
+| `60-build-userdata.sh` | computer | no |
 
 ## 7.2 Configuration variables
 

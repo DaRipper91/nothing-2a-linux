@@ -27,7 +27,7 @@ Calls, texts, mobile data, fingerprint and rotation are switched off on purpose 
 
 **Bluetooth** works only with a rebuilt `bluebinder` (pairing seen once by the owner). Images built without
 it have Bluetooth off: build it with `DRY_RUN=0 bash droidian/scripts/36-build-bluebinder.sh`, then run
-**Step 10, extras**, choice 2.
+**After install: extras (storage, Bluetooth)**, choice 2. Known limit: the script passes `--arch arm64` to the container engine, and `docker run` (29.10.2, the configured default) rejects that flag. No working engine setting has been verified.
 
 **Suspend only works with the screen off and the USB cable out.** A lit screen or a plugged cable keeps clocks
 running and the kernel refuses to sleep (`clkchk`, `pdchk` in the log). So SSH over USB cannot survive a sleep:
@@ -36,11 +36,11 @@ unplug, press the power button, and press it again to wake. Sound, Wi-Fi and ser
 **Known issue: the system disk is small.** The installer makes an 8 GB system image, and a fresh install with
 Firefox, the Flatpak apps and some camera videos fills it (the test phone hit 100% with 2.9 MB free). When it
 is full, apps fail in odd ways. To free space: `sudo apt-get clean`, `sudo journalctl --vacuum-size=100M`,
-and delete videos in `~/Videos`. To make the disk bigger, run the installer's **Step 10, Grow system storage**,
+and delete videos in `~/Videos`. To make the disk bigger, run the storage choice in the installer's **After install: extras (storage, Bluetooth)**,
 once the first boot has worked (or `sudo python3 grow-system.py` from `common/installer/` on the phone). It grows
 the system while the phone runs and leaves 8 GB of the data partition free. On the test phone
 (2026-12-22) the script grew it from 8 GB to 97 GB and that held after a restart. It was run over SSH
-there, not from the menu, so please tell us how Step 10 goes.
+there, not from the menu, so please tell us how that menu entry goes.
 Full status: [Device-Distro Map](../DEVICE_DISTRO_MAP.md).
 
 The image you were sent was built from this repository and has been booted **once**, on the test
@@ -86,14 +86,14 @@ cd nothing-2a-linux
 python3 common/installer/tui.py
 ```
 
-1. Choose **Check the computer and the phone**.
+1. Pick Droidian, then choose **Expert menu** and **Check computer and phone**.
    If it offers a file check, "Droidian downloads" will show as missing. That is expected: those
    are only needed to build the image, and you were sent a built one.
 2. Choose install, then **Full install, starting from stock Nothing OS**. (Or pick **Easy install**
-   after choosing Droidian: it runs these checks and steps in order. It is new and untried on a phone.)
+   instead of the expert menu: it runs these checks and steps in order. It is new and untried on a phone.)
 3. Run the **Dry run** first and read what it would do.
-4. Then **Do it**. **The installer will not install without a verified copy of your IMEI
-   partitions.** Stock Nothing OS gives no root, so after unlocking, patch your build's `init_boot`
+4. Then **Do it**. **This Python installer will not install without a verified copy of your IMEI
+   partitions.** The Go installer has no such check. Stock Nothing OS gives no root, so after unlocking, patch your build's `init_boot`
    with Magisk (your build's file is in nothing_archive), grant the adb shell root, and run
    `IDENTITY_ONLY=1 DRY_RUN=0 bash droidian/scripts/05-backup-partitions.sh`. This backup route has
    not been tried from this guide. Each script asks you to type `YES`. **This erases the phone.** It writes slot A,
@@ -101,7 +101,7 @@ python3 common/installer/tui.py
 5. The first start installs the fixes and restarts once. Allow 25 minutes. Do not pull the cable.
    The screen may stay black during this first start: the fix for that is installed during it. Wait.
    If it is still black after the restart, press power once or twice and report it.
-6. When the phone is up, run **Step 10, Grow system storage**, so the system is not stuck at 8 GB.
+6. When the phone is up, run the storage choice in **After install: extras (storage, Bluetooth)**, so the system is not stuck at 8 GB.
 
 If anything stops with an error, **do not improvise a flash**. Keep the log the installer names
 (under `workshop/logs/`) and ask.

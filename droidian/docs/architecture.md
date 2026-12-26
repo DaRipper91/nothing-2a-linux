@@ -32,15 +32,15 @@ Ubuntu Touch, Sailfish and FuriOS reuse the existing Droidian boot stack and an 
 
 ## Build artifacts
 
-These are intended build outputs. They are not all attached to GitHub releases or verified by a complete current rebuild. The Droidian release contains eight modules; Ubuntu Touch's attached rootfs predates overlay fixes; Sailfish/FuriOS/Arch releases contain source only.
+These are intended build outputs. They are not all attached to GitHub releases or verified by a complete current rebuild. One Droidian release carries boot images and kernel packages (`droidian-kernel-20261214`), another eight modules; Ubuntu Touch's attached rootfs predates overlay fixes; Sailfish/FuriOS/Arch releases contain source only.
 
 | Artifact | Produced by | Used by |
 |---|---|---|
 | `linux-*.deb` | `scripts/30-build-kernel.sh` | adaptation packaging / local apt repo |
 | `boot.img`, `init_boot.img`, `vendor_boot.img`, `vbmeta.img` | kernel build (packaging snippets) | `scripts/40-flash.sh kernel` |
 | `kernel.config` | collected from build obj | diff vs stock config (task K3) |
-| adaptation `.deb` | `scripts/35-adaptation-rootfs.sh package` | rootfs build |
-| Droidian userdata image | `scripts/35-adaptation-rootfs.sh rootfs` | `scripts/40-flash.sh rootfs` |
+| adaptation `.deb` (older, unverified route) | `scripts/35-adaptation-rootfs.sh package` | rootfs build |
+| Droidian userdata image | `scripts/60-build-userdata.sh` | `scripts/40-flash.sh rootfs` |
 
 ## Config merge order (conceptual)
 

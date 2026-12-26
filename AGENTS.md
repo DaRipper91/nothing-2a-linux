@@ -44,7 +44,6 @@ OS. See section 7 of the handbook.
 - Say **proven** only for what was run from a clean start. Otherwise say **assembled**,
   **manual** or **untested**.
 - An app opening is not the hardware working.
-- Keep the status table in the handbook current in the same pull request as the change.
 
 ## Changes
 

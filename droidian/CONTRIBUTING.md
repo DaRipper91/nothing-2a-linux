@@ -11,6 +11,8 @@ This repo is a hardware bring-up kit. Changes should be small, evidence-backed, 
 
 ## Useful checks
 
+From the repository root, `just check` runs shell syntax, the Python tests (`test_gui.py` skips without PySide6), local link checks and, if the handbook changed, the PDF rebuild (needs the Python `markdown_it` package). CI runs only the Go installer checks.
+
 Run these from `droidian/`. A static check or generated image is not a device boot test. Update the [Device-Distro Map](../DEVICE_DISTRO_MAP.md) and the relevant distro status notes without marking untested features as working.
 
 ```bash
@@ -23,4 +25,4 @@ bash docs/assets/src/build.sh
 
 ## Agent workflow
 
-Use [`AGENT_BRIEF.md`](AGENT_BRIEF.md) for task lanes (K/A/D), STOP gates, and acceptance criteria. Record bring-up evidence with the templates in [`docs/guides/`](docs/guides/).
+The rules are in [`AGENTS.md`](../AGENTS.md). [`AGENT_BRIEF.md`](AGENT_BRIEF.md) is the original Droidian task plan; use it for task lanes (K/A/D), STOP gates, and acceptance criteria. Record bring-up evidence with the templates in [`docs/guides/`](docs/guides/).

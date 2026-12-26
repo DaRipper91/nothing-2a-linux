@@ -84,6 +84,7 @@ Restore group (b) in `pacman.config`.
 - Set `debian/control` Depends to the API 33 phone variant. The template does this. Confirm it says `adaptation-hybris-api33-phone`, or `-phone-dual-sim` if the SIM is dual.
 - Make the kernel packages a dependency, or confirm `add-kernel` lists them in `community_devices.yml`.
 - Add a `sparse/usr/lib/modules-load.d/pacman.conf` listing the vendor_dlkm modules (order from `stock/device/vendor_dlkm.modules.load`) that this build provides.
+  Superseded 2026-12-26: do not add this file. Modules are loaded by `pacman-modules.service`; see `docs/MODULES.md`.
 **Done when:** `35-adaptation-rootfs.sh package` and `index` succeed. **STOP** for Gate 2.
 
 ### K6 / A2: Hardware bring-up (phase 3) [full-trust]
