@@ -25,7 +25,7 @@ package or from the running system.
 | Sway with touch dock and on-screen keyboard | Runs, lighter than KDE |
 | SSH over USB | Works |
 | Hyprland | Cannot draw |
-| Wi-Fi | Loads at start and lists networks; joining one not tried |
+| Wi-Fi | Works: joined a network, and reconnected after a restart |
 | Battery level | Reads `-1` |
 | Sound, Bluetooth, modem | Untested |
 
@@ -173,9 +173,8 @@ scp -r setup-wifi.sh ../common/drivers/wifi-bt root@10.15.19.82:
 ssh root@10.15.19.82 'ALL_PROXY=socks5h://127.0.0.1:1080 sh setup-wifi.sh ./wifi-bt'
 ```
 
-Restart, then join a network with `nmtui`. Run on the test phone on 2026-12-26: after a restart
-the service started by itself and networks were listed. Joining one, Bluetooth use and a run on a
-fresh image have not been tried. If the drivers crash the phone, the next start skips them
+Restart, then join a network with `nmtui`. Run on the test phone on 2026-12-26: a network joined with `nmtui` reconnected by itself after a
+restart, with internet over Wi-Fi. Bluetooth use and a run on a fresh image have not been tried. If the drivers crash the phone, the next start skips them
 (`/var/lib/n2a-wifi.loading`).
 
 ## Sway: a touch desktop on the CPU
