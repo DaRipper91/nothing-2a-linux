@@ -47,7 +47,13 @@ ssh root@10.15.19.82 'touch /run/keep'       # cancel the ten-minute restart
 ssh -N -R 1080 root@10.15.19.82              # share internet as socks5h://127.0.0.1:1080
 ```
 
-In Arch, with `ALL_PROXY=socks5h://127.0.0.1:1080` set: `sh setup-kde.sh yourname`.
+The build does not put `setup-kde.sh` in the image. Copy it from the computer, in this folder:
+
+```sh
+scp setup-kde.sh root@10.15.19.82:
+```
+
+Then in Arch, with `ALL_PROXY=socks5h://127.0.0.1:1080` set: `sh setup-kde.sh yourname`.
 
 > The two scripts include fixes that were applied by hand during the work.
 > **Neither has been run start to finish in its current form.**
