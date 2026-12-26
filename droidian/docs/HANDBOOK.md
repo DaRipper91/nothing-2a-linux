@@ -356,6 +356,8 @@ For a phone that keeps restarting with no fastboot and no recovery, see [boot-lo
 | Droidian already installed (**erases all data**) | `DRY_RUN=0 ./scripts/45-flash-stock.sh os` |
 | Restore the backup of stage 1 (untested) | `DRY_RUN=0 ./scripts/45-flash-stock.sh undo <backup-dir>` |
 
+> ⚠️ **Watch Out:** The slot you switch to needs a recovery of its own. If the phone loops after a slot change, a recovery request may still be pending in `misc`: see [a stale recovery command](guides/boot-loop-recovery.md#fix-a-stale-recovery-command).
+
 > ⚠️ **Watch Out:** `restore` writes only `boot`, `init_boot`, `vendor_boot` and `vbmeta`. The downgrade also changes `dtbo`, `vbmeta_system`, `vbmeta_vendor`, the partitions inside `super` and user data, and `restore` puts none of those back. Use it with a backup taken from the booted 2.6; a pre-downgrade backup over a 2.6 system is a mismatch whose boot result is untested.
 >
 > ⚠️ **Watch Out:** Android 2.6 did not finish booting on the one test phone, cause unknown (SOP-3). `45-flash-stock.sh undo` is the only route that restores `super`, and it has not been run on a real 2a.
@@ -494,6 +496,8 @@ sudo lxc-attach -n android -- /system/bin/bootctl mark-boot-successful
 Exit code `0` from the second command means yes. Slot `0` is A.
 
 **If it loops with a correct slot:** restore your backup (SOP-13) or collect evidence with the debug shell (section 3.10).
+
+**If it started looping after a slot change:** a recovery request may still be pending in `misc`, and a slot without a recovery never clears it. See [a stale recovery command](guides/boot-loop-recovery.md#fix-a-stale-recovery-command).
 
 ## 3.3 The screen is black
 

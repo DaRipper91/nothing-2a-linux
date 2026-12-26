@@ -45,7 +45,7 @@ OrangeFox on the 2a lives inside `vendor_boot`, and there is no `recovery` parti
 
 To find which slot holds it, boot recovery from each slot, or unpack each `vendor_boot` and look for a `twres/` folder in the recovery ramdisk. The ramdisk is LZ4-compressed, so searching the raw partition finds nothing.
 
-**Before any flash, prove the rescue route works:** `fastboot set_active <recovery slot>`, then `fastboot reboot recovery`, and confirm OrangeFox starts and `adb devices` shows `recovery`. A slot with no OS still needs a matching `boot` and `vendor_boot` for this. If it fails, return with `fastboot set_active <other slot>`.
+**Before any flash, prove the rescue route works:** `fastboot set_active <recovery slot>`, then `fastboot reboot recovery`, and confirm OrangeFox starts and `adb devices` shows `recovery`. A slot with no OS still needs a matching `boot` and `vendor_boot` for this. If it fails, return with `fastboot set_active <other slot>`. If the phone loops after a slot change, a recovery request may still be pending in `misc`: see [a stale recovery command](docs/guides/boot-loop-recovery.md#fix-a-stale-recovery-command).
 
 A full Android 14 ROM flash (step 3) will probably overwrite OrangeFox, and a recovery built for Android 16 modules has to be rebuilt for Android 14.
 
@@ -182,7 +182,7 @@ Then run `distrobox enter fedora` to get Fedora with `dnf`. To pin Fedora apps t
 ## Getting back to Android
 
 - **Kernel only:** run `40-flash.sh restore <android14-backup>`. `restore` writes only `boot`, `init_boot`, `vendor_boot` and `vbmeta`. The downgrade also changes `dtbo`, `vbmeta_system`, `vbmeta_vendor`, the partitions inside `super` and user data, and `restore` puts none of those back. With the backup taken from a booted 2.6 (step 3.6), Android should come back if user data wasn't wiped. With only your Step 2 backup, its four images don't match the 2.6 system underneath, and whether that boots is untested.
-- **From OrangeFox:** `fastboot set_active <recovery slot>`, `fastboot reboot recovery`, then `40-flash.sh restore-recovery <android14-backup>`.
+- **From OrangeFox:** `fastboot set_active <recovery slot>`, `fastboot reboot recovery`, then `40-flash.sh restore-recovery <android14-backup>`. The slot you switch to needs a recovery of its own. If the phone loops after a slot change, a recovery request may still be pending in `misc`: see [a stale recovery command](docs/guides/boot-loop-recovery.md#fix-a-stale-recovery-command).
 - **After the rootfs flash:** run `45-flash-stock.sh os` (Step 3), which **erases all data**. Android 2.6 did not finish booting on the one test phone, cause unknown, so don't count on this to give you a working Android. **Do not run Nothing's `flash_all.sh`:** it writes `preloader` and `lk`, and a refused preloader can hard-brick the phone.
 - **Back to the stock system you backed up:** `45-flash-stock.sh undo <backup>` is the only route that restores `super`. It needs a backup made with `INCLUDE_SUPER=1` and has not been run on a real 2a.
 - **Worst case (no fastboot, no recovery):** the official Nothing Flash Tool in MediaTek download mode, then restore your own `nv*` and `protect*` images. Do not count on mtkclient.
