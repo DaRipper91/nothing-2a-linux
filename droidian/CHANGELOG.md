@@ -4,7 +4,8 @@ This is an experimental multi-distro port kit, not a validated daily-driver ROM.
 
 ## 2026-12-25
 
-- Added the boot-loop recovery guide.
+- Added the boot-loop recovery guide, with the download tool's traps.
+- TWRP 0.1 was seen to start on the test phone, from slot a.
 
 ## 2026-12-22
 

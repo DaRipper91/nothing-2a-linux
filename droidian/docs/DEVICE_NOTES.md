@@ -75,6 +75,21 @@ Also: `mtk_gpufreq_mt6835` auto-loads ahead of the mt6886 one and is blacklisted
 - Result: cable out, screen off via the power button, sleep on the first try; woke on the power button after 14 s; Wi-Fi, `pacman-sound.service` and a played tone all came back, with no restart.
 - Not tested: long sleeps, battery drain while asleep, wake by a call or notification.
 
+## Dual-boot layout on the test phone (2026-12-23)
+
+- `userdata` was shrunk to 48 GiB and a 59.87 GiB `linux` partition added. Droidian boots from slot b, with its root on LVM (`droidian`/`droidian-rootfs`) on `linux`.
+- Droidian uses the `_a` vendor partitions in `super`, so `super` must not be wiped.
+- The fallback that would check and resize `userdata` was removed from that phone's `vendor_boot_b`.
+- Android on the smaller `userdata` has not been set up. The layout was made by hand; no script builds it.
+
+## Recovery, `misc` and TWRP (2026-12-25)
+
+- There is no recovery partition. Recovery is a ramdisk in the `vendor_boot` of the active slot.
+- `misc` holds two separate records: the boot command at byte 0 and the A/B slot record at byte 2048.
+- TWRP 0.1 from [sidharthify's release](https://github.com/sidharthify/twrp_device_nothing_pacman/releases/tag/0.1) started from `vendor_boot_a` with stock 2.6 `boot`, `init_boot`, `dtbo` and verification disabled. Touch worked.
+- The computer saw nothing over USB until **Mount → Disable MTP** and a replug (probably the fix; not repeated). `adb` then worked, and TWRP's modules loaded on the 5.15.104 kernel without symbol errors.
+- TWRP cleared the recovery request. Writing `misc` from TWRP over `adb` brought Droidian back up on slot b.
+
 ## Hardware checklist
 
 What works, what is broken and what is left: [Device-Distro Map](../../DEVICE_DISTRO_MAP.md#feature-test-matrix).

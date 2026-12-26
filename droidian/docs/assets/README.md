@@ -16,8 +16,9 @@ test, not a working desktop.
   [FuriOS](../../../furios/README.md), and [Arch Linux ARM](../../../arch/README.md)
   distinguish observed sessions from untested builds and unsupported hardware.
 - [Release posts](https://github.com/DaRipper91/nothing-2a-linux/releases)
-  identify what is downloadable: Droidian modules, an older Ubuntu Touch rootfs and
-  historical boot artifacts, and scripts for the other distributions.
+  identify what is downloadable: Droidian boot images and kernel packages, Droidian modules,
+  an older Ubuntu Touch rootfs and historical boot artifacts, and scripts for the other
+  distributions.
 - Fedora distrobox remains **untested**. No graphic claims a verified Fedora launch,
   app export, or accelerated container desktop.
 
