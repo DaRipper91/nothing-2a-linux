@@ -435,7 +435,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
   (trace read from `pstore`). Battery reads `-1`. No on-screen keyboard on the login screen. The load
   average sat around 15. Whether the panic seen on 2026-12-13 was this one is not known.
 - **Sway (2026-12-26):** a touch desktop with an on-screen keyboard runs on the CPU (`pixman`
-  renderer); seen in screenshots, dock taps not checked. Hyprland 0.57.2 cannot create a renderer
+  renderer); seen in screenshots, and the owner reports the touch dock works. Hyprland 0.57.2 cannot create a renderer
   here. Script: `arch/setup-sway.sh`, not run.
 - **Next step:** run the scripts from a new image and check that they give the same result.
 - **All steps left:** clean run; login keyboard; Wi-Fi; sound; battery level; a plain startup image

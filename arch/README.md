@@ -140,8 +140,8 @@ ssh root@10.15.19.82 'ALL_PROXY=socks5h://127.0.0.1:1080 AUTOLOGIN=1 sh setup-sw
 ```
 
 The second command needs the internet proxy from above to be open. **`setup-sway.sh` has not been
-run**; its settings were applied by hand. Seen working: the desktop, and the terminal, launcher and
-keyboard opened by command. Not checked: tapping each dock button, and the Files button at all.
+run**; its settings were applied by hand. Seen working: the desktop, the terminal, launcher and
+keyboard, and the touch dock (tapped on the phone by the owner, 2026-12-26).
 
 The screenshots show the author's icons and fonts. The script uses Papirus icons and whatever
 fonts are installed. Wallpaper credit: [sway/CREDITS.md](sway/CREDITS.md).
