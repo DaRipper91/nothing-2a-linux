@@ -1,0 +1,6 @@
+#!/bin/sh
+set -- sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0
+case "$(busctl --user get-property "$@" Visible)" in
+    *true) busctl --user call "$@" SetVisible b false ;;
+    *)     busctl --user call "$@" SetVisible b true ;;
+esac

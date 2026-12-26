@@ -1,0 +1,30 @@
+# Nothing 2a: touch-first Sway in Futhark Frost. CPU drawn (WLR_RENDERER=pixman).
+output * scale 2
+output * bg /usr/share/backgrounds/nothing-2a-sway.jpg fill
+input type:touch map_to_output DSI-1
+seat * xcursor_theme X-Steel-violet-teal-cyan-three-runefrost-full 30
+font pango:Comfortaa Light 10
+
+default_border pixel 2
+default_floating_border pixel 2
+gaps inner 6
+gaps outer 2
+#                       border    background text      indicator child_border
+client.focused          #82acd6   #385c84    #ffffff   #82acd6   #82acd6
+client.focused_inactive #1e232c   #181c23    #bee3ff   #1e232c   #1e232c
+client.unfocused        #111419   #0c0e12    #7991b4   #111419   #111419
+
+set $term foot
+set $menu wofi --show drun
+bindsym Mod4+Return exec $term
+bindsym Mod4+d exec $menu
+bindsym Mod4+q kill
+# portrait screen: new windows stack top to bottom
+default_orientation vertical
+
+exec_always gsettings set org.gnome.desktop.interface icon-theme @ICONS@
+exec_always gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+exec_always gsettings set org.gnome.desktop.interface font-name 'Comfortaa Light 10'
+exec_always gsettings set org.gnome.desktop.a11y.applications screen-keyboard-enabled true
+exec env GTK_THEME=Adwaita:dark squeekboard
+exec waybar
