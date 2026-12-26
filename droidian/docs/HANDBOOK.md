@@ -345,10 +345,16 @@ For a phone that keeps restarting with no fastboot and no recovery, see [boot-lo
 
 | Situation | Command |
 |---|---|
-| Kernel bad, user data intact | `DRY_RUN=0 ./scripts/40-flash.sh restore <backup-dir>` |
+| Kernel bad, user data intact (boot images only) | `DRY_RUN=0 ./scripts/40-flash.sh restore <backup-dir>` |
 | You kept a recovery on the other slot | `fastboot set_active b && fastboot reboot recovery` |
-| Droidian already installed | `DRY_RUN=0 ./scripts/45-flash-stock.sh os` or Nothing's full firmware |
-| Restore the backup of stage 1 | `DRY_RUN=0 ./scripts/45-flash-stock.sh undo <backup-dir>` |
+| Droidian already installed (**erases all data**) | `DRY_RUN=0 ./scripts/45-flash-stock.sh os` |
+| Restore the backup of stage 1 (untested) | `DRY_RUN=0 ./scripts/45-flash-stock.sh undo <backup-dir>` |
+
+> ⚠️ **Watch Out:** `restore` writes only `boot`, `init_boot`, `vendor_boot` and `vbmeta`. The downgrade also changes `dtbo`, `vbmeta_system`, `vbmeta_vendor`, the partitions inside `super` and user data, and `restore` puts none of those back. Use it with a backup taken from the booted 2.6; a pre-downgrade backup over a 2.6 system is a mismatch whose boot result is untested.
+>
+> ⚠️ **Watch Out:** Android 2.6 did not finish booting on the one test phone, cause unknown (SOP-3). `45-flash-stock.sh undo` is the only route that restores `super`, and it has not been run on a real 2a.
+>
+> ⚠️ **Watch Out:** **Do not run Nothing's `flash_all.sh`:** it writes `preloader` and `lk`, and a refused preloader can hard-brick the phone.
 
 ---
 

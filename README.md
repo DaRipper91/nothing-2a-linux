@@ -443,10 +443,10 @@ What works, what is broken and what is left: [Device-Distro Map](DEVICE_DISTRO_M
   <img src="droidian/docs/assets/recovery-matrix.svg" alt="Recovery and escape-hatch decision matrix mapping failure states to fastboot restore, OrangeFox slot B, and Nothing OS 2.6 stock restore, with hard-blocked preloader/lk/mtkclient lane" width="100%">
 </p>
 
-- **Kernel bad, userdata intact:** `DRY_RUN=0 ./scripts/40-flash.sh restore <android14-backup-dir>`.
+- **Kernel bad, userdata intact:** `DRY_RUN=0 ./scripts/40-flash.sh restore <android14-backup-dir>`. `restore` writes only `boot`, `init_boot`, `vendor_boot` and `vbmeta`. The downgrade also changes `dtbo`, `vbmeta_system`, `vbmeta_vendor`, the partitions inside `super` and user data, and `restore` puts none of those back. It suits a backup taken from the booted 2.6; a pre-downgrade backup over a 2.6 system is a mismatch whose boot result is untested.
 - **Looping with no fastboot or recovery:** [boot-loop recovery](droidian/docs/guides/boot-loop-recovery.md).
 - **Rescue slot needed:** `fastboot set_active <recovery slot>` then `fastboot reboot recovery`, or use `restore-recovery` over adb from OrangeFox.
-- **After userdata flash:** restore with the Nothing OS 2.6 fastboot ROM flow (`45-flash-stock.sh os` / official images). Android setup starts over.
+- **After userdata flash:** `45-flash-stock.sh os` puts the Nothing OS 2.6 images back and **erases all data**. 2.6 did not finish booting on the one test phone, cause unknown. **Do not run Nothing's `flash_all.sh`:** it writes `preloader` and `lk`, and a refused preloader can hard-brick the phone. `45-flash-stock.sh undo <backup>` is the only route that restores `super`, and it is untested.
 - **Never rely on:** mtkclient preloader bypass on this device, or blind `preloader` / `lk` downgrades.
 
 ## Contributing / local checks

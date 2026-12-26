@@ -19,7 +19,7 @@ There are three gates. Stop at each one, and don't move on until it passes.
 - **This removes Android user data from the phone.** Droidian lives in `userdata`. The Android vendor partitions stay, because Droidian needs them.
 - **You need the Nothing OS 2.6 firmware underneath.** Its system is Android 14 but its vendor image is Android 13 (VNDK 33), so the matching hardware layer is `adaptation-hybris-api33`. Droidian has nothing above API 34, and the Android 16 vendor is API 36. `scripts/45-flash-stock.sh` does the downgrade without touching `preloader` or `lk`: `os` first, `firmware` only if needed, `undo <backup>` to go back.
 - **Back up before every risky step.** MediaTek stores IMEI and radio calibration in `nvram`, `nvdata`, `nvcfg`, `protect1` and `protect2`. If you lose them, cellular stops working, and no Nothing image restores them.
-- **Have a way back.** Keep the Nothing fastboot ROM for your Android 14 build and a tool with a Nothing-signed Download Agent (the official Nothing Flash Tool) ready before you flash anything. **mtkclient does not work on the 2a:** its download agent is rejected (`DAA_SIG_VERIFY_FAILED`).
+- **Have a way back.** Keep the Nothing fastboot ROM for your Android 14 build and a tool with a Nothing-signed Download Agent (the official Nothing Flash Tool) ready before you flash anything. **Do not run `flash_all.sh` from a Nothing ROM:** it writes `preloader` and `lk`, and a refused preloader can hard-brick the phone. **mtkclient does not work on the 2a:** its download agent is rejected (`DAA_SIG_VERIFY_FAILED`).
 - **The bootloader must be unlocked.** `fastboot flashing unlock` (after enabling OEM unlocking in developer options). Unlocking erases all user data.
 
 ## Step 0: Build host and tools
@@ -131,10 +131,11 @@ dmesg | tail -100        # on the phone, inside telnet
 ```
 
 - **Pass:** you get the telnet shell. Save `dmesg` to `docs/logs/`. Do not commit the log: `docs/logs/` is not ignored by git. Remove serial numbers, IMEI, MAC addresses and network names before sharing it.
-- **Fail:** the phone loops, shows only the bootloader, or no USB network appears. Restore stock (or use `restore-recovery` from OrangeFox) and give the agent the symptoms (task D1):
+- **Fail:** the phone loops, shows only the bootloader, or no USB network appears. Restore the boot images (or use `restore-recovery` from OrangeFox) and give the agent the symptoms (task D1):
   ```bash
   DRY_RUN=0 ./scripts/40-flash.sh restore ../../workshop/backup/<android14-backup-folder>
   ```
+  It restores the boot images only, not `super` or user data (see [Getting back to Android](#getting-back-to-android)).
 
 ## Step 8, Gates 2 and 3: Adaptation, rootfs, Droidian
 
@@ -180,7 +181,8 @@ Then run `distrobox enter fedora` to get Fedora with `dnf`. To pin Fedora apps t
 
 ## Getting back to Android
 
-- **Kernel only:** run `40-flash.sh restore <android14-backup>`. Android boots again if userdata wasn't wiped.
+- **Kernel only:** run `40-flash.sh restore <android14-backup>`. `restore` writes only `boot`, `init_boot`, `vendor_boot` and `vbmeta`. The downgrade also changes `dtbo`, `vbmeta_system`, `vbmeta_vendor`, the partitions inside `super` and user data, and `restore` puts none of those back. With the backup taken from a booted 2.6 (step 3.6), Android should come back if user data wasn't wiped. With only your Step 2 backup, its four images don't match the 2.6 system underneath, and whether that boots is untested.
 - **From OrangeFox:** `fastboot set_active <recovery slot>`, `fastboot reboot recovery`, then `40-flash.sh restore-recovery <android14-backup>`.
-- **After the rootfs flash:** flash the Nothing OS 2.6 fastboot ROM. It restores everything, though Android setup starts from scratch.
+- **After the rootfs flash:** run `45-flash-stock.sh os` (Step 3), which **erases all data**. Android 2.6 did not finish booting on the one test phone, cause unknown, so don't count on this to give you a working Android. **Do not run Nothing's `flash_all.sh`:** it writes `preloader` and `lk`, and a refused preloader can hard-brick the phone.
+- **Back to the stock system you backed up:** `45-flash-stock.sh undo <backup>` is the only route that restores `super`. It needs a backup made with `INCLUDE_SUPER=1` and has not been run on a real 2a.
 - **Worst case (no fastboot, no recovery):** the official Nothing Flash Tool in MediaTek download mode, then restore your own `nv*` and `protect*` images. Do not count on mtkclient.

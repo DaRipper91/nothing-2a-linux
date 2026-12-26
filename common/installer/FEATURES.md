@@ -12,7 +12,8 @@ the first version that writes to a phone.
   (not built).
 - **"Back to my previous OS" is possible for the system, not for the data.** Android's data is
   encrypted with keys tied to the phone; a raw copy is not a dependable restore.
-- **Going back to stock Nothing OS needs no backup.** It uses the official firmware.
+- **Putting stock Nothing OS back needs no backup.** It uses the official firmware and erases all data. It is not a
+  proven way back: Android 2.6 did not finish booting on the one test phone, cause unknown.
 
 ## Parts of the phone
 
