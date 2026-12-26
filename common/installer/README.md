@@ -31,7 +31,7 @@ After picking a distro you can choose **Easy install** (`easy.py`; new and untri
 menu. Design: [easy and expert mode](../../droidian/docs/plans/2026-12-22-easy-expert-mode.md).
 
 Before "Build": run `34-build-audio.sh` for sound (otherwise the image is built without it, with only a
-warning), and `36-build-bluebinder.sh` for Bluetooth.
+warning), and `36-build-bluebinder.sh` for Bluetooth. Known limit: the script passes `--arch arm64` to the container engine, and `docker run` (29.10.2, the configured default) rejects that flag. No working engine setting has been verified.
 
 Every menu has a help panel for the highlighted entry, a badge saying whether it writes to the
 phone, number keys, and `?` for button combinations. `NO_COLOR=1` turns colour off.
