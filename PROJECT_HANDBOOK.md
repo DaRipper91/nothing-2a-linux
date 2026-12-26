@@ -11,7 +11,7 @@ For installing and troubleshooting Droidian, use the
 > Linux system.
 
 **And it is released for other people.** Once a distro is built (on the Asahi laptop or
-`da-nvme`) and tested, it is posted as a **beta** pre-release, no longer "experimental",
+a private build host) and tested, it is posted as a **beta** pre-release, no longer "experimental",
 that can be flashed onto a phone running **stock Nothing OS** and used as a beta daily
 driver. A friendlier flashing tool for the public may follow, after the distros are built,
 tested and proven.
