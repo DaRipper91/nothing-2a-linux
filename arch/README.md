@@ -35,8 +35,8 @@ test ! -e /userdata/rootfs.img && mv /userdata/arch.img /userdata/rootfs.img && 
 ```
 
 If `/userdata/rootfs.img` already exists (an installed Droidian uses that name), this command
-stops without moving or restarting anything. Move that file aside under another name first, or it
-would be overwritten.
+stops without moving or restarting anything. Move that file aside first, or it
+would be overwritten. If it is Droidian's, name it `droidian-rootfs.img` ([the guarded command](../ubuntu-touch/README.md#how-it-runs-today)).
 
 These switch steps were not checked against the [LVM dual-boot layout](../droidian/docs/DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23).
 

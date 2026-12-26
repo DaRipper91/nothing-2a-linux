@@ -48,8 +48,8 @@ on the booted system with Wi-Fi: `sh extras.sh`.
 Start it once with `test ! -e /userdata/rootfs.img && mv /userdata/sailfish.img /userdata/rootfs.img && reboot`.
 
 If `/userdata/rootfs.img` already exists (an installed Droidian uses that name), this command
-stops without moving or restarting anything. Move that file aside under another name first, or it
-would be overwritten.
+stops without moving or restarting anything. Move that file aside first, or it
+would be overwritten. If it is Droidian's, name it `droidian-rootfs.img` ([the guarded command](../ubuntu-touch/README.md#how-it-runs-today)).
 
 - **It stays the boot system by itself.** Early in each boot the file is renamed back to
   `sailfish.img`; once the home screen has stayed up for a minute, `boot-ok` renames it to

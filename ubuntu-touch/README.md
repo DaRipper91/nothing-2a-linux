@@ -8,7 +8,20 @@
 
 Droidian is installed first ([`../droidian/`](../droidian/)). Its `boot`, `init_boot` and `vendor_boot` stay on the phone, and only the system file on the data partition changes:
 
-1. Move Droidian's `rootfs.img` aside (the Halium startup image picks it before anything else).
+1. Move Droidian's `rootfs.img` aside (the Halium startup image picks it before anything else):
+
+   ```sh
+   # in Droidian, only while rootfs.img is Droidian's
+   test -e /userdata/rootfs.img && test ! -e /userdata/droidian-rootfs.img && sudo mv /userdata/rootfs.img /userdata/droidian-rootfs.img
+   ```
+
+   To go back to Droidian, from Ubuntu Touch:
+
+   ```sh
+   test ! -e /userdata/rootfs.img && test -e /userdata/droidian-rootfs.img && sudo mv /userdata/droidian-rootfs.img /userdata/rootfs.img && sudo reboot
+   ```
+
+   Neither command has been run as written.
 2. Download `ubuntu.img.zst` from the [releases page](https://github.com/DaRipper91/nothing-2a-linux/releases), decompress it, and put it there as `ubuntu.img`.
 3. Restart.
 
