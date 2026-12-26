@@ -122,7 +122,7 @@ Retouched terminal preview: terminal error text was cleared for presentation (th
   <a href="arch/README.md"><img src="arch/screenshots/sway-keyboard.png" alt="Arch Linux ARM: terminal with on-screen keyboard" width="220"></a>
 </p>
 
-Arch Linux ARM runs KDE Plasma or Sway with touch on the test phone (2026-12-26), drawn on the CPU and set up partly by hand. Wi-Fi lists networks but has not joined one; no sound yet. See the [Arch notes](arch/README.md); the [work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) predates this.
+Arch Linux ARM runs KDE Plasma or Sway with touch on the test phone (2026-12-26), drawn on the CPU and set up partly by hand. Wi-Fi works; no sound yet. See the [Arch notes](arch/README.md); the [work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) predates this.
 
 ## Release downloads
 

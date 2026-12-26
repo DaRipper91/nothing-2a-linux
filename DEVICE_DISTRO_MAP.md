@@ -438,14 +438,15 @@ Every distro needs these. Do them once on Droidian, then reuse.
   renderer); seen in screenshots, and the owner reports the touch dock works. Hyprland 0.57.2 cannot create a renderer
   here. Script: `arch/setup-sway.sh`, not run.
 - **Wi-Fi (2026-12-26):** `arch/setup-wifi.sh` was run on the test phone; after a restart the
-  drivers loaded and `wlan0` listed networks. Joining a network is untested. The radio needs the
+  drivers loaded and `wlan0` listed networks. The owner joined a network; after another restart it
+  reconnected by itself and reached the internet, with Sway and the dock back up. The radio needs the
   phone's NVRAM data first.
 - **Next step:** run the scripts from a new image and check that they give the same result.
-- **All steps left:** clean run; login keyboard; join a Wi-Fi network; sound; battery level; a plain startup image
+- **All steps left:** clean run; login keyboard; sound; battery level; a plain startup image
   in `common/` that needs no Android layer; installer; release. No graphics acceleration is expected.
 - **Estimate:** not re-estimated.
 
-- **Also seen:** SSH answers over USB; internet only through the computer until Wi-Fi is joined;
+- **Also seen:** SSH answers over USB; internet over Wi-Fi or through the computer;
   audio, Bluetooth and modem untested. Later work: graphics acceleration, Plasma Mobile or GNOME Mobile.
 
 ### 10. postmarketOS
