@@ -96,10 +96,14 @@ back to slot b with the request still there, and slot b, which had no recovery, 
 Blank only the first 2048 bytes. The A/B slot record starts right after them.
 
 ```bash
-cp misc.bin misc-cleared.bin
-dd if=/dev/zero of=misc-cleared.bin bs=2048 count=1 conv=notrunc
-cmp <(tail -c +2049 misc.bin) <(tail -c +2049 misc-cleared.bin) && echo "rest unchanged"
+test "$(stat -c %s misc.bin)" = 524288 &&
+  cp misc.bin misc-cleared.bin &&
+  dd if=/dev/zero of=misc-cleared.bin bs=2048 count=1 conv=notrunc &&
+  cmp <(tail -c +2049 misc.bin) <(tail -c +2049 misc-cleared.bin) && echo "rest unchanged"
 ```
+
+If it does not print `rest unchanged`, stop. Before writing, `ls -l misc.bin misc-cleared.bin` must
+show 524288 bytes (512 KiB, the size of `misc` on this phone) for both.
 
 Reach download mode again, then:
 
