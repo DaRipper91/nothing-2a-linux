@@ -66,7 +66,7 @@ bar; expect them to stay experimental.
 
 | | Droidian | Ubuntu Touch | Sailfish | FuriOS | Arch |
 |---|---|---|---|---|---|
-| Installs by itself | 🟨 hand copy | 🟥 | 🟥 | 🟥 | 🟥 |
+| Installs by itself | 🟨 installer, full route run once | 🟥 | 🟥 | 🟥 | 🟥 |
 | Stays selected | 🟩 | 🟨 only if Droidian's image is moved away | 🟩 | 🟥 one boot | 🟥 one boot |
 | Needs no other distro | 🟩 | 🟥 | 🟥 | 🟥 | 🟥 |
 | Reproducible from the repo | 🟥 | 🟥 | 🟥 | 🟥 | 🟥 |
@@ -132,9 +132,9 @@ covers release assets too. The owner does the posting.
 | Fingerprint | 🟥 | ⬜ | ⬜ | ⬜ | ⬜ |
 | Vibration | ⬜ | ⬜ | ⬜ | 🟩 very strong | ⬜ |
 | Suspend and wake | 🟨 | ⬜ | ⬜ | ⬜ | ⬜ |
-| Battery level | ⬜ | ⬜ | ⬜ | ⬜ | 🟥 reads -1 |
+| Battery level | 🟩 | ⬜ | ⬜ | ⬜ | 🟥 reads -1 |
 
-Brightness, flashlight and Glyph lights are untested everywhere. Charging works on Droidian (owner); its behaviour is untested elsewhere.
+Brightness works on Droidian, including the pull-down slider (owner, 2026-12-20), and is untested elsewhere. Flashlight and Glyph lights are untested everywhere. Charging works on Droidian (owner); its behaviour is untested elsewhere.
 
 ## Desktops and shells
 
