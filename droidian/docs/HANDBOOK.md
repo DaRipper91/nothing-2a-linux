@@ -644,16 +644,16 @@ To find which module panics, load them one at a time and record each name, with 
 
 The system is an 8 GB file (`/userdata/rootfs.img`) even though the data partition is much larger. The storage choice in the installer's **After install: extras (storage, Bluetooth)** (`common/installer/grow-system.py`) does the growing for you while the phone runs; on 2026-12-22 the script, run over SSH and not from the menu, grew the test phone's system from 8 GB to 97 GB and that held after a restart. The manual route below was written first. Check free space with `df -h / /userdata` and confirm the active root loop device and its backing file before resizing (do not assume `/dev/loop1` is invariant across boots or distros):
 
+> ⚠️ **Watch Out:** never shrink the image. Skip these commands if the installer's grow step has already run. Check the current size with `ls -lh /userdata/rootfs.img`, confirm `$ROOT_DEV` is backed by that file, and pick a target larger than it and smaller than the free space on `/userdata`. The `>` in `'>64G'` makes `truncate` grow the file only; keep it, and keep the quotes.
+
 ```sh
 ROOT_DEV=$(findmnt -no SOURCE /)
 losetup -l "$ROOT_DEV"                # confirm BACK-FILE is /userdata/rootfs.img
 sudo apt install e2fsprogs            # resize2fs is not installed by default
-sudo truncate -s 64G /userdata/rootfs.img
+sudo truncate -s '>64G' /userdata/rootfs.img
 sudo losetup -c "$ROOT_DEV"
 sudo resize2fs "$ROOT_DEV"
 ```
-
-> ⚠️ **Watch Out:** verify `$ROOT_DEV` is backed by `/userdata/rootfs.img`, pick a target larger than the current image and smaller than free space on `/userdata`, and never shrink the image with `truncate`.
 
 ## 3.10 Collect evidence for a bug report
 
