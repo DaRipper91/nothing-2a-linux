@@ -76,6 +76,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert done.returncode == 0 and writes == [], done.stderr
     printed = [l for l in done.stdout.splitlines() if "fastboot" in l and " flash " in l]
     assert len(printed) == 7 and all("_b " in l for l in printed)
+    assert "TWRP is on slot b" not in done.stdout and "nothing was written" in done.stdout
 
 refusals = [dict(product="other"), dict(unlocked="no"), dict(is_userspace="yes"), dict(current_slot="b"),
             dict(current_slot=""), dict(break_image=("missing", "dtbo")),

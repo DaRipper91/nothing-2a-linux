@@ -61,7 +61,11 @@ for p in "${STOCK_PARTS[@]}"; do
 done
 run fastboot flash "vendor_boot_$SLOT" "$twrp/vendor_boot.img"
 
-ok "TWRP is on slot b. Slot a is still the active slot."
+if [[ "$DRY_RUN" == "0" ]]; then
+  ok "TWRP is on slot b. Slot a is still the active slot."
+else
+  ok "dry run finished; nothing was written. After a real run:"
+fi
 info "To start TWRP: fastboot set_active b, then fastboot reboot and hold Volume Up + Power."
 info "To go back: in TWRP use Reboot -> Slot A, or in fastboot run: fastboot set_active a"
 info "If the computer does not see TWRP: tap Mount -> Disable MTP, then replug."

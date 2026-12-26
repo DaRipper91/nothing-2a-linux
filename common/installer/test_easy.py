@@ -16,7 +16,7 @@ import flash
 import phone
 
 droidian = core.load_distros()[0]
-assert [m["id"] for m in flash.modes(droidian)] == ["system", "full", "repair", "stock"]
+assert [m["id"] for m in flash.modes(droidian)] == ["system", "full", "repair", "rescue", "stock"]
 
 
 def seen(mode="android", system="nothing-os", release="14", guess=(), when=""):
