@@ -9,7 +9,8 @@
 <p align="center"><em>Sway on the test phone, 2026-12-26: home screen, launcher and keyboard.</em></p>
 
 **Experimental.** Two desktops with touch have run on one test phone, set up partly by hand. Not a
-daily system: no Wi-Fi, no sound, no graphics acceleration. Current status and what is left:
+daily system: no sound, no graphics
+acceleration. Current status and what is left:
 [Device-Distro Map](../DEVICE_DISTRO_MAP.md#9-arch-linux-arm).
 
 **Not standalone:** it needs Droidian's boot images. It takes modules from this project's kernel
@@ -24,7 +25,7 @@ package or from the running system.
 | Sway with touch dock and on-screen keyboard | Runs, lighter than KDE |
 | SSH over USB | Works |
 | Hyprland | Cannot draw |
-| Wi-Fi | Not working: no interface |
+| Wi-Fi | Loads at start and lists networks; joining one not tried |
 | Battery level | Reads `-1` |
 | Sound, Bluetooth, modem | Untested |
 
@@ -153,7 +154,32 @@ running `make-vendor-boot.py` without `--lvm-root` adds it, and that flash has n
 > The scripts include fixes that were applied by hand during the work.
 > **None of them has been run start to finish in its current form.**
 
+## Wi-Fi
+
+The vendor driver needs three things that Android normally takes care of:
+
+- a `/vendor` link, so the kernel finds the radio firmware in the stock `vendor` partition;
+- the drivers from [`common/drivers/wifi-bt`](../common/drivers/wifi-bt), after `mddp`, `btif_drv`
+  and `cfg80211`;
+- this phone's NVRAM calibration data, written to `/dev/wmtWifi` before power-on. Without it the
+  radio fails with `phyAction fail`.
+
+`setup-wifi.sh` installs a boot service that does this and reads `nvdata` read-only each time, so
+no phone's data is stored in the image. It also installs NetworkManager for `wlan0` only; the USB
+link stays with `systemd-networkd`. With the internet proxy open, from this folder:
+
+```sh
+scp -r setup-wifi.sh ../common/drivers/wifi-bt root@10.15.19.82:
+ssh root@10.15.19.82 'ALL_PROXY=socks5h://127.0.0.1:1080 sh setup-wifi.sh ./wifi-bt'
+```
+
+Restart, then join a network with `nmtui`. Run on the test phone on 2026-12-26: after a restart
+the service started by itself and networks were listed. Joining one, Bluetooth use and a run on a
+fresh image have not been tried. If the drivers crash the phone, the next start skips them
+(`/var/lib/n2a-wifi.loading`).
+
 ## Sway: a touch desktop on the CPU
+
 
 Sway with a top clock bar, a bottom touch dock (**Apps**, **Term**, **Files**, **Close**,
 **Keys**), an application launcher and an on-screen keyboard. It draws with wlroots' `pixman`
