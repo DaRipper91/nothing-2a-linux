@@ -9,6 +9,34 @@ The [paused work-in-progress release](https://github.com/DaRipper91/nothing-2a-l
 Ubuntu Touch and Droidian are untouched: Arch is one extra image file on `/userdata`,
 and no partition is flashed.
 
+## Hyprland test from Droidian (not yet run)
+
+[`hyprland-test.sh`](hyprland-test.sh) asks one question before any Arch image is built: does
+Hyprland start on our 5.15 kernel, drawing on the CPU, and is it fast enough to use? The idea
+comes from [Omamobile](https://omamobile.org/), which draws this way on a MediaTek tablet with a
+newer kernel.
+
+It is **not standalone**: it runs under Droidian, unpacks Arch into `/userdata/arch-hypr`, stops
+Phosh and the Android display composer, runs Hyprland for a few minutes and restarts the phone.
+It writes no partition and does not rename `rootfs.img`. **It has not been run on a phone.**
+Stopping the composer this way is untried: be at the phone, and watch `sudo journalctl -kf`.
+
+Put the script and the Arch Linux ARM aarch64 tarball (check its `.sig`) on the phone, with
+Wi-Fi connected, 8 GB free on `/userdata` and the USB cable in. Each command is a dry run without
+`DRY_RUN=0`:
+
+```sh
+sudo bash hyprland-test.sh setup ArchLinuxARM-aarch64-latest.tar.gz
+sudo DRY_RUN=0 bash hyprland-test.sh setup ArchLinuxARM-aarch64-latest.tar.gz
+sudo bash hyprland-test.sh run
+sudo DRY_RUN=0 bash hyprland-test.sh run
+```
+
+Record whether a picture appeared, whether touch did anything, and how quickly the screen
+responded. Logs land in `/userdata/arch-hypr-logs/`; remove names, serial numbers and addresses
+before sharing them. To remove everything, restart the phone first, then
+`sudo rm -rf --one-file-system /userdata/arch-hypr /userdata/arch-hypr-logs`.
+
 ## How it boots
 
 The Halium initramfs looks for `/userdata/rootfs.img` **before** `/userdata/ubuntu.img`.
