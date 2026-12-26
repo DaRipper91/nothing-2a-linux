@@ -116,6 +116,8 @@ Images land in `../../workshop/images/`.
 
 ## Step 7, Gate 1: First kernel boot
 
+> ⚠️ **Watch Out:** **Treat Android's data as at risk at Gate 1.** The startup image listed in `droidian/boot-images.sha256` runs `e2fsck -y` on `userdata`, then `resize2fs -f` if the partition is larger than the filesystem, before it looks for a Linux system. This was read from the script inside the image; what it does to Android's data was not tested.
+
 ```bash
 adb reboot bootloader
 ./scripts/40-flash.sh kernel             # review it: check the slot in each line
