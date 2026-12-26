@@ -1,8 +1,8 @@
 # rip-it-apart lens protocol (the shared base)
 
 Every focused rip (`rip-lang`, `apk-build-rip`, `ui-rip`, ...) is `rip-it-apart` narrowed to one
-subject. The subject changes; these rules do not. `rip-skill-creator` stamps new lenses from this
-file and `ripped-apart` grades skills against it.
+subject. The subject changes; these rules do not. `rip-skill-creator` (not in this repository) stamps new lenses from this
+file and `ripped-apart` (not in this repository) grades skills against it.
 
 ## The six rules
 1. **Evidence beats plausibility.** A finding cites a command and its real output line, a

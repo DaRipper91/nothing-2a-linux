@@ -1,7 +1,7 @@
 # Device-Distro Map: Nothing Phone (2a)
 
 Where every distro stands, what is patched, what is broken and what is left before a beta.
-**Snapshot: 2026-12-19.** The goal and the definition of *standalone* and *beta* are in
+**Snapshot: 2026-12-19**, with later entries dated in place (latest 2026-12-22). The goal and the definition of *standalone* and *beta* are in
 [PROJECT_HANDBOOK.md](PROJECT_HANDBOOK.md). Distro READMEs hold the how-to detail.
 **This file is the only place that records status.** Other documents link here.
 
@@ -66,7 +66,7 @@ bar; expect them to stay experimental.
 
 | | Droidian | Ubuntu Touch | Sailfish | FuriOS | Arch |
 |---|---|---|---|---|---|
-| Installs by itself | 🟨 hand copy | 🟥 | 🟥 | 🟥 | 🟥 |
+| Installs by itself | 🟨 installer, full route run once | 🟥 | 🟥 | 🟥 | 🟥 |
 | Stays selected | 🟩 | 🟨 only if Droidian's image is moved away | 🟩 | 🟥 one boot | 🟥 one boot |
 | Needs no other distro | 🟩 | 🟥 | 🟥 | 🟥 | 🟥 |
 | Reproducible from the repo | 🟥 | 🟥 | 🟥 | 🟥 | 🟥 |
@@ -101,8 +101,8 @@ covers release assets too. The owner does the posting.
 ## Reproduction gaps
 
 - **Droidian:** no complete rebuild since the folders moved. The updated module list has not
-  been flashed; the tested image was edited by hand. `55-device-fixes.sh`,
-  `33-build-connsys.sh` is unproven. The published `vendor_boot`
+  been flashed; the tested image was edited by hand. `55-device-fixes.sh` and
+  `33-build-connsys.sh` are unproven. The published `vendor_boot`
   is the hand-patched one.
 - **Ubuntu Touch:** no rebuilt image with the current overlay has been tried.
 - **Sailfish, FuriOS, Arch:** the scripts record steps done by hand and have not been run
@@ -132,9 +132,9 @@ covers release assets too. The owner does the posting.
 | Fingerprint | 🟥 | ⬜ | ⬜ | ⬜ | ⬜ |
 | Vibration | ⬜ | ⬜ | ⬜ | 🟩 very strong | ⬜ |
 | Suspend and wake | 🟨 | ⬜ | ⬜ | ⬜ | ⬜ |
-| Battery level | ⬜ | ⬜ | ⬜ | ⬜ | 🟥 reads -1 |
+| Battery level | 🟩 | ⬜ | ⬜ | ⬜ | 🟥 reads -1 |
 
-Brightness, flashlight and Glyph lights are untested everywhere. Charging works on Droidian (owner); its behaviour is untested elsewhere.
+Brightness works on Droidian, including the pull-down slider (owner, 2026-12-20), and is untested elsewhere. Flashlight and Glyph lights are untested everywhere. Charging works on Droidian (owner); its behaviour is untested elsewhere.
 
 ## Desktops and shells
 
@@ -277,7 +277,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
   records with sound, with slight lag (owner). The stock audio DSP module crashed the kernel when
   playback started; it is patched (`common/patches/audio-dsp-no-buffer.patch`), and
   `pacman-sound.service` loads the drivers at startup. Seen after one restart. The earpiece also works
-  (owner, 2026-12-20). Headphones (USB-C only; the phone has no jack, Bluetooth is off) are untested; the
+  (owner, 2026-12-20). Headphones (USB-C only; the phone has no jack, Bluetooth is off at that date, see the 2026-12-22 entry) are untested; the
   kernel has USB audio built in. The volume keys work (a volume bar shows and the level changes). `adsp-v2` stays off.
 - **Storage (2026-12-22):** on the clean install, `grow-system.py` (run over SSH, not from the menu)
   grew the system from 8 GB to 97 GB; after a restart it was still that size, with no failed units and
@@ -293,7 +293,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
   Bluetooth, a saved pairing across a restart and a clean image are untested.
 - **Next step:** flash the image with sound and check it from clean.
 - **All steps left:** A, B, C, D, E; flash the newest image;
-  test headphones; try the installer's Step 10 menu entry (its script has been run on the test phone), and ask whether the 8 GB default should be larger; known-issues page; release. Calls and data are optional and untestable without a SIM.
+  test headphones; try the installer's storage choice under "After install: extras" (its script has been run on the test phone), and ask whether the 8 GB default should be larger; release. Calls and data are optional and untestable without a SIM.
 - **Estimate:** not re-estimated since sound started working.
 
 - **Camera:** 2026-12-19, the Droidian Camera app showed a black screen. Android's
@@ -318,7 +318,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
 
 - **Stage:** 3. This is the system on the test phone now.
 - **Build status:** community FLX1 image 5.1.0.11 testing-8 prepared by hand. `prepare.sh`
-  and `extras.sh` have not been run start to finish. Borrows the parked Droidian image.
+  and `extras.sh` have not been run start to finish. Its script no longer reads the parked Droidian image (not yet run).
 - **Patch notes:** sensor hub fix (`pacman-no-sar.conf`); autofocus fix (`pacman-pda.conf`);
   video memory permissions; Mali container fix (the camera and Weather need it, and the
   released drivers do not contain it); keeps itself selected after a good boot and falls
@@ -329,7 +329,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
   tried in the Camera app. No sound, no Bluetooth, no GNSS fix. Never run a full
   system upgrade unchecked; keep `halium-android-rootfs` locked.
 - **Next step:** shared steps A and B, then make it boot by itself by default.
-- **All steps left:** A to E; remove the parked-Droidian need and the Ubuntu Touch fallback;
+- **All steps left:** A to E; confirm by running that the parked Droidian image is not needed; remove the Ubuntu Touch fallback;
   run `prepare.sh` from clean; check video in the Camera app; Bluetooth; sound; phone service test;
   release.
 - **Estimate:** current step 4–8 h after Droidian's installer. To a Wi-Fi and sound beta
@@ -370,7 +370,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **Testing and bugs:** Phosh, touch, keyboard, setup and Wi-Fi work. No calls, data, sound
   or rotation. Restarts after ten minutes unless cancelled. Password is `1234`.
 - **Next step:** wait for Droidian's installer.
-- **All steps left:** A to E; stay selected across restarts; drop the parked-Droidian need;
+- **All steps left:** A to E; stay selected across restarts; confirm by running that the parked Droidian image is not needed;
   run `prepare.sh` from clean; full-upgrade safety; sound; release.
 - **Estimate:** current step 4–8 h after Droidian's installer. To a Wi-Fi and sound beta
   12–25 h after Droidian.

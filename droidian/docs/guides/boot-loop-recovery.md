@@ -19,7 +19,7 @@ and preloader from their release: do not add them to this repository.
 On an ARM computer, build `antumbra` from the Penumbra source (`cargo +nightly build
 --release`) and use it in place of the released binary.
 
-All commands below run from the tool's folder:
+All commands below run from the tool's folder. Run them in bash or sh; zsh and fish do not split `$OPTS`.
 
 ```bash
 OPTS="--da bin/DA_MT6886.bin --auth bin/auth_sv6.auth --pl bin/preloader_raw.img"

@@ -46,7 +46,7 @@ If the initramfs can't find userdata, building the storage chain in (`=y`) in `p
 
 ## vendor_dlkm modules (phase 3)
 
-Android services inside the Halium container expect their modules to be loaded already. Droidian ports usually load them from the Linux side: install them to `/lib/modules/<ver>/` (the linux-image package already does this for in-tree modules) and list them in a `modules-load.d` file in the adaptation package. Use `$STOCK_DIR/device/vendor_dlkm.modules.load` for the order.
+Do not list these in a `modules-load.d` file: some of them panic the kernel. The shipped loader, [`pacman-modules.sh`](../../common/sparse/usr/local/sbin/pacman-modules.sh), filters those out and loads the GPU driver under a crash guard (handbook section 4.8). `$STOCK_DIR/device/vendor_dlkm.modules.load` gives the stock order.
 
 ## Mali GPU: version lock
 

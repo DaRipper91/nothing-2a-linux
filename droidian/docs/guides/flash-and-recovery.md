@@ -37,6 +37,8 @@ INCLUDE_SUPER=1 DRY_RUN=0 ./scripts/05-backup-partitions.sh
 
 ## Stock downgrade (Nothing OS 2.6)
 
+On the test phone the 2.6 stock system did not finish booting after the downgrade (handbook SOP-3).
+
 ```bash
 ./scripts/45-flash-stock.sh os
 DRY_RUN=0 ./scripts/45-flash-stock.sh os
@@ -58,6 +60,8 @@ fastboot reboot
 ## Flash Droidian rootfs (WIPES userdata)
 
 ```bash
+DRY_RUN=0 ./scripts/40-flash.sh rootfs ../../workshop/build/droidian/userdata.sparse.img
+# older, unverified route:
 DRY_RUN=0 ./scripts/40-flash.sh rootfs ../../workshop/adaptation/.../images/<image>
 ```
 
@@ -76,5 +80,6 @@ DRY_RUN=0 ./scripts/40-flash.sh restore-recovery <android14-backup-dir>
 ## Capture evidence
 
 - Gate 1: host `dmesg -w`, `ip -br link`, `telnet 192.168.2.15`, save `dmesg`.
+  Do not commit the log: `docs/logs/` is not ignored by git. Remove serial numbers, IMEI, MAC addresses and network names before sharing it.
 - Gate 2: `ssh droidian@10.15.19.82`.
 - Gate 3: Phosh visible, touch works, note in `docs/DEVICE_NOTES.md`.

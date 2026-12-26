@@ -28,7 +28,7 @@ The repository contains kernel packaging, device patches, preparation scripts an
 
 > 📘 **Start here: the [Master Handbook](droidian/docs/HANDBOOK.md)** ([PDF](droidian/docs/HANDBOOK.pdf)). Installation step by step, troubleshooting by symptom (black screen, boot loops, no SSH, flashing and build errors), how the port works, and a command reference. Each procedure is marked proven, assembled or untested. The [Device-Distro Map](DEVICE_DISTRO_MAP.md) tracks status, known failures and what remains for every distro. The handbook covers the Droidian installation and shared boot stack; follow each distro’s own README for its preparation and switching behavior.
 
-It is built for two audiences at once: the human holding the device, and the agent executing kernel/adaptation work through PRs under [`AGENT_BRIEF.md`](droidian/AGENT_BRIEF.md).
+It is built for two audiences at once: the human holding the device, and the agent executing kernel/adaptation work through PRs. The rules are in [`AGENTS.md`](AGENTS.md); [`AGENT_BRIEF.md`](droidian/AGENT_BRIEF.md) is the original Droidian task plan.
 
 <p align="center">
   <img src="droidian/docs/assets/mascot-transform.gif" alt="Dated evidence summary for Droidian, Ubuntu Touch, Sailfish OS, FuriOS and Arch Linux ARM; limitations remain visible" width="100%">
@@ -36,7 +36,7 @@ It is built for two audiences at once: the human holding the device, and the age
 
 [Static version](droidian/docs/assets/mascot-transform.svg)
 
-> Illustrated summary of recorded device results. The [screenshots](#screenshots), distro notes and [release inventory](#release-downloads) provide the supporting evidence; this animation is not a live device session.
+> Illustrated summary of recorded device results. The [screenshots](#screenshots), distro notes and [release inventory](#release-downloads) provide the supporting evidence; this animation is not a live device session. The diagrams and animations show results recorded on 2026-12-14; for current status see the [Device-Distro Map](DEVICE_DISTRO_MAP.md).
 
 <p align="center">
   <img src="droidian/docs/assets/divider.svg" alt="section divider" width="100%">
@@ -56,10 +56,10 @@ Asked to test Droidian on your own phone? Start with [the testing guide](droidia
 ## Core pillars
 
 - **Real device stack, no fantasy layers.** Stock Nothing OS 2.6 vendor (API 33) stays underneath; the Nothing 5.15 GKI kernel carries Halium/Droidian config; Droidian, Ubuntu Touch, Sailfish OS, FuriOS and Arch use rootfs image files on `userdata`. Fedora in distrobox remains an untested optional plan. See [the stack](#stack).
-- **Droidian host scripts default to dry-run.** [`config/pacman.env`](droidian/config/pacman.env) sets `DRY_RUN="${DRY_RUN:-1}"`; [`scripts/lib.sh`](droidian/scripts/lib.sh) makes every `run()` print before it acts, and `confirm()` requires typing `YES` for real destructive actions. Set `DRY_RUN=0` only when you mean it.
+- **Droidian host scripts default to dry-run.** [`config/pacman.env`](droidian/config/pacman.env) sets `DRY_RUN="${DRY_RUN:-1}"`; [`scripts/lib.sh`](droidian/scripts/lib.sh) makes every `run()` print before it acts, and `confirm()` requires typing `YES` for real destructive actions. Set `DRY_RUN=0` only when you mean it. Exception: `60-build-userdata.sh` has no dry run. It acts at once and deletes the previous images in its output folder.
 - **Droidian’s partition-writing entry points.** [`scripts/40-flash.sh`](droidian/scripts/40-flash.sh) and [`scripts/45-flash-stock.sh`](droidian/scripts/45-flash-stock.sh) provide the guarded kernel/rootfs/restore and stock-flash paths. [`scripts/50-fedora-distrobox.sh`](droidian/scripts/50-fedora-distrobox.sh) runs on the phone and installs packages there; [`scripts/55-device-fixes.sh`](droidian/scripts/55-device-fixes.sh) installs modules and config over SSH on a phone already running Droidian; distro preparation and setup scripts also write image or system files directly; consult their READMEs before running them.
 - **A/B slots treated as a safety system.** Droidian targets `FLASH_SLOT`; OrangeFox recovery (inside `vendor_boot`) stays on `RECOVERY_SLOT`. The kernel flash aborts when `FLASH_SLOT == RECOVERY_SLOT`.
-- **Agent-ready, evidence-first.** [`AGENT_BRIEF.md`](droidian/AGENT_BRIEF.md) defines K/A/D task lanes, STOP gates, and a no-guessing rule; live device facts accumulate in [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md).
+- **Agent-ready, evidence-first.** [`AGENTS.md`](AGENTS.md) holds the rules; [`AGENT_BRIEF.md`](droidian/AGENT_BRIEF.md), the original task plan, defines K/A/D task lanes, STOP gates, and a no-guessing rule; live device facts accumulate in [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md).
 
 ## Contents
 
@@ -147,7 +147,7 @@ The gallery shows the manually prepared test phone. It does not establish that t
 | Layer | What lives here | Where it lands | Source of truth |
 |---|---|---|---|
 | Fedora (untested plan) | Optional `dnf`, user apps, exported desktop entries | Proposed distrobox container on Droidian | [`scripts/50-fedora-distrobox.sh`](droidian/scripts/50-fedora-distrobox.sh) |
-| Droidian userspace | Debian trixie + Phosh or Plasma Mobile + adaptation package | `userdata` | [`scripts/35-adaptation-rootfs.sh`](droidian/scripts/35-adaptation-rootfs.sh) |
+| Droidian userspace | Debian trixie + Phosh or Plasma Mobile + adaptation package | `userdata` | [`scripts/60-build-userdata.sh`](droidian/scripts/60-build-userdata.sh) |
 | Halium / libhybris | Android HAL bridge | Droidian side + vendor blobs | [`AGENT_BRIEF.md`](droidian/AGENT_BRIEF.md), [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md) |
 | Kernel (ours) | Nothing 5.15 GKI + Halium/Droidian config | `boot` / `init_boot` / `vendor_boot` / `vbmeta` | [`common/kernel/debian/kernel-info.mk`](common/kernel/debian/kernel-info.mk), [`common/kernel/droidian/pacman.config`](common/kernel/droidian/pacman.config) |
 | Stock vendor (untouched) | Nothing OS 2.6 vendor, VNDK 33, firmware bits | `vendor*`, `dtbo`, firmware partitions | [`config/pacman.env`](droidian/config/pacman.env), [`docs/DOWNLOADS.md`](droidian/docs/DOWNLOADS.md) |
@@ -177,7 +177,9 @@ The gallery shows the manually prepared test phone. It does not establish that t
 |---|---|---|
 | **Gate 1** — kernel boots | Our kernel boots and USB debug networking comes up | host `dmesg -w` / `ip -br link`, telnet shell at `192.168.2.15`, saved `dmesg` under `docs/logs/` |
 | **Gate 2** — Droidian boots | Droidian rootfs boots and SSH answers | `ssh droidian@10.15.19.82` (verify address via `ip neigh` if needed); change default password `1234` immediately |
-| **Gate 3** — UI usable | Phosh renders on screen and touch responds | screen + touch confirmation; then proceed through [`docs/DEVICE_NOTES.md`](droidian/docs/DEVICE_NOTES.md) hardware checklist |
+| **Gate 3** — UI usable | Phosh renders on screen and touch responds | screen + touch confirmation; then proceed through the [feature test matrix in the Device-Distro Map](DEVICE_DISTRO_MAP.md#feature-test-matrix) |
+
+Do not commit the Gate 1 log: `docs/logs/` is not ignored by git. Remove serial numbers, IMEI, MAC addresses and network names before sharing it.
 
 These are Droidian bring-up checkpoints. For a fresh installation, stop at a failed checkpoint and capture logs before proceeding. The tested rootfs route copied the official API 33 image and devtools onto the data partition manually; it did not validate the full rootfs-builder/fastboot workflow. Arch has separate native-boot and panel-test evidence, with no desktop checkpoint passed.
 
@@ -195,12 +197,15 @@ These are Droidian bring-up checkpoints. For a fresh installation, stop at a fai
   <img src="droidian/docs/assets/pipeline.svg" alt="Build and device evidence pipeline distinguishing observed manual fixes from unverified rebuilds and guarded Droidian flashing" width="100%">
 </p>
 
+Installer menu: `python3 common/installer/tui.py` (run from the repository root). See the [installer README](common/installer/README.md) and the [testing guide](droidian/TESTING.md).
+
 ### 0) Requirements
 
 | Need | Why | Notes |
 |---|---|---|
 | x86_64 Linux build host for the configured containers | `BUILD_IMAGE` and `ROOTFS_IMAGE` are pinned to amd64 | ~60 GB free. An Asahi ARM64 MacBook was used for USB diagnostics and preparation; that does not validate these container builds natively on ARM64 |
 | `git`, `docker` / container engine, `adb`, `fastboot`, `python3`, `sha256sum` | preflight / build / flash checks | [`scripts/00-preflight.sh`](droidian/scripts/00-preflight.sh) verifies tool presence |
+| Image build (`60-build-userdata.sh`) | `unzip`, `tar`, `ar`, `fuse2fs`, `fusermount3`, `mountpoint`, `debugfs`, `e2fsck`, `resize2fs`, `mke2fs`, `img2simg`, `sha256sum` | only to build the userdata image |
 | Unlocked Nothing Phone (2a) | fastboot flashing required | unlocking wipes all user data |
 | Nothing OS 2.6 firmware (`U2.6-241021-2253`) | vendor API 33 matches `DROIDIAN_API=33` | keep `SHA256SUMS` alongside images |
 | Backup target (second disk / cloud) | `nvram`, `nvdata`, `nvcfg`, `protect1`, `protect2` are irreplaceable | IMEI and radio calibration have no restore image |
@@ -213,16 +218,11 @@ cd nothing-2a-linux/droidian   # the Droidian commands below run from here
 $EDITOR config/pacman.env
 ```
 
-Minimum values to complete before the matching step:
-
-```bash
-# config/pacman.env
-KERNEL_FORK="git@github.com:<you>/android_kernel_5.15_nothing_mt6886.git"
-STOCK_FIRMWARE_DIR="$PWD/../../workshop/stock/U2.6"
-FLASH_SLOT="a"        # Droidian target slot
-RECOVERY_SLOT="b"     # OrangeFox slot — must differ from FLASH_SLOT
-# Leave the DRY_RUN line in the file as it is; set DRY_RUN=0 on the command line to act.
-```
+Keep the `${NAME:-value}` form of each line and change only the value after `:-`, or set the variable on
+the command line. The installer overrides `FLASH_SLOT` and `RECOVERY_SLOT` through the environment and
+needs this form. It installs to slot a. Set `KERNEL_FORK`; `FLASH_SLOT` (`a`); `RECOVERY_SLOT` (`b`, or
+`none` if you keep no custom recovery). Leave `STOCK_FIRMWARE_DIR` as shipped unless your firmware is
+elsewhere, then give a full path.
 
 ### 2) Preflight (read-only; expects Android over adb)
 
@@ -246,7 +246,7 @@ With a phone attached over adb, preflight prints Android release, build, vendor 
 INCLUDE_SUPER=1 DRY_RUN=0 ./scripts/05-backup-partitions.sh  # include super for stock undo
 ```
 
-The default backup omits `super`, `userdata` and low-level block aliases/OTP. `INCLUDE_SUPER=1` adds the roughly 9 GB `super.img` required by `45-flash-stock.sh undo`; it still does not back up user data. Copy the backup folder to a second location. Repeat after the Android 14 downgrade; that second backup is your restore point for every later step.
+The default backup omits `super`, `userdata` and low-level block aliases/OTP. `INCLUDE_SUPER=1` adds the roughly 9 GB `super.img` required by `45-flash-stock.sh undo`; it still does not back up user data. Copy the backup folder to a second location. Repeat after the Android 14 downgrade; that second backup is your restore point for every later step. On the test phone the 2.6 stock system did not finish booting, so this may not be possible: keep the backup from before the downgrade.
 
 ### 4) Kernel prep / inspect / build
 
@@ -279,11 +279,11 @@ For the planned sequence — stock downgrade, adaptation / rootfs and Gate 2 / G
 
 The full step-by-step, with troubleshooting, is in the **[Master Handbook](droidian/docs/HANDBOOK.md)**.
 
-Flashing the kernel is not enough on its own: the phone boots but the screen stays black until the steps below are done.
+A root filesystem installed by the older manual route boots with a black screen until steps 3 and 4 are done.
 
-1. **Install the Droidian root filesystem.** `scripts/60-build-userdata.sh` builds a userdata image on the computer from Droidian's official API 33 files, with the fixes included; such an image has been installed and booted on the test phone. For sound, run `DRY_RUN=0 ./scripts/34-build-audio.sh` first. The full route from stock Nothing OS has been run once, by an outside tester (2026-12-22).
-2. **Connect over USB.** With devtools installed the phone answers SSH at `droidian@10.15.19.82`. The default password is `1234`: change it.
-3. **Build the GPU driver** on the build host:
+1. **Install the Droidian root filesystem.** `scripts/60-build-userdata.sh` builds a userdata image on the computer from Droidian's official API 33 files, with the fixes included; such an image has been installed and booted on the test phone. For sound, run `DRY_RUN=0 ./scripts/34-build-audio.sh` first. The full route from stock Nothing OS has been run once, by an outside tester (2026-12-22). Put the two zips named in [`downloads.sha256`](droidian/downloads.sha256), from `https://github.com/droidian-images/droidian/releases/download/droidian/101.20261023`, in `workshop/downloads/droidian-101.20261023/`, and have exactly one `linux-image` deb from the kernel build in the packages folder. The image already carries the GPU and Wi-Fi drivers, the modules and the shared fixes (your `32-build-mali.sh` output if present, otherwise the prebuilt copy). Skip steps 3 and 4. For Bluetooth, run `36-build-bluebinder.sh` before building ([known limit](droidian/docs/KNOWN_ISSUES.md)).
+2. **Connect over USB.** With devtools installed the phone answers SSH at `droidian@10.15.19.82`. The default password is `1234`: change it. `60-build-userdata.sh` can set it at build time (`PASSWORD_HASH`), add SSH keys (`SSH_KEYS`), leave SSH out (`SSH=off`) or accept keys only (`SSH_PASSWORD=off`).
+3. **Manual-route installs only: build the GPU driver** on the build host:
    ```bash
    DRY_RUN=0 ./scripts/32-build-mali.sh
    ```
@@ -297,15 +297,17 @@ Flashing the kernel is not enough on its own: the phone boots but the screen sta
 
 ### 7) Wi-Fi and Bluetooth
 
-Build the drivers with `DRY_RUN=0 ./scripts/33-build-connsys.sh`. The radio needs **both** drivers, even for Wi-Fi alone. `pacman-wifi.service` loads them at boot (Wi-Fi came back after two restarts on 2026-12-19; Bluetooth is unchecked), and [`common/wifi-up.sh`](common/wifi-up.sh) loads them by hand. See [SOP-14](droidian/docs/HANDBOOK.md#sop-14-wi-fi-and-bluetooth-).
+Build the drivers with `DRY_RUN=0 ./scripts/33-build-connsys.sh`. The radio needs **both** drivers, even for Wi-Fi alone. `pacman-wifi.service` loads them at boot (Wi-Fi came back after two restarts on 2026-12-19; Bluetooth needs a patched `bluebinder`; see the [Device-Distro Map](DEVICE_DISTRO_MAP.md)), and [`common/wifi-up.sh`](common/wifi-up.sh) loads them by hand. See [SOP-14](droidian/docs/HANDBOOK.md#sop-14-wi-fi-and-bluetooth-).
 
 ## Ubuntu Touch
 
 Ubuntu Touch boots to Lomiri on the 2a. It borrows Droidian's boot images, so **install Droidian first**:
 
 1. Move Droidian's `rootfs.img` on the data partition aside.
-2. Put the Ubuntu Touch system image from the [releases page](https://github.com/DaRipper91/nothing-2a-linux/releases) there as `ubuntu.img`.
+2. Download `ubuntu.img.zst` from the [releases page](https://github.com/DaRipper91/nothing-2a-linux/releases), decompress it, and put it there as `ubuntu.img`.
 3. Restart.
+
+**The published system image is a debugging build: USB debugging (ADB) accepts any computer without asking. Do not use it as an everyday system.**
 
 > **Do not flash the boot images in `ubuntu-touch/images/`.** They boot-looped, and the cause is not known.
 
@@ -358,11 +360,14 @@ $ ./scripts/45-flash-stock.sh
 | [`scripts/30-build-kernel.sh`](droidian/scripts/30-build-kernel.sh) | Runs `releng-build-package` in the Droidian container; collects images | no |
 | [`scripts/32-build-mali.sh`](droidian/scripts/32-build-mali.sh) | Builds matching Mali r38p1 GPU modules against the kernel output | no |
 | [`scripts/33-build-connsys.sh`](droidian/scripts/33-build-connsys.sh) | Connectivity driver build recipe; current script unverified end to end | no |
+| [`scripts/34-build-audio.sh`](droidian/scripts/34-build-audio.sh) | Builds the patched audio module | no |
+| [`scripts/36-build-bluebinder.sh`](droidian/scripts/36-build-bluebinder.sh) | Builds the patched bluebinder | no |
 | [`scripts/35-adaptation-rootfs.sh`](droidian/scripts/35-adaptation-rootfs.sh) | `init` / `package` / `add-kernel` / `index` / `rootfs` adaptation flow | no |
 | [`scripts/40-flash.sh`](droidian/scripts/40-flash.sh) | kernel / rootfs / restore / restore-recovery | **YES** |
 | [`scripts/45-flash-stock.sh`](droidian/scripts/45-flash-stock.sh) | stock `os` / `firmware` / `undo` | **YES** |
 | [`scripts/50-fedora-distrobox.sh`](droidian/scripts/50-fedora-distrobox.sh) | Proposed podman + distrobox + Fedora setup; untested on the phone | no flashing, but installs packages on the phone |
 | [`scripts/55-device-fixes.sh`](droidian/scripts/55-device-fixes.sh) | Sends modules, overlay and boot services over SSH; current installer unverified on device | **YES**, installs system files |
+| [`scripts/60-build-userdata.sh`](droidian/scripts/60-build-userdata.sh) | Builds the userdata image on the computer (no dry run) | no |
 
 Key knobs in [`config/pacman.env`](droidian/config/pacman.env): `KERNEL_FORK`, `KERNEL_BRANCH`, `DROIDIAN_API`, `FASTBOOT_PRODUCT`, `FLASH_SLOT`, `RECOVERY_SLOT`, `STOCK_FIRMWARE_DIR`, `DRY_RUN`.
 
@@ -377,12 +382,15 @@ Key knobs in [`config/pacman.env`](droidian/config/pacman.env): `KERNEL_FORK`, `
 │   ├── kernel/                # kernel packaging, config fragments, patches
 │   ├── drivers/               # prebuilt GPU, Wi-Fi and Bluetooth modules
 │   ├── patches/               # vendor driver patches
-│   └── keys/                  # public keys for the build containers
+│   ├── keys/                  # public keys for the build containers
+│   ├── udev/                  # device permission rules
+│   ├── installer/             # Python installer
+│   └── installer-go/          # Go installer
 ├── droidian/                  # the Droidian build (run its commands from here)
 │   ├── SETUP_GUIDE.md         # ordered operator guide (gates + restore)
 │   ├── AGENT_BRIEF.md         # agent rules + K/A/D task lanes
 │   ├── config/pacman.env      # numbered Droidian host-script configuration
-│   ├── scripts/               # 00-preflight ... 55-device-fixes, tools/
+│   ├── scripts/               # 00-preflight ... 60-build-userdata, tools/
 │   ├── device/                # Droidian-only installer and Plasma patches
 │   ├── docs/                  # HANDBOOK (.md/.pdf), guides, device notes, assets
 │   ├── team/                  # team service / timer
@@ -436,13 +444,14 @@ What works, what is broken and what is left: [Device-Distro Map](DEVICE_DISTRO_M
 </p>
 
 - **Kernel bad, userdata intact:** `DRY_RUN=0 ./scripts/40-flash.sh restore <android14-backup-dir>`.
+- **Looping with no fastboot or recovery:** [boot-loop recovery](droidian/docs/guides/boot-loop-recovery.md).
 - **Rescue slot needed:** `fastboot set_active <recovery slot>` then `fastboot reboot recovery`, or use `restore-recovery` over adb from OrangeFox.
 - **After userdata flash:** restore with the Nothing OS 2.6 fastboot ROM flow (`45-flash-stock.sh os` / official images). Android setup starts over.
 - **Never rely on:** mtkclient preloader bypass on this device, or blind `preloader` / `lk` downgrades.
 
 ## Contributing / local checks
 
-This is a hardware port kit, not a unit-test-heavy application. The useful checks are static and safety-oriented:
+This is a hardware port kit. From the repository root, `just check` runs shell syntax, the Python tests (`test_gui.py` skips without PySide6), local link checks and, if the handbook changed, the PDF rebuild (needs the Python `markdown_it` package). CI runs only the Go installer checks. Manual static and safety checks:
 
 ```bash
 cd droidian

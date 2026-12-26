@@ -1,8 +1,10 @@
 # FuriOS on the Nothing Phone (2a): first boot works
 
+**Not standalone:** it needs Droidian's boot images, Ubuntu Touch to run the script and to fall back to, and modules from the running system.
+
 **2026-12-13/14.** FuriOS (FuriLabs' FLX1s image) boots from a file on `/userdata`, shows
 Phosh on the panel, completes its first-run setup and joins Wi-Fi. No partition is
-flashed by the prepared-image workflow; Ubuntu Touch and Droidian images are retained. These results describe the manually prepared phone.
+flashed by the prepared-image workflow. Preparation keeps the Ubuntu Touch and Droidian images; see the warning under [Boot it](#boot-it) before switching. These results describe the manually prepared phone.
 
 The [experimental release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/furios-20261214-experimental) contains source/build scripts, not a prepared FuriOS image. Preparation and extras scripts act directly as root; `DRY_RUN` does not guard them.
 
@@ -55,8 +57,12 @@ Extract only `userdata.img` from the download. The files beside it are FuriLabs 
 ## Boot it
 
 ```sh
-sudo mv /userdata/furios.img /userdata/rootfs.img && sudo systemctl reboot
+test ! -e /userdata/rootfs.img && sudo mv /userdata/furios.img /userdata/rootfs.img && sudo systemctl reboot
 ```
+
+If `/userdata/rootfs.img` already exists (an installed Droidian uses that name), this command
+stops without moving or restarting anything. Move that file aside under another name first, or it
+would be overwritten.
 
 One boot only: FuriOS renames itself back as it starts. It also restarts after ten
 minutes unless you cancel that with `ssh root@10.15.19.82 touch /run/keep`.

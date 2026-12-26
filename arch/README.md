@@ -1,5 +1,7 @@
 # Arch Linux ARM on the Nothing Phone (2a): work in progress
 
+**Not standalone:** it needs Droidian's boot images, is built and switched from Ubuntu Touch, and takes modules from the running system.
+
 **Paused.** What works, what is broken and what is left: [Device-Distro Map](../DEVICE_DISTRO_MAP.md#9-arch-linux-arm).
 
 The [paused work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) provides build/setup scripts in source archives, not a prepared Arch image. The scripts act directly as root; `DRY_RUN` does not guard them.
@@ -24,13 +26,17 @@ writes a read-only `/` line into `fstab`.
 
 ## Build and switch
 
-On the phone, from Ubuntu Touch, as root. Put the Arch Linux ARM aarch64 tarball (check its
+On the phone, from Ubuntu Touch, as root. Put the Arch Linux ARM tarball, named `ArchLinuxARM-aarch64-latest.tar.gz` (check its
 `.sig`) and your SSH public key as `key.pub` in one folder:
 
 ```sh
 sh build-arch.sh /path/to/folder
-mv /userdata/arch.img /userdata/rootfs.img && systemctl reboot
+test ! -e /userdata/rootfs.img && mv /userdata/arch.img /userdata/rootfs.img && systemctl reboot
 ```
+
+If `/userdata/rootfs.img` already exists (an installed Droidian uses that name), this command
+stops without moving or restarting anything. Move that file aside under another name first, or it
+would be overwritten.
 
 Then from the computer (the phone is `10.15.19.82`, SSH with your key):
 

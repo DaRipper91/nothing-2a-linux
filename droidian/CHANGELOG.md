@@ -2,6 +2,19 @@
 
 This is an experimental multi-distro port kit, not a validated daily-driver ROM. Historical entries describe changes at the time; current status is in [Device-Distro Map](../DEVICE_DISTRO_MAP.md).
 
+## 2026-12-25
+
+- Added the boot-loop recovery guide.
+
+## 2026-12-22
+
+- Added easy mode to the installer (untried on a phone).
+- The boot images are checked before anything is erased, and unsuitable installs are refused.
+- Missing stock archives are downloaded.
+- A patched `bluebinder` brought Bluetooth up; pairing worked (owner).
+- The storage grow script was run on the test phone (8 GB to 97 GB).
+- One full install from stock Nothing OS was run by an outside tester.
+
 ## 2026-12-20
 
 - Brightness works (screen and slider). Suspend works with the screen off and the cable out; sound and Wi-Fi return after waking. Long sleeps and battery drain while asleep are untested.

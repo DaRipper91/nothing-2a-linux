@@ -13,12 +13,12 @@ Seen on the one test phone, as of 2026-12-22. Full record: [Device-Distro Map](.
 
 | Problem | What to do |
 |---|---|
-| The system disk is 8 GB and fills up; apps then fail in odd ways. | Run the installer's **Step 10, Grow system storage**. To free space now: `sudo apt-get clean`, `sudo journalctl --vacuum-size=100M`, delete videos in `~/Videos`. |
+| The system disk is 8 GB and fills up; apps then fail in odd ways. | Run the storage choice in the installer's **After install: extras (storage, Bluetooth)**. To free space now: `sudo apt-get clean`, `sudo journalctl --vacuum-size=100M`, delete videos in `~/Videos`. |
 | The phone does not sleep. | It sleeps only with the screen off **and** the USB cable out. SSH over USB cannot survive a sleep. |
 | The screen stays black during the first start. | Wait; allow 25 minutes. If it is still black after the restart, press power once or twice. |
 | The setup wizard's time zone page is wider than the screen. | New images skip the page; that has not been run from a clean install. |
 | Video lags slightly behind sound. | Not fixed. |
-| Bluetooth is off on images built without the patched `bluebinder`. | Run `droidian/scripts/36-build-bluebinder.sh`, then the installer's Step 10 extras, choice 2. |
+| Bluetooth is off on images built without the patched `bluebinder`. | Run `DRY_RUN=0 bash droidian/scripts/36-build-bluebinder.sh`, then the installer's "After install: extras (storage, Bluetooth)", choice 2. Known limit: the script passes `--arch arm64` to the container engine, and `docker run` (29.10.2, the configured default) rejects that flag. No working engine setting has been verified. |
 | Bluetooth takes about a minute longer than the rest at start-up. | Wait; its first start times out and the second works. |
 | A restart stays on the Droidian logo. | A fix is in. If it lasts more than 6 minutes, hold Power until the screen goes off and report it. |
 

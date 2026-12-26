@@ -1,6 +1,6 @@
 # Project handbook: Linux on the Nothing Phone (2a)
 
-What all of this is for, where it stands, and what happens next. Status as of 2026-12-14.
+What all of this is for, where it stands, and what happens next. Current status: see the [Device-Distro Map](DEVICE_DISTRO_MAP.md).
 
 For installing and troubleshooting Droidian, use the
 [Droidian handbook](droidian/docs/HANDBOOK.md). For working rules, [AGENTS.md](AGENTS.md).
@@ -45,7 +45,7 @@ A computer with `fastboot` is still needed to install. That is expected.
 |---|---|---|
 | Vendor | Android 13 vendor partitions | Stock Nothing OS 2.6 |
 | Kernel and drivers | `5.15.104-nothing-pacman`, GPU, Wi-Fi, Bluetooth | `common/` |
-| Android layer | `android-rootfs.img`, used by the four libhybris distros | Upstream download (no fetch step yet) |
+| Android layer | `android-rootfs.img`, used by the four libhybris distros | Official Droidian release, fetched by `common/fetch-android-rootfs.sh` |
 | Distro | One system image on the data partition | That distro's folder |
 
 Arch is different: it does not use the Android layer for its display.
@@ -99,7 +99,7 @@ A distro is released as beta when it is standalone (section 2) and also:
 5. Has working **Wi-Fi and sound**. Calls and mobile data are not required; the test phone
    has no SIM card, so they cannot be tested.
 
-The installer is a text-menu program on the computer that lists each distro it can install.
+The installer is a text-menu program on the computer that lists each distro it can install. A window version (`common/installer/gui.py`) and a Go port (`common/installer-go/`) also exist.
 
 **Still to settle**
 
