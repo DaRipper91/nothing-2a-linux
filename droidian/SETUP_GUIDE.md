@@ -125,7 +125,7 @@ DRY_RUN=0 ./scripts/40-flash.sh kernel   # type YES
 fastboot reboot
 ```
 
-On the host, watch `dmesg -w` and `ip -br link`. Userdata still holds Android's data at this point, so the Halium initramfs won't find a Droidian rootfs. It should bring up USB networking and offer a debug telnet shell, usually at `192.168.2.15`:
+On the host, watch `dmesg -w` and `ip -br link`. Userdata still holds Android's data at this point (unless you ran `fastboot -w`, as handbook SOP-5 does), so the Halium initramfs won't find a Droidian rootfs. It should bring up USB networking and offer a debug telnet shell, usually at `192.168.2.15`:
 
 ```bash
 telnet 192.168.2.15

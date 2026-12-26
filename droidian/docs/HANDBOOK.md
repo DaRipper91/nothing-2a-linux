@@ -208,7 +208,7 @@ Results:
    ./scripts/40-flash.sh kernel
    DRY_RUN=0 ./scripts/40-flash.sh kernel    # type YES
    ```
-4. Erase user data, then start the phone. The test phone's `userdata` already held an f2fs filesystem from an Android factory reset:
+4. **This erases all user data**, including anything Android saved since the downgrade, and the "user data intact" row in SOP-13 no longer applies afterwards. Erase it, then start the phone. The test phone's `userdata` already held an f2fs filesystem from an Android factory reset:
    ```bash
    fastboot -w
    fastboot reboot
