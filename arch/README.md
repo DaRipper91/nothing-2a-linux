@@ -1,21 +1,54 @@
-# Arch Linux ARM on the Nothing Phone (2a): work in progress
+# Arch Linux ARM on the Nothing Phone (2a)
 
-**Not standalone:** it needs Droidian's boot images. It takes modules from this project's kernel package or from the running system.
+<p align="center">
+  <img src="screenshots/sway-home.png" alt="Sway on the Nothing Phone (2a): wallpaper, clock bar and a dock with Apps, Term, Files, Close and Keys" width="250">
+  <img src="screenshots/sway-launcher.png" alt="Sway on the phone: application launcher" width="250">
+  <img src="screenshots/sway-keyboard.png" alt="Sway on the phone: terminal with a dark on-screen keyboard" width="250">
+</p>
 
-**Experimental.** KDE Plasma with touch was running on the test phone on 2026-12-26, started from a
-Droidian dual-boot layout and finished by hand. What works, what is broken and what is left: [Device-Distro Map](../DEVICE_DISTRO_MAP.md#9-arch-linux-arm).
+<p align="center"><em>Sway on the test phone, 2026-12-26: home screen, launcher and keyboard.</em></p>
 
-The [paused work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) provides build/setup scripts in source archives, not a prepared Arch image. The scripts act directly as root; `DRY_RUN` does not guard them.
+**Experimental.** Two desktops with touch have run on one test phone, set up partly by hand. Not a
+daily system: no Wi-Fi, no sound, no graphics acceleration. Current status and what is left:
+[Device-Distro Map](../DEVICE_DISTRO_MAP.md#9-arch-linux-arm).
 
-There are two ways to start it. Both use one image file; neither has been run from a clean
-phone with the scripts alone.
+**Not standalone:** it needs Droidian's boot images. It takes modules from this project's kernel
+package or from the running system.
 
-| Route | Phone layout | What is written | Selected by |
-|---|---|---|---|
-| Rename | Ubuntu Touch on `/userdata` | No partition | File name, one boot |
-| Boot slot | Droidian dual-boot (LVM) | The slot `a` boot partitions | Boot slot |
+## What works
 
-A desktop has been seen on the boot-slot route only.
+| | State |
+|---|---|
+| Screen and touch | Work, drawn on the CPU |
+| KDE Plasma | Runs, slowly |
+| Sway with touch dock and on-screen keyboard | Runs, lighter than KDE |
+| SSH over USB | Works |
+| Hyprland | Cannot draw |
+| Wi-Fi | Not working: no interface |
+| Battery level | Reads `-1` |
+| Sound, Bluetooth, modem | Untested |
+
+## Desktops
+
+| | [KDE Plasma](#desktop) | [Sway](#sway-a-touch-desktop-on-the-cpu) |
+|---|---|---|
+| Script | `setup-kde.sh` | `setup-sway.sh`, after `setup-kde.sh` |
+| Feel | Full desktop on a phone screen | Tiling, touch dock, launcher |
+| On-screen keyboard | Not on the login screen | In the session (`squeekboard`) |
+
+## Getting it onto a phone
+
+The scripts act directly as root and `DRY_RUN` does not guard them. **None has been run start to
+finish from a clean phone.** The
+[work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip)
+predates the desktops and holds no prepared image.
+
+There are two ways to start Arch. Both use one image file.
+
+| Route | Phone layout | What is written | Selected by | Desktop seen |
+|---|---|---|---|---|
+| [Boot slot](#the-boot-slot-route) | Droidian dual-boot (LVM) | The slot `a` boot partitions | Boot slot | Yes |
+| [Rename](#the-rename-route) | Ubuntu Touch on `/userdata` | No partition | File name, one boot | No |
 
 ## Four things the vendor kernel needs
 
@@ -122,33 +155,28 @@ running `make-vendor-boot.py` without `--lvm-root` adds it, and that flash has n
 
 ## Sway: a touch desktop on the CPU
 
-<p align="center">
-  <img src="screenshots/sway-home.png" alt="Sway on the Nothing Phone (2a): wallpaper, clock bar and a dock with Apps, Term, Files, Close and Keys" width="220">
-  <img src="screenshots/sway-launcher.png" alt="Sway on the phone: application launcher" width="220">
-  <img src="screenshots/sway-keyboard.png" alt="Sway on the phone: terminal with a dark on-screen keyboard" width="220">
-</p>
+Sway with a top clock bar, a bottom touch dock (**Apps**, **Term**, **Files**, **Close**,
+**Keys**), an application launcher and an on-screen keyboard. It draws with wlroots' `pixman`
+renderer, so it needs no graphics chip.
 
-Screenshots from the test phone, 2026-12-26. A lighter desktop than KDE: Sway with a top clock
-bar, a bottom touch dock, an application launcher and an on-screen keyboard. It draws with
-wlroots' `pixman` renderer, so it needs no graphics chip.
-
-Copy the script and its folder, then run it in Arch after `setup-kde.sh`:
+With the internet proxy above open, copy the script and its folder and run it after
+`setup-kde.sh`:
 
 ```sh
 scp -r setup-sway.sh sway root@10.15.19.82:
 ssh root@10.15.19.82 'ALL_PROXY=socks5h://127.0.0.1:1080 AUTOLOGIN=1 sh setup-sway.sh yourname'
 ```
 
-The second command needs the internet proxy from above to be open. **`setup-sway.sh` has not been
-run**; its settings were applied by hand. Seen working: the desktop, the terminal, launcher and
-keyboard, and the touch dock (tapped on the phone by the owner, 2026-12-26).
+`AUTOLOGIN=1` means anyone holding the phone gets in. **`setup-sway.sh` has not been run**; its
+settings were applied by hand. Seen working: the desktop, the terminal, launcher and keyboard, and
+the touch dock (tapped on the phone by the owner, 2026-12-26).
 
 The screenshots show the author's icons and fonts. The script uses Papirus icons and whatever
 fonts are installed. Wallpaper credit: [sway/CREDITS.md](sway/CREDITS.md).
 
 **Hyprland does not work here.** Version 0.57.2 started but could not draw (`Can't create
-renderer, no matching devices found`), also with Mesa forced to software. That is the display
-library Omarchy depends on.
+renderer, no matching devices found`), also with Mesa forced to software. Omarchy is built on
+Hyprland.
 
 ## Traps
 
@@ -165,3 +193,7 @@ library Omarchy depends on.
 - `tar` drops file capabilities from the tarball (`security.capability` warnings).
 - Arch's udev logs a harmless `mtk-gauge` error during package installs.
 
+## Contact
+
+Questions and results from your phone: theripper81791@gmail.com, or
+[open an issue](https://github.com/DaRipper91/nothing-2a-linux/issues).
