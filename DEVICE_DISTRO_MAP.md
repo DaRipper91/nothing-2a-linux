@@ -437,13 +437,16 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **Sway (2026-12-26):** a touch desktop with an on-screen keyboard runs on the CPU (`pixman`
   renderer); seen in screenshots, and the owner reports the touch dock works. Hyprland 0.57.2 cannot create a renderer
   here. Script: `arch/setup-sway.sh`, not run.
+- **Wi-Fi (2026-12-26):** `arch/setup-wifi.sh` was run on the test phone; after a restart the
+  drivers loaded and `wlan0` listed networks. Joining a network is untested. The radio needs the
+  phone's NVRAM data first.
 - **Next step:** run the scripts from a new image and check that they give the same result.
-- **All steps left:** clean run; login keyboard; Wi-Fi; sound; battery level; a plain startup image
+- **All steps left:** clean run; login keyboard; join a Wi-Fi network; sound; battery level; a plain startup image
   in `common/` that needs no Android layer; installer; release. No graphics acceleration is expected.
 - **Estimate:** not re-estimated.
 
-- **Also seen:** SSH answers over USB; internet only through the computer; Wi-Fi, audio, Bluetooth
-  and modem untested. Later work: graphics acceleration, Plasma Mobile or GNOME Mobile.
+- **Also seen:** SSH answers over USB; internet only through the computer until Wi-Fi is joined;
+  audio, Bluetooth and modem untested. Later work: graphics acceleration, Plasma Mobile or GNOME Mobile.
 
 ### 10. postmarketOS
 
