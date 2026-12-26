@@ -17,5 +17,5 @@ Not stored in this repo. All are for the Nothing Phone (2a), `Pacman`. Never fla
 | Nothing OS 4.1 (B4.1-260813-0941) | 16 | 3.9 GB | complete | https://github.com/spike0en/nothing_archive |
 | Nothing OS 5.0 stable (C5.0-261203-1127) | 17 | 4.4 GB | complete | https://github.com/spike0en/nothing_archive |
 | Nothing OS 5.0 open beta (C5.0-261015-1824) | 17 | 4.5 GB | complete | https://github.com/spike0en/nothing_archive |
-| OrangeFox R11.3 (unofficial recovery) | n/a | 0.2 GB | complete | |
+| OrangeFox R11.3 (unofficial recovery) | n/a | 0.2 GB | complete | https://github.com/xs37/orangefox-np2a/releases/tag/OFB2 (zip SHA-256 `e2ce0d70e29bd5cc7c10648915cc1d4c8c924a63d56a28b0b203daf7d25d7514`) |
 | Magisk 31.1 | n/a | 11 MB | complete | https://github.com/topjohnwu/Magisk |

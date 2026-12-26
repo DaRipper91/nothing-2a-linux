@@ -4,7 +4,7 @@ This guide covers the `droidian/` subtree. Run its host commands from there. "Go
 
 | File | Goes to | Purpose | Placeholders / edit before use |
 |---|---|---|---|
-| `README.md` | stays here | What runs where, the phases, and the facts the kit relies on | none |
+| `README.md` | stays here | Links to the guides | none |
 | `SETUP_GUIDE.md` | stays here | Step-by-step guide with the three gates and how to get back to Android | none |
 | `AGENT_BRIEF.md` | give to opencode / Claude Code | Rules plus tasks K1–K6, D1, A1–A2, with acceptance criteria and STOP gates | none |
 | `FILE_GUIDE.md` | stays here | This table | none |
