@@ -45,7 +45,7 @@ A computer with `fastboot` is still needed to install. That is expected.
 |---|---|---|
 | Vendor | Android 13 vendor partitions | Stock Nothing OS 2.6 |
 | Kernel and drivers | `5.15.104-nothing-pacman`, GPU, Wi-Fi, Bluetooth | `common/` |
-| Android layer | `android-rootfs.img`, used by the four libhybris distros | Official Droidian release, fetched by `common/fetch-android-rootfs.sh` |
+| Android layer | `android-rootfs.img`, used by the libhybris distros and Arch's build | Droidian: its own rootfs. Sailfish and FuriOS: `common/fetch-android-rootfs.sh` (official Droidian release). Ubuntu Touch: the UBports download. Arch: copied from the running system |
 | Distro | One system image on the data partition | That distro's folder |
 
 Arch is different: it does not use the Android layer for its display.

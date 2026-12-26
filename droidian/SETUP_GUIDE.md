@@ -143,7 +143,7 @@ dmesg | tail -100        # on the phone, inside telnet
 
 ## Step 8, Gates 2 and 3: Adaptation, rootfs, Droidian
 
-**Untested full-image route:** these commands describe the adaptation builder. They are not the rootfs installation path proven on the test phone. Use the handbook SOP-7 for the recorded manual API 33 rootfs/devtools copy and SOP-9/10 for display fixes. Do not equate a generated image with a validated boot.
+**Untested full-image route:** these commands describe the adaptation builder. They are not the rootfs installation path proven on the test phone. To install Droidian, use the installer (`python3 common/installer/tui.py`, from the repository root) or `scripts/60-build-userdata.sh`. Handbook SOP-7 is the older manual route (the recorded API 33 rootfs/devtools copy), with SOP-9/10 for display fixes. Do not equate a generated image with a validated boot.
 
 ```bash
 DRY_RUN=0 ./scripts/35-adaptation-rootfs.sh init
