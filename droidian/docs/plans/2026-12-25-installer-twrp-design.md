@@ -1,11 +1,11 @@
 # Installer: TWRP and dual boot
 
-Design, 2026-12-25. Nothing here is built. Stage 1 is designed; stages 2 and 3 are outlines.
+Design, 2026-12-25. Stage 1 is built and has not been run on a phone. Stages 2 and 3 are outlines.
 Follows [the dual-boot recovery design](2026-12-25-dual-boot-recovery-design.md).
 
 | Stage | Adds | State |
 |---|---|---|
-| 1 | TWRP rescue on slot b of a Linux-only phone | designed below |
+| 1 | TWRP rescue on slot b of a Linux-only phone | built, untested on a phone |
 | 2 | TWRP on the buttons, merged into the Linux slot | outline |
 | 3 | Android and Linux dual boot | outline |
 
@@ -28,7 +28,8 @@ A separate menu entry, "Add TWRP rescue to slot b". It is never a silent part of
 | Partition | Image |
 |---|---|
 | `boot_b`, `init_boot_b`, `dtbo_b` | stock 2.6 (already fetched and checksummed by the installer) |
-| `vbmeta_b`, `vbmeta_system_b`, `vbmeta_vendor_b` | stock 2.6, flashed with verification disabled |
+| `vbmeta_b` | stock 2.6, flashed with verification disabled |
+| `vbmeta_system_b`, `vbmeta_vendor_b` | stock 2.6 |
 | `vendor_boot_b` | TWRP 0.1 |
 
 Slot a, `super`, `userdata`, `lk` and `preloader` are not written. Slot a stays active.

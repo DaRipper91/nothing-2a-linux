@@ -19,6 +19,7 @@ The [Device-Distro Map](../../DEVICE_DISTRO_MAP.md) covers release artifacts and
 - [`guides/build-kernel.md`](guides/build-kernel.md) — prepare/inspect/build the kernel and collect artifacts.
 - [`guides/flash-and-recovery.md`](guides/flash-and-recovery.md) — slot model, backups, dry-run flash commands, restore routes.
 - [`guides/boot-loop-recovery.md`](guides/boot-loop-recovery.md) — boot loop with no fastboot or recovery: download mode and a stale `misc` command.
+- [`guides/twrp-rescue.md`](guides/twrp-rescue.md) — TWRP on slot b for a Linux-only phone (untested).
 - [`guides/agent-task-board.md`](guides/agent-task-board.md) — task template for K/A/D work (copy per PR/issue).
 - [`guides/debug-log-template.md`](guides/debug-log-template.md) — evidence template for Gate 1/boot failures.
 
