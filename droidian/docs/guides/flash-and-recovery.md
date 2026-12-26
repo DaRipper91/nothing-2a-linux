@@ -26,6 +26,8 @@ super                           -> shared/stock unless you know why
 userdata                         -> Droidian rootfs (flashing it wipes data)
 ```
 
+If the phone loops after a slot change, a recovery request may still be pending in `misc`, which a slot without a recovery never clears: see [a stale recovery command](boot-loop-recovery.md#fix-a-stale-recovery-command).
+
 ## Backup
 
 `45-flash-stock.sh undo` requires a verified `super.img`, but the default backup omits `super`. Add `INCLUDE_SUPER=1` for a full stock-undo backup (roughly 9 GB extra); confirm the file and checksums before relying on that route. Boot-set restore alone does not restore the stock system.
