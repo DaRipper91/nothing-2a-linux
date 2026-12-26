@@ -103,6 +103,8 @@ Brightness and suspend: see the [Device-Distro Map](../../DEVICE_DISTRO_MAP.md) 
 4. **Keep the backup private.** It contains your IMEI and app tokens. Never put it on shared storage unencrypted.
 5. **Do not count on mtkclient.** Its download agent is rejected on this phone (`DAA_SIG_VERIFY_FAILED`).
 
+> ⚠️ **Watch Out:** **Do not use these flash steps on a phone with the slot-`b` LVM dual-boot layout.** There Droidian uses the `_a` partitions inside `super`, and `45-flash-stock.sh os` or `undo` replaces `super`. See [the layout](DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23).
+
 ### The order of work
 
 ```text

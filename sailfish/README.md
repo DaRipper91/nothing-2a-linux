@@ -61,6 +61,8 @@ would be overwritten.
 - **To go back to Ubuntu Touch on purpose**, as root:
   `mv /userdata/rootfs.img /userdata/sailfish.img && reboot`
 
+These switch steps were not checked against the [LVM dual-boot layout](../droidian/docs/DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23).
+
 ## Installing software
 
 In the terminal app, `devel-su` first, then `pkcon refresh` and `pkcon install NAME`.

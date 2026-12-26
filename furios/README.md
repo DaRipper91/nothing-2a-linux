@@ -64,5 +64,7 @@ If `/userdata/rootfs.img` already exists (an installed Droidian uses that name),
 stops without moving or restarting anything. Move that file aside under another name first, or it
 would be overwritten.
 
+These switch steps were not checked against the [LVM dual-boot layout](../droidian/docs/DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23).
+
 One boot only: FuriOS renames itself back as it starts. It also restarts after ten
 minutes unless you cancel that with `ssh root@10.15.19.82 touch /run/keep`.

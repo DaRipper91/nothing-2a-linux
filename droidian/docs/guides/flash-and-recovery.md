@@ -12,6 +12,8 @@ Phone looping with no fastboot or recovery? See [boot-loop recovery](boot-loop-r
 4. Real flash = `DRY_RUN=0` + type `YES`.
 5. Never write `preloader` or `lk`.
 
+> ⚠️ **Watch Out:** **Do not use these flash steps on a phone with the slot-`b` LVM dual-boot layout.** There Droidian uses the `_a` partitions inside `super`, and `45-flash-stock.sh os` or `undo` replaces `super`. See [the layout](../DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23).
+
 ## Slot model
 
 <p align="center">

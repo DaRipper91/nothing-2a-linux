@@ -38,6 +38,8 @@ If `/userdata/rootfs.img` already exists (an installed Droidian uses that name),
 stops without moving or restarting anything. Move that file aside under another name first, or it
 would be overwritten.
 
+These switch steps were not checked against the [LVM dual-boot layout](../droidian/docs/DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23).
+
 Then from the computer (the phone is `10.15.19.82`, SSH with your key):
 
 ```sh

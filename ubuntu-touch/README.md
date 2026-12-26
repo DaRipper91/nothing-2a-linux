@@ -16,6 +16,8 @@ Droidian is installed first ([`../droidian/`](../droidian/)). Its `boot`, `init_
 
 Keep a copy of [Droidian's boot images](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/droidian-kernel-20261214) and know how to flash them before you try this. The published system image predates the fixes listed below, so on a first boot expect a black logo until the `odm` fix is in place.
 
+These switch steps were not checked against the [LVM dual-boot layout](../droidian/docs/DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23).
+
 ## Status
 
 What works, what is broken and what is left: [Device-Distro Map](../DEVICE_DISTRO_MAP.md#3-ubuntu-touch).

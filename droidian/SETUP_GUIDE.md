@@ -22,6 +22,8 @@ There are three gates. Stop at each one, and don't move on until it passes.
 - **Have a way back.** Keep the Nothing fastboot ROM for your Android 14 build and a tool with a Nothing-signed Download Agent (the official Nothing Flash Tool) ready before you flash anything. **Do not run `flash_all.sh` from a Nothing ROM:** it writes `preloader` and `lk`, and a refused preloader can hard-brick the phone. **mtkclient does not work on the 2a:** its download agent is rejected (`DAA_SIG_VERIFY_FAILED`).
 - **The bootloader must be unlocked.** `fastboot flashing unlock` (after enabling OEM unlocking in developer options). Unlocking erases all user data.
 
+> ⚠️ **Watch Out:** **Do not use these flash steps on a phone with the slot-`b` LVM dual-boot layout.** There Droidian uses the `_a` partitions inside `super`, and `45-flash-stock.sh os` or `undo` replaces `super`. See [the layout](docs/DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23).
+
 ## Step 0: Build host and tools
 
 The configured Droidian build containers are **amd64** images, cross-targeting arm64. Use an x86_64 Linux build host with a working Docker daemon and about 60 GB free. Install `git`, Git LFS, Docker, `adb`, `fastboot`, Python 3, checksum/archive tools and a telnet client with that host's package manager. The original configuration targeted a CachyOS mini PC; its package commands are not Fedora host commands.
