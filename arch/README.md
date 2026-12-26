@@ -120,6 +120,36 @@ running `make-vendor-boot.py` without `--lvm-root` adds it, and that flash has n
 > The scripts include fixes that were applied by hand during the work.
 > **None of them has been run start to finish in its current form.**
 
+## Sway: a touch desktop on the CPU
+
+<p align="center">
+  <img src="screenshots/sway-home.png" alt="Sway on the Nothing Phone (2a): wallpaper, clock bar and a dock with Apps, Term, Files, Close and Keys" width="220">
+  <img src="screenshots/sway-launcher.png" alt="Sway on the phone: application launcher" width="220">
+  <img src="screenshots/sway-keyboard.png" alt="Sway on the phone: terminal with a dark on-screen keyboard" width="220">
+</p>
+
+Screenshots from the test phone, 2026-12-26. A lighter desktop than KDE: Sway with a top clock
+bar, a bottom touch dock, an application launcher and an on-screen keyboard. It draws with
+wlroots' `pixman` renderer, so it needs no graphics chip.
+
+Copy the script and its folder, then run it in Arch after `setup-kde.sh`:
+
+```sh
+scp -r setup-sway.sh sway root@10.15.19.82:
+ssh root@10.15.19.82 'ALL_PROXY=socks5h://127.0.0.1:1080 AUTOLOGIN=1 sh setup-sway.sh yourname'
+```
+
+The second command needs the internet proxy from above to be open. **`setup-sway.sh` has not been
+run**; its settings were applied by hand. Seen working: the desktop, and the terminal, launcher and
+keyboard opened by command. Not checked: tapping each dock button, and the Files button at all.
+
+The screenshots show the author's icons and fonts. The script uses Papirus icons and whatever
+fonts are installed. Wallpaper credit: [sway/CREDITS.md](sway/CREDITS.md).
+
+**Hyprland does not work here.** Version 0.57.2 started but could not draw (`Can't create
+renderer, no matching devices found`), also with Mesa forced to software. That is the display
+library Omarchy depends on.
+
 ## Traps
 
 - **No graphics acceleration.** There is no `/dev/mali0`; the desktop is drawn on the CPU, and

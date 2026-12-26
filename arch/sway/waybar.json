@@ -1,0 +1,12 @@
+[
+  { "name": "top", "position": "top", "height": 30,
+    "modules-left": ["clock"], "modules-right": ["sway/workspaces"],
+    "clock": { "format": "{:%H:%M  %a %d %b}" } },
+  { "name": "dock", "position": "bottom", "height": 56,
+    "modules-center": ["custom/apps", "custom/term", "custom/files", "custom/close", "custom/keys"],
+    "custom/apps":  { "format": "Apps",  "tooltip": false, "on-click": "pkill -x wofi || wofi --show drun" },
+    "custom/term":  { "format": "Term",  "tooltip": false, "on-click": "foot" },
+    "custom/files": { "format": "Files", "tooltip": false, "on-click": "dolphin" },
+    "custom/close": { "format": "Close", "tooltip": false, "on-click": "swaymsg kill" },
+    "custom/keys":  { "format": "Keys",  "tooltip": false, "on-click": "~/.local/bin/toggle-keyboard" } }
+]
