@@ -1,7 +1,7 @@
 # Device-Distro Map: Nothing Phone (2a)
 
 Where every distro stands, what is patched, what is broken and what is left before a beta.
-**Snapshot: 2026-12-19**, with later entries dated in place (latest 2026-12-22). The goal and the definition of *standalone* and *beta* are in
+**Snapshot: 2026-12-19**, with later entries dated in place (latest 2026-12-26). The goal and the definition of *standalone* and *beta* are in
 [PROJECT_HANDBOOK.md](PROJECT_HANDBOOK.md). Distro READMEs hold the how-to detail.
 **This file is the only place that records status.** Other documents link here.
 
@@ -39,7 +39,7 @@ test phone has no SIM card, so they cannot be tested.
 | 6 | [Kali](#6-kali) | On Droidian | 0 | Not started | Best new distro to add |
 | 7 | [Mobian](#7-mobian) | On Droidian | 0 | None | Skip: duplicates Droidian |
 | 8 | [Ubuntu desktop flavours](#8-ubuntu-desktop-flavours) | Android layer | 0 | Not started | Later |
-| 9 | [Arch](#9-arch-linux-arm) | Plain Linux | 2 | Paused | Proves the plain startup image |
+| 9 | [Arch](#9-arch-linux-arm) | Plain Linux | 3 | Desktop runs, set up by hand | Proves the plain startup image |
 | 10 | [postmarketOS](#10-postmarketos) | Plain Linux | 0 | Not started | Second on that track |
 | 11 | [Fedora](#11-fedora) | Container first | 1 | Script never run | Container inside Droidian |
 | 12 | [Alpine](#12-alpine) | Plain Linux | 0 | Not started | Test system only |
@@ -67,7 +67,7 @@ bar; expect them to stay experimental.
 | | Droidian | Ubuntu Touch | Sailfish | FuriOS | Arch |
 |---|---|---|---|---|---|
 | Installs by itself | 🟨 installer, full route run once | 🟥 | 🟥 | 🟥 | 🟥 |
-| Stays selected | 🟩 | 🟨 only if Droidian's image is moved away | 🟩 | 🟥 one boot | 🟥 one boot |
+| Stays selected | 🟩 | 🟨 only if Droidian's image is moved away | 🟩 | 🟥 one boot | 🟨 boot-slot route until the slot runs out of tries |
 | Needs no other distro | 🟩 | 🟥 | 🟥 | 🟥 | 🟥 |
 | Reproducible from the repo | 🟥 | 🟥 | 🟥 | 🟥 | 🟥 |
 
@@ -78,8 +78,8 @@ bar; expect them to stay experimental.
   from the running system. Its script no longer reads the parked Droidian image (not yet run).
 - **FuriOS:** Droidian's boot partitions; Ubuntu Touch to run the script and to fall back to;
   modules from the running system. Its script no longer reads the parked Droidian image (not yet run).
-- **Arch:** Droidian's boot partitions; Ubuntu Touch to build in; modules from the running
-  system.
+- **Arch:** Droidian's boot partitions and, on the boot-slot route, Droidian's volume to hold its
+  image. It is built on a computer or in Ubuntu Touch.
 
 ## Published releases
 
@@ -106,7 +106,7 @@ covers release assets too. The owner does the posting.
   is the hand-patched one.
 - **Ubuntu Touch:** no rebuilt image with the current overlay has been tried.
 - **Sailfish, FuriOS, Arch:** the scripts record steps done by hand and have not been run
-  start to finish.
+  start to finish. For Arch, `make-vendor-boot.py` does reproduce the flashed startup image.
 - **Fedora container:** neither starting it nor exporting apps has been shown on the phone.
 - A screenshot proves only the screen it shows, not calls, audio, camera, suspend or stability.
 
@@ -117,8 +117,8 @@ covers release assets too. The owner does the posting.
 | Feature | Droidian | Sailfish | Ubuntu Touch | FuriOS | Arch |
 |---|---|---|---|---|---|
 | Boots | 🟩 | 🟩 | 🟩 | 🟩 one boot | 🟩 one boot |
-| Screen and graphics chip | 🟩 | 🟩 | 🟨 laggy | 🟩 | 🟨 test pattern only |
-| Touch | 🟨 | 🟩 | 🟩 | 🟩 | ⬜ |
+| Screen and graphics chip | 🟩 | 🟩 | 🟨 laggy | 🟩 | 🟨 desktop on the CPU, no acceleration |
+| Touch | 🟨 | 🟩 | 🟩 | 🟩 | 🟩 driver loaded by name |
 | Wi-Fi | 🟩 | 🟩 | 🟩 | 🟩 | ⬜ |
 | SSH over USB | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
 | Sound | 🟨 speaker, earpiece, mic | 🟥 | 🟥 | 🟥 | ⬜ |
@@ -148,7 +148,7 @@ starting, touch and `adb`). Android is not set up there, so this is not yet a du
 | Sailfish OS | **Lipstick/Silica** (works) | None: it is the system's own shell |
 | Ubuntu Touch | **Lomiri** (works, laggy) | None: it is the system's own shell |
 | FuriOS | **Phosh** (works) | Others |
-| Arch | **KDE Plasma** and SDDM installed, login screen never seen; **Phosh** installed and removed, never seen | GNOME Mobile, Plasma Mobile, Sway-based |
+| Arch | **KDE Plasma** and SDDM running since 2026-12-26; **Phosh** installed and removed, never seen | GNOME Mobile, Plasma Mobile, Sway-based |
 | Debian | None | GNOME Shell Mobile, Plasma Mobile, Lomiri, Sway |
 | Kali | None | Phosh (NetHunter Pro style), Sway |
 | Mobian | None | Phosh |
@@ -195,7 +195,7 @@ These need an on-screen keyboard such as `wvkbd` or `squeekboard`, and gestures 
 | Noctalia (shell) | Reported to run smoothly on the Phone (2a) by an outside tester (2026-12-20, not seen here) | Unknown | Candidate shell option beside Phosh and Plasma Mobile; ask the tester for the exact setup |
 | Hyprland | Unknown | Poor | Expects a working graphics chip |
 | GNOME desktop | Needs the newer display stack | Likely slow | |
-| KDE Plasma desktop | Unknown | Likely slow | Installed on Arch, login screen never seen |
+| KDE Plasma desktop | Unknown | Likely slow | Runs on Arch (2026-12-26), slow: no acceleration |
 | COSMIC | Unknown | Likely slow | No phone support found |
 
 **Suggested test order:** Droidian: Phosh (done), Plasma Mobile (fix the crash), then Sway or
@@ -203,7 +203,6 @@ Sxmo. Plain Linux: Phosh, then Sway or Sxmo.
 
 Sources: [Droidian 101 release thread](https://forum.droidian.org/t/droidian-101-discussion-thread/40),
 [LINMOB resources](https://linmob.net/resources/),
-[report on Droidian's newer display stack](https://github.com/iverbovoy/surfaceduo-droidian/issues/50) (third party),
 [niri README](https://github.com/niri-wm/niri),
 [Plasma Mobile](https://en.wikipedia.org/wiki/Plasma_Mobile),
 [postmarketOS](https://en.wikipedia.org/wiki/PostmarketOS).
@@ -240,7 +239,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
   Mali container fix in `common/patches/`; Plasma Mobile bar and keyboard patch with a fixed `wvkbd`;
   `install.sh` now copies the Wi-Fi drivers, which it missed before (not yet run on a phone).
   `60-build-userdata.sh` builds a userdata image on the computer from the pinned Droidian
-  101.20261023 files (built and inspected, never booted). The first start installs the fixes, the
+  101.20261023 files (a clean image built this way was later installed, see below). The first start installs the fixes, the
   next one the developer tools with SSH.
   The first start also gives `droidian` read access to the system logs, so the installer's
   report includes errors. It is in the image built on 2026-12-15, which has also been installed.
@@ -320,7 +319,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
 
 ### 2. Sailfish OS
 
-- **Stage:** 3. This is the system on the test phone now.
+- **Stage:** 3. It was the system on the test phone on 2026-12-19.
 - **Build status:** community FLX1 image 5.1.0.11 testing-8 prepared by hand. `prepare.sh`
   and `extras.sh` have not been run start to finish. Its script no longer reads the parked Droidian image (not yet run).
 - **Patch notes:** sensor hub fix (`pacman-no-sar.conf`); autofocus fix (`pacman-pda.conf`);
@@ -422,20 +421,26 @@ Every distro needs these. Do them once on Droidian, then reuse.
 
 ### 9. Arch Linux ARM
 
-- **Stage:** 2. Paused since 2026-12-13.
-- **Build status:** boots from a file on the data partition; scripts not run start to
-  finish. Release `arch-20261214-wip` has scripts only.
-- **Patch notes:** renames itself back at boot (one-boot switching); ten-minute restart
-  timer; short power presses ignored.
-- **Testing and bugs:** direct display test showed a clean pattern. No desktop seen. One
-  unexplained kernel panic. Battery reads `-1`.
-- **Next step:** capture the panic log, then check that the login screen appears.
-- **All steps left:** panic; login screen; touch; Wi-Fi; a plain startup image in `common/`
-  that needs no Android layer; installer; release. No graphics acceleration is expected.
-- **Estimate:** current step 3–10 h, unknown. Overall 30–70 h.
+- **Stage:** 3. KDE Plasma first seen on the screen 2026-12-26.
+- **Build status:** boots from an image file, either by renaming it (Ubuntu Touch layout) or from
+  slot `a` (Droidian dual-boot layout). The desktop was set up by hand on the second route; the
+  scripts now record those steps and have not been run start to finish. Release `arch-20261214-wip`
+  predates this work.
+- **Patch notes:** `video=Writeback-1:d` (the driver's write-back output is reported as a connected
+  screen); `upower` takes no action on critical battery; `focaltech_touch` loaded at boot;
+  auto-login as a stand-in for the missing login keyboard; ten-minute restart timer; short power
+  presses ignored. Details: [Arch notes](arch/README.md#four-things-the-vendor-kernel-needs).
+- **Testing and bugs:** 2026-12-26, one phone: login screen, auto-login, Plasma, touch and a copied
+  desktop theme. Starting the desktop without the command-line option crashed the kernel each time
+  (trace read from `pstore`). Battery reads `-1`. No on-screen keyboard on the login screen. The load
+  average sat around 15. Whether the panic seen on 2026-12-13 was this one is not known.
+- **Next step:** run the scripts from a new image and check that they give the same result.
+- **All steps left:** clean run; login keyboard; Wi-Fi; sound; battery level; a plain startup image
+  in `common/` that needs no Android layer; installer; release. No graphics acceleration is expected.
+- **Estimate:** not re-estimated.
 
-- **Also seen:** SSH answers about 44 seconds after restart; internet only through the computer;
-  touch, audio, Bluetooth and modem untested. Later work: graphics acceleration, GNOME Mobile.
+- **Also seen:** SSH answers over USB; internet only through the computer; Wi-Fi, audio, Bluetooth
+  and modem untested. Later work: graphics acceleration, Plasma Mobile or GNOME Mobile.
 
 ### 10. postmarketOS
 
