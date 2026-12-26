@@ -13,6 +13,11 @@ first start and saves a report. The install modes can be run dry first, and each
 for `YES`. The after-install extras (storage growth, Bluetooth) have no dry run and no `YES` prompt:
 they ask for the phone's sudo password (the window version adds one Yes dialog). **The full route from stock Nothing OS has been run once, by an outside tester (2026-12-22)** (see the [Device-Distro Map](../../DEVICE_DISTRO_MAP.md)).
 
+**A custom recovery on slot `a` (OrangeFox, TWRP) is overwritten.** The installer writes slot `a`
+and sets `RECOVERY_SLOT=none`, so the flash scripts' slot check does not protect it. This applies
+to the full install, the startup-file repair and the return to stock. "Install the system only"
+writes the data partition, not the slot.
+
 To put it in the app menu:
 
     sh common/installer/add-to-menu.sh

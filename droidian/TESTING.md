@@ -16,6 +16,8 @@ Questions and results: [theripper81791@gmail.com](mailto:theripper81791@gmail.co
   `nvram`, `nvdata`, `nvcfg`, `protect1`, `protect2`, `proinfo`, `persist`. Copying them needs root.
   Our scripts do not write them, but that is no substitute for a backup. Keep it private.
 - It is your only phone.
+- You keep a custom recovery (OrangeFox, TWRP) on slot A and are not prepared to lose it. The
+  installer writes slot A without checking what is there.
 
 ## What to expect
 
