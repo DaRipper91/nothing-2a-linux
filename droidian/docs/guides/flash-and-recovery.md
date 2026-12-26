@@ -71,6 +71,12 @@ DRY_RUN=0 ./scripts/40-flash.sh rootfs ../../workshop/adaptation/.../images/<ima
 
 ## Restore
 
+Check the backup folder first. `restore` only checks that the files are not empty and fit their size limit. Do not go on unless this succeeds:
+
+```bash
+(cd <android14-backup-dir> && test ! -e MISMATCHES && sha256sum -c SHA256SUMS)
+```
+
 <p align="center">
   <img src="../assets/recovery-matrix.svg" alt="Recovery and escape-hatch decision matrix" width="100%">
 </p>
