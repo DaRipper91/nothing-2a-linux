@@ -96,6 +96,13 @@ with tempfile.TemporaryDirectory() as tmp:
     image.write_bytes(b"image")
     (image.parent / "SHA256SUMS").write_text(f"{core.sha256(image)}  {image.name}\n")
     assert flash.preflight(droidian, system, root, answering())[0]
+    # The rescue mode writes slot b, so it needs slot a active, and is never recommended for anyone.
+    rescue = next(m for m in flash.modes(droidian) if m.get("id") == "rescue")
+    assert rescue["needs_slot"] and "recommended" not in rescue
+    assert [Path(c[1]).name for c in flash.commands(droidian, rescue, root=root)] == [
+        "extract-stock.sh", "fetch-twrp.sh", "46-flash-twrp.sh"]
+    assert flash.preflight(droidian, rescue, root, answering())[0]
+    assert not flash.preflight(droidian, rescue, root, answering(slot="b"))[0]
     # Boot images are checked before anything is written, not by the script that follows the erase.
     full = flash.modes(droidian)[1]
     ok, msgs = flash.preflight(droidian, full, root, answering())
@@ -129,7 +136,9 @@ assert core.check_backup("S2", root)[0] is None                              # a
 assert "nvdata" in " ".join(core.check_backup("S1", root)[1])
 install_kinds = {m["name"]: m.get("backup") for d in core.load_distros() if d["folder"] == "droidian"
          for m in d["modes"]}
+# TWRP gives the root shell a backup needs, so adding it cannot require one.
 assert [n for n, v in install_kinds.items() if v == "warn"] == ["Repair the startup files",
+                                                        "Add TWRP rescue to slot b (untested)",
                                                         "Return to stock Nothing OS"]
 
 dirty = "aa:bb:cc:dd:ee:ff 356938035643809 serialno=ABC123 192.168.1.20 10.15.19.82"
@@ -228,7 +237,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert look_at(state(ssh=True), banner="SSH-2.0-OpenSSH_9 Debian-1")["system"] is None
     droidian_modes = flash.modes(distros[0])
     assert [scan.fit(m, "nothing-os") for m in droidian_modes] == [
-        "not suitable", "recommended", "not suitable", ""]
+        "not suitable", "recommended", "not suitable", "", ""]
     assert scan.fit(droidian_modes[0], "sailfish") == "recommended"
     assert scan.fit(droidian_modes[0], None) == ""
 
