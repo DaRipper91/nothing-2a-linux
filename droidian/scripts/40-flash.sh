@@ -87,7 +87,7 @@ case "$mode" in
     if [[ "$DRY_RUN" == "0" ]]; then
       [[ "$(adb_state)" == "recovery" ]] || die "phone is not in recovery (adb get-state)"
       device=$(adb shell getprop ro.product.device | tr -d '\r')
-      [[ "${device,,}" == *pacman* ]] || die "adb device is '$device', not Pacman — refusing"
+      [[ "${device,,}" == pacman ]] || die "adb device is '$device', not Pacman — refusing"
     fi
     confirm "Write slot ${FLASH_SLOT} boot/init_boot/vendor_boot/vbmeta from $arg over adb?"
     for p in "${PARTS[@]}"; do
