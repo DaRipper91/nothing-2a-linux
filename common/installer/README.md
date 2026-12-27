@@ -10,7 +10,8 @@ It scans which system is on the phone and marks the install modes that fit it, c
 the bootloader after asking, verifies downloads, sets the password and SSH choices,
 builds Droidian's image, installs by running the distro's own flash scripts, then watches the
 first start and saves a report. The install modes can be run dry first, and each flash script asks
-for `YES`. The after-install extras (storage growth, Bluetooth) have no dry run and no `YES` prompt:
+for `YES`. A dry run also fails if the built image or a file the mode needs is missing or altered; it
+does not check the phone. The after-install extras (storage growth, Bluetooth) have no dry run and no `YES` prompt:
 they ask for the phone's sudo password (the window version adds one Yes dialog). **The full route from stock Nothing OS has been run once, by an outside tester (2026-12-22)** (see the [Device-Distro Map](../../DEVICE_DISTRO_MAP.md)).
 
 **A custom recovery on slot `a` (OrangeFox, TWRP) is overwritten.** The installer writes slot `a`

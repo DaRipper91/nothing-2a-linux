@@ -44,6 +44,13 @@ def preflight(distro, mode, root=None, run=core.run):
         if slot != SLOT:
             return False, messages + [f"The active slot is '{slot or 'unknown'}', not '{SLOT}'. "
                                       "This mode expects the startup files already on slot a."]
+    ok, notes = check_files(distro, mode, root)
+    return ok, messages + notes
+
+
+def check_files(distro, mode, root=None):
+    """The image and files a real run needs. Looks only at this computer. (ok, messages)."""
+    messages = []
     if any("{image}" in a for step in mode["steps"] for a in step):
         image = image_path(distro, root)
         sums = image.parent / "SHA256SUMS"
