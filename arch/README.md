@@ -39,8 +39,9 @@ package or from the running system.
 
 ## Getting it onto a phone
 
-The scripts act directly as root and `DRY_RUN` does not guard them. **None has been run start to
-finish from a clean phone.** The
+The scripts act directly as root and `DRY_RUN` does not guard them. On 2026-12-26 a new image and
+the five setup scripts ran without errors on the test phone, which already had the dual-boot layout
+and startup image. **Nothing has been run from a stock phone.** The
 [work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip)
 predates the desktops and holds no prepared image.
 
@@ -50,6 +51,12 @@ There are two ways to start Arch. Both use one image file.
 |---|---|---|---|---|
 | [Boot slot](#the-boot-slot-route) | Droidian dual-boot (LVM) | The slot `a` boot partitions | Boot slot | Yes |
 | [Rename](#the-rename-route) | Ubuntu Touch on `/userdata` | No partition | File name, one boot | No |
+
+## Known limit: slot `a` runs out of boots
+
+On the boot-slot route Arch does not tell the bootloader that it started successfully, so each
+start uses up one of the slot's seven tries. After that the phone starts Droidian on slot `b`.
+`fastboot set_active a` resets the count. Not fixed.
 
 ## Four things the vendor kernel needs
 
@@ -151,8 +158,8 @@ The script enables SDDM only if the kernel was started with `video=Writeback-1:d
 route the startup image is Droidian's or Ubuntu Touch's `vendor_boot`, which does not have it:
 running `make-vendor-boot.py` without `--lvm-root` adds it, and that flash has not been tried.
 
-> The scripts include fixes that were applied by hand during the work.
-> **None of them has been run start to finish in its current form.**
+> `setup-kde.sh` ran on a new image on 2026-12-26. The KDE desktop itself was not looked at in that
+> run, because Sway was then set to start.
 
 ## Wi-Fi
 
@@ -228,8 +235,7 @@ scp -r setup-sway.sh sway root@10.15.19.82:
 ssh root@10.15.19.82 'ALL_PROXY=socks5h://127.0.0.1:1080 AUTOLOGIN=1 sh setup-sway.sh yourname'
 ```
 
-`AUTOLOGIN=1` means anyone holding the phone gets in. **`setup-sway.sh` has not been run**; its
-settings were applied by hand. Seen working: the desktop, the terminal, launcher and keyboard, and
+`AUTOLOGIN=1` means anyone holding the phone gets in. `setup-sway.sh` ran on a new image on 2026-12-26. Seen working: the desktop, the terminal, launcher and keyboard, and
 the touch dock (tapped on the phone by the owner, 2026-12-26).
 
 The screenshots show the author's icons and fonts. The script uses Papirus icons and whatever
