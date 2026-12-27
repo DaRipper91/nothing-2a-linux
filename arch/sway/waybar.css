@@ -11,3 +11,6 @@ window#waybar.dock { border-top: 1px solid #385c84; }
 #custom-close { color: #ff4d6d; }
 #network, #wireplumber, #battery { padding: 0 8px; }
 #battery.low:not(.charging) { color: #ff4d6d; }
+/* The phone's screen has rounded corners (132 px radius) and a camera hole in the top middle. */
+#clock { padding-left: 32px; }
+#battery { padding-right: 30px; }

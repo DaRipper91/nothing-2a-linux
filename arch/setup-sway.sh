@@ -24,6 +24,7 @@ put 644 foot.ini    .config/foot/foot.ini
 put 755 toggle-keyboard .local/bin/toggle-keyboard
 put 755 volume          .local/bin/volume
 install -m 755 "$SRC/panel.py" /usr/local/bin/n2a-panel
+install -m 755 "$SRC/apps.py" /usr/local/bin/n2a-apps
 # The panel's brightness slider writes the backlight as your user, through the video group.
 cat > /etc/udev/rules.d/90-n2a-backlight.rules <<'RULE'
 ACTION=="add", SUBSYSTEM=="leds", KERNEL=="lcd-backlight", RUN+="/usr/bin/chgrp video /sys%p/brightness", RUN+="/usr/bin/chmod g+w /sys%p/brightness"

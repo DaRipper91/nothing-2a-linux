@@ -1,5 +1,5 @@
 [
-  { "name": "top", "position": "top", "height": 32,
+  { "name": "top", "position": "top", "height": 46,
     "modules-left": ["clock", "sway/workspaces"],
     "modules-right": ["network", "wireplumber", "battery"],
     "clock": { "format": "{:%H:%M  %a %d %b}" },
@@ -17,7 +17,7 @@
       "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"] } },
   { "name": "dock", "position": "bottom", "height": 68,
     "modules-center": ["custom/apps", "custom/term", "custom/files", "custom/close", "custom/keys"],
-    "custom/apps":  { "format": "<span font_family='Symbols Nerd Font' font='22'>󰀻</span>\n<span font='9'>Apps</span>",  "tooltip": false, "justify": "center", "on-click": "pkill -x wofi || wofi --show drun" },
+    "custom/apps":  { "format": "<span font_family='Symbols Nerd Font' font='22'>󰀻</span>\n<span font='9'>Apps</span>",  "tooltip": false, "justify": "center", "on-click": "pkill -f 'python3 /usr/local/bin/n2a-app[s]' || /usr/local/bin/n2a-apps" },
     "custom/term":  { "format": "<span font_family='Symbols Nerd Font' font='22'>󰆍</span>\n<span font='9'>Term</span>",  "tooltip": false, "justify": "center", "on-click": "foot" },
     "custom/files": { "format": "<span font_family='Symbols Nerd Font' font='22'>󰉋</span>\n<span font='9'>Files</span>", "tooltip": false, "justify": "center", "on-click": "dolphin" },
     "custom/close": { "format": "<span font_family='Symbols Nerd Font' font='22'>󰅖</span>\n<span font='9'>Close</span>", "tooltip": false, "justify": "center", "on-click": "swaymsg kill" },
