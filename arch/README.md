@@ -26,7 +26,7 @@ package or from the running system.
 | Hyprland | Cannot draw |
 | Wi-Fi | Works: joined a network, and reconnected after a restart |
 | Battery level | Reads a percentage with `setup-battery.sh`; counting down not yet checked |
-| Sound | Speaker works with `setup-sound.sh`; microphone, earpiece and volume keys untested |
+| Sound | Speaker works with `setup-sound.sh`; volume buttons work in Sway, with an on-screen bar; microphone and earpiece untested |
 | Bluetooth, modem | Untested |
 
 ## Desktops

@@ -11,7 +11,7 @@ SRC=$(cd "$(dirname "$0")" && pwd)/sway
 HOMEDIR=$(getent passwd "$USERNAME" | cut -d: -f6)
 [ -n "$HOMEDIR" ] || { echo "no such user: $USERNAME (run setup-kde.sh first)" >&2; exit 1; }
 
-pacman -S --noconfirm --needed sway swaybg waybar wofi squeekboard foot papirus-icon-theme
+pacman -S --noconfirm --needed sway swaybg waybar wofi squeekboard foot papirus-icon-theme wob
 
 install -D -m 644 "$SRC/wallpaper.jpg" /usr/share/backgrounds/nothing-2a-sway.jpg
 put() { install -D -o "$USERNAME" -g "$USERNAME" -m "$1" "$SRC/$2" "$HOMEDIR/$3"; }
@@ -22,6 +22,8 @@ put 644 wofi.conf   .config/wofi/config
 put 644 wofi.css    .config/wofi/style.css
 put 644 foot.ini    .config/foot/foot.ini
 put 755 toggle-keyboard .local/bin/toggle-keyboard
+put 755 volume          .local/bin/volume
+put 644 wob.ini         .config/wob/wob.ini
 chown -R "$USERNAME:" "$HOMEDIR/.config" "$HOMEDIR/.local"
 
 # The author's icon theme if it is installed, otherwise Papirus.
