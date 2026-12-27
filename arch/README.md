@@ -26,7 +26,7 @@ package or from the running system.
 | SSH over USB | Works |
 | Hyprland | Cannot draw |
 | Wi-Fi | Works: joined a network, and reconnected after a restart |
-| Battery level | Reads `-1` |
+| Battery level | Reads a percentage with `setup-battery.sh`; counting down not yet checked |
 | Sound, Bluetooth, modem | Untested |
 
 ## Desktops
@@ -177,7 +177,23 @@ Restart, then join a network with `nmtui`. Run on the test phone on 2026-12-26: 
 restart, with internet over Wi-Fi. Bluetooth use and a run on a fresh image have not been tried. If the drivers crash the phone, the next start skips them
 (`/var/lib/n2a-wifi.loading`).
 
+## Battery level
+
+The percentage is worked out by Android's `fuelgauged` service, not by the kernel, so plain Arch
+reads `-1`. `setup-battery.sh` installs a boot service that runs it inside the Android system image
+already in the install, with this phone's `vendor` partition. `nvcfg`, which holds the saved
+battery history, is mounted read-only, so what is learned is not kept between restarts.
+
+```sh
+scp setup-battery.sh root@10.15.19.82:
+ssh root@10.15.19.82 'sh setup-battery.sh'
+```
+
+Run on the test phone on 2026-12-26: after a restart the battery read 100%, on the cable. Whether
+the number falls correctly on battery has not been checked, so low-battery shutdown stays off.
+
 ## Sway: a touch desktop on the CPU
+
 
 
 Sway with a top clock bar, a bottom touch dock (**Apps**, **Term**, **Files**, **Close**,
