@@ -118,8 +118,8 @@ Retouched terminal preview: terminal error text was cleared for presentation (th
 
 <p align="center">
   <a href="arch/README.md"><img src="arch/screenshots/sway-home.png" alt="Arch Linux ARM: Sway home screen with touch dock on the Nothing Phone (2a)" width="220"></a>
-  <a href="arch/README.md"><img src="arch/screenshots/sway-launcher.png" alt="Arch Linux ARM: application launcher" width="220"></a>
-  <a href="arch/README.md"><img src="arch/screenshots/sway-keyboard.png" alt="Arch Linux ARM: terminal with on-screen keyboard" width="220"></a>
+  <a href="arch/README.md"><img src="arch/screenshots/sway-launcher.png" alt="Arch Linux ARM: touch app grid" width="220"></a>
+  <a href="arch/README.md"><img src="arch/screenshots/sway-keyboard.png" alt="Arch Linux ARM: on-screen keyboard below the dock" width="220"></a>
 </p>
 
 Arch Linux ARM boots from slot `a` beside Droidian, with a touch desktop (Sway, or KDE Plasma,
@@ -127,7 +127,8 @@ slowly). On the test phone (2026-12-26):
 
 - **Graphics:** Sway draws on the Mali GPU with a closed-source library you download yourself; apps
   draw on the CPU.
-
+- **Touch desktop:** a top bar with a quick-settings panel, a dock, an app grid and an on-screen
+  keyboard. Much of the panel and grid has not been tried by touch yet.
 - **Works:** screen and touch, on-screen keyboard, Wi-Fi, SSH over USB, speaker, earpiece and
   microphone, volume keys, and a battery percentage.
 - **Missing or unchecked:** no acceleration for apps; no keyboard on the login screen, so it logs

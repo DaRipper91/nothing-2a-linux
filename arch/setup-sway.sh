@@ -50,7 +50,7 @@ CURSOR=X-Steel-violet-teal-cyan-three-runefrost-full
 [ -d "$HOMEDIR/.local/share/icons/$CURSOR" ] ||
     sed -i "s/$CURSOR/breeze_cursors/" "$HOMEDIR/.config/sway/config"
 
-# No usable GPU: wlroots draws with pixman. The other two are for Qt apps and fonts.
+# wlroots draws with pixman on the CPU (setup-gpu.sh adds the GPU), then Qt and locale settings.
 for v in WLR_RENDERER=pixman WLR_DRM_DEVICES=/dev/dri/card0 WLR_NO_HARDWARE_CURSORS=1 \
          QT_QPA_PLATFORMTHEME=kde LANG=en_US.UTF-8; do
     grep -q "^${v%%=*}=" /etc/environment || echo "$v" >> /etc/environment

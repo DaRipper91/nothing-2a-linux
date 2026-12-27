@@ -4,8 +4,12 @@
 # mostly by hand; this file has not been run start to finish (see README.md).
 # Usage: setup-kde.sh USERNAME          password login (no on-screen keyboard yet)
 #        AUTOLOGIN=1 setup-kde.sh USERNAME    anyone holding the phone gets in
+#        TZ_NAME=Europe/Paris setup-kde.sh USERNAME   also set the time zone (else UTC)
 set -eu
 USERNAME=${1:?usage: setup-kde.sh USERNAME}
+# Checked first, so that a misspelt zone does not stop the script half way.
+[ -z "${TZ_NAME:-}" ] || [ -f "/usr/share/zoneinfo/$TZ_NAME" ] ||
+    { echo "no such time zone: $TZ_NAME" >&2; exit 1; }
 
 # The 5.15 kernel has no Landlock, which pacman's download sandbox wants.
 grep -q '^DisableSandbox' /etc/pacman.conf || sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
@@ -15,6 +19,7 @@ pacman -Syu --noconfirm --needed plasma-desktop plasma-workspace sddm sddm-kcm k
     konsole dolphin kate systemsettings breeze xdg-desktop-portal-kde plasma-keyboard \
     plasma-pa qt6-virtualkeyboard sudo
 locale-gen
+[ -z "${TZ_NAME:-}" ] || ln -sf "/usr/share/zoneinfo/$TZ_NAME" /etc/localtime
 
 id "$USERNAME" >/dev/null 2>&1 || useradd -m -G wheel -s /bin/bash "$USERNAME"
 # Without these, KWin was refused /dev/dri/card0.
