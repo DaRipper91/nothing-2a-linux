@@ -451,8 +451,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
   phone's NVRAM data first.
 - **Clean run (2026-12-26):** a new image from `build-on-computer.sh` and the five `setup-*.sh`
   scripts ran without errors on the test phone; after a restart Sway, sound output, battery and
-  Wi-Fi came up, the owner joined a network and heard a tune. Dock, keyboard and volume buttons not
-  rechecked on that image. The boot partitions were not reflashed.
+  Wi-Fi came up, the owner joined a network and heard a tune. The owner reports the dock, keyboard and volume buttons work on that image. The boot partitions were not reflashed.
 - **Boot tries (2026-12-26):** slot `a` ran out after about seven starts and the phone fell back to
   Droidian. `arch/refill-boot-tries.sh` now restores the seven tries a minute after a good start;
   seen working on the test phone.
