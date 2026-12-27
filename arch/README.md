@@ -26,7 +26,7 @@ package or from the running system.
 | Hyprland | Cannot draw |
 | Wi-Fi | Works: joined a network, and reconnected after a restart |
 | Battery level | Reads a percentage with `setup-battery.sh`; counting down not yet checked |
-| Sound | Speaker works with `setup-sound.sh`; volume buttons work in Sway, with an on-screen bar; microphone and earpiece untested |
+| Sound | Speaker, earpiece and microphone work with `setup-sound.sh`; volume buttons work in Sway, with an on-screen bar |
 | Bluetooth, modem | Untested |
 
 ## Desktops
@@ -229,9 +229,12 @@ ssh root@10.15.19.82 'ALL_PROXY=socks5h://127.0.0.1:1080 sh setup-sound.sh patch
 It installs the module, keeps the sound drivers from loading by themselves, and adds a boot service
 that checks the module, loads the drivers and switches on the speaker route. A crash guard leaves
 sound off if a start with it did not last. PipeWire gets one output, **Speaker**: there is no ALSA
-profile for this card. It adds your user to the `audio` group.
+profile for this card. It also gets a **Microphone** input (the second of the phone's three).
+`n2a-earpiece on` sends the next sound to the earpiece and `n2a-earpiece off` returns it to the
+speaker; nothing switches by itself. It adds your user to the `audio` group.
 
-Run on the test phone on 2026-12-26: after a restart a tune played through PipeWire was heard.
+Run on the test phone on 2026-12-26: a tune through PipeWire was heard, one through the earpiece
+was heard from the top of the phone, and a voice recorded through PipeWire played back clearly.
 
 ## Sway: a touch desktop on the CPU
 
