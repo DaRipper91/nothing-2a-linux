@@ -1,7 +1,9 @@
 #!/bin/sh
 # Run as root inside the booted Arch system, with internet. Installs KDE Plasma and
-# SDDM. STATUS: the login screen has NOT been seen working yet (see README.md).
-# Usage: setup-kde.sh USERNAME
+# SDDM. STATUS: these settings gave a working Plasma desktop on the test phone, applied
+# mostly by hand; this file has not been run start to finish (see README.md).
+# Usage: setup-kde.sh USERNAME          password login (no on-screen keyboard yet)
+#        AUTOLOGIN=1 setup-kde.sh USERNAME    anyone holding the phone gets in
 set -eu
 USERNAME=${1:?usage: setup-kde.sh USERNAME}
 
@@ -34,6 +36,35 @@ CompositorCommand=kwin_wayland --drm --no-lockscreen --no-global-shortcuts --loc
 [Theme]
 Current=breeze
 C
+
+# The battery percentage reads -1, which upower takes as empty: it powered the phone
+# off about 40 seconds after the desktop started. It now takes no action, so a battery
+# that really runs flat gets no clean shutdown.
+mkdir -p /etc/UPower/UPower.conf.d
+cat > /etc/UPower/UPower.conf.d/90-n2a-battery.conf <<'C'
+[UPower]
+AllowRiskyCriticalPowerAction=true
+CriticalPowerAction=Ignore
+C
+
+# The touch driver only matches a device-tree name, and SPI devices are auto-loaded
+# by another kind of name (spi:fts), so it has to be asked for.
+echo focaltech_touch > /etc/modules-load.d/n2a-touch.conf
+
+# The on-screen keyboard does not appear on the login screen, so without a USB
+# keyboard the only way in by touch is auto-login.
+if [ "${AUTOLOGIN:-0}" = 1 ]; then
+    printf '[Autologin]\nUser=%s\nSession=plasma.desktop\nRelogin=true\n' "$USERNAME" > /etc/sddm.conf.d/20-autologin.conf
+fi
+
 systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
-systemctl enable sddm
 echo "Now set a password:  passwd $USERNAME"
+
+# Without this option the desktop crashes the kernel (make-vendor-boot.py adds it).
+if grep -qw 'video=Writeback-1:d' /proc/cmdline; then
+    systemctl enable sddm
+else
+    echo "SDDM NOT enabled: the kernel was started without video=Writeback-1:d." >&2
+    echo "Starting it would crash the kernel. See README.md." >&2
+    exit 1
+fi

@@ -1,7 +1,7 @@
 {
   "order": 5,
   "name": "Arch Linux ARM",
-  "status": "paused; plain Linux",
+  "status": "experimental; plain Linux",
   "about": "plain Linux, no graphics acceleration",
   "files": [
     {

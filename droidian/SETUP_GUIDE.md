@@ -19,8 +19,10 @@ There are three gates. Stop at each one, and don't move on until it passes.
 - **This removes Android user data from the phone.** Droidian lives in `userdata`. The Android vendor partitions stay, because Droidian needs them.
 - **You need the Nothing OS 2.6 firmware underneath.** Its system is Android 14 but its vendor image is Android 13 (VNDK 33), so the matching hardware layer is `adaptation-hybris-api33`. Droidian has nothing above API 34, and the Android 16 vendor is API 36. `scripts/45-flash-stock.sh` does the downgrade without touching `preloader` or `lk`: `os` first, `firmware` only if needed, `undo <backup>` to go back.
 - **Back up before every risky step.** MediaTek stores IMEI and radio calibration in `nvram`, `nvdata`, `nvcfg`, `protect1` and `protect2`. If you lose them, cellular stops working, and no Nothing image restores them.
-- **Have a way back.** Keep the Nothing fastboot ROM for your Android 14 build and a tool with a Nothing-signed Download Agent (the official Nothing Flash Tool) ready before you flash anything. **mtkclient does not work on the 2a:** its download agent is rejected (`DAA_SIG_VERIFY_FAILED`).
+- **Have a way back.** Keep the Nothing fastboot ROM for your Android 14 build and a tool with a Nothing-signed Download Agent (the official Nothing Flash Tool) ready before you flash anything. **Do not run `flash_all.sh` from a Nothing ROM:** it writes `preloader` and `lk`, and a refused preloader can hard-brick the phone. **mtkclient does not work on the 2a:** its download agent is rejected (`DAA_SIG_VERIFY_FAILED`).
 - **The bootloader must be unlocked.** `fastboot flashing unlock` (after enabling OEM unlocking in developer options). Unlocking erases all user data.
+
+> ⚠️ **Watch Out:** **Do not use these flash steps on a phone with the slot-`b` LVM dual-boot layout.** There Droidian uses the `_a` partitions inside `super`, and `45-flash-stock.sh os` or `undo` replaces `super`. See [the layout](docs/DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23).
 
 ## Step 0: Build host and tools
 
@@ -45,7 +47,7 @@ OrangeFox on the 2a lives inside `vendor_boot`, and there is no `recovery` parti
 
 To find which slot holds it, boot recovery from each slot, or unpack each `vendor_boot` and look for a `twres/` folder in the recovery ramdisk. The ramdisk is LZ4-compressed, so searching the raw partition finds nothing.
 
-**Before any flash, prove the rescue route works:** `fastboot set_active <recovery slot>`, then `fastboot reboot recovery`, and confirm OrangeFox starts and `adb devices` shows `recovery`. A slot with no OS still needs a matching `boot` and `vendor_boot` for this. If it fails, return with `fastboot set_active <other slot>`.
+**Before any flash, prove the rescue route works:** `fastboot set_active <recovery slot>`, then `fastboot reboot recovery`, and confirm OrangeFox starts and `adb devices` shows `recovery`. A slot with no OS still needs a matching `boot` and `vendor_boot` for this. If it fails, return with `fastboot set_active <other slot>`. If the phone loops after a slot change, a recovery request may still be pending in `misc`: see [a stale recovery command](docs/guides/boot-loop-recovery.md#fix-a-stale-recovery-command).
 
 A full Android 14 ROM flash (step 3) will probably overwrite OrangeFox, and a recovery built for Android 16 modules has to be rebuilt for Android 14.
 
@@ -116,6 +118,8 @@ Images land in `../../workshop/images/`.
 
 ## Step 7, Gate 1: First kernel boot
 
+> ⚠️ **Watch Out:** **Treat Android's data as at risk at Gate 1.** The startup image listed in `droidian/boot-images.sha256` runs `e2fsck -y` on `userdata`, then `resize2fs -f` if the partition is larger than the filesystem, before it looks for a Linux system. This was read from the script inside the image; what it does to Android's data was not tested.
+
 ```bash
 adb reboot bootloader
 ./scripts/40-flash.sh kernel             # review it: check the slot in each line
@@ -123,7 +127,7 @@ DRY_RUN=0 ./scripts/40-flash.sh kernel   # type YES
 fastboot reboot
 ```
 
-On the host, watch `dmesg -w` and `ip -br link`. Userdata still holds Android's data at this point, so the Halium initramfs won't find a Droidian rootfs. It should bring up USB networking and offer a debug telnet shell, usually at `192.168.2.15`:
+On the host, watch `dmesg -w` and `ip -br link`. Userdata still holds Android's data at this point (unless you ran `fastboot -w`, as handbook SOP-5 does), so the Halium initramfs won't find a Droidian rootfs. It should bring up USB networking and offer a debug telnet shell, usually at `192.168.2.15`:
 
 ```bash
 telnet 192.168.2.15
@@ -131,14 +135,15 @@ dmesg | tail -100        # on the phone, inside telnet
 ```
 
 - **Pass:** you get the telnet shell. Save `dmesg` to `docs/logs/`. Do not commit the log: `docs/logs/` is not ignored by git. Remove serial numbers, IMEI, MAC addresses and network names before sharing it.
-- **Fail:** the phone loops, shows only the bootloader, or no USB network appears. Restore stock (or use `restore-recovery` from OrangeFox) and give the agent the symptoms (task D1):
+- **Fail:** the phone loops, shows only the bootloader, or no USB network appears. Restore the boot images (or use `restore-recovery` from OrangeFox) and give the agent the symptoms (task D1):
   ```bash
   DRY_RUN=0 ./scripts/40-flash.sh restore ../../workshop/backup/<android14-backup-folder>
   ```
+  It restores the boot images only, not `super` or user data (see [Getting back to Android](#getting-back-to-android)).
 
 ## Step 8, Gates 2 and 3: Adaptation, rootfs, Droidian
 
-**Untested full-image route:** these commands describe the adaptation builder. They are not the rootfs installation path proven on the test phone. Use the handbook SOP-7 for the recorded manual API 33 rootfs/devtools copy and SOP-9/10 for display fixes. Do not equate a generated image with a validated boot.
+**Untested full-image route:** these commands describe the adaptation builder. They are not the rootfs installation path proven on the test phone. To install Droidian, use the installer (`python3 common/installer/tui.py`, from the repository root) or `scripts/60-build-userdata.sh`. Handbook SOP-7 is the older manual route (the recorded API 33 rootfs/devtools copy), with SOP-9/10 for display fixes. Do not equate a generated image with a validated boot.
 
 ```bash
 DRY_RUN=0 ./scripts/35-adaptation-rootfs.sh init
@@ -180,7 +185,8 @@ Then run `distrobox enter fedora` to get Fedora with `dnf`. To pin Fedora apps t
 
 ## Getting back to Android
 
-- **Kernel only:** run `40-flash.sh restore <android14-backup>`. Android boots again if userdata wasn't wiped.
-- **From OrangeFox:** `fastboot set_active <recovery slot>`, `fastboot reboot recovery`, then `40-flash.sh restore-recovery <android14-backup>`.
-- **After the rootfs flash:** flash the Nothing OS 2.6 fastboot ROM. It restores everything, though Android setup starts from scratch.
-- **Worst case (no fastboot, no recovery):** the official Nothing Flash Tool in MediaTek download mode, then restore your own `nv*` and `protect*` images. Do not count on mtkclient.
+- **Kernel only:** run `40-flash.sh restore <android14-backup>`. `restore` writes only `boot`, `init_boot`, `vendor_boot` and `vbmeta`. The downgrade also changes `dtbo`, `vbmeta_system`, `vbmeta_vendor`, the partitions inside `super` and user data, and `restore` puts none of those back. With the backup taken from a booted 2.6 (step 3.6), Android should come back if user data wasn't wiped. With only your Step 2 backup, its four images don't match the 2.6 system underneath, and whether that boots is untested.
+- **From OrangeFox:** `fastboot set_active <recovery slot>`, `fastboot reboot recovery`, then `40-flash.sh restore-recovery <android14-backup>`. The slot you switch to needs a recovery of its own. If the phone loops after a slot change, a recovery request may still be pending in `misc`: see [a stale recovery command](docs/guides/boot-loop-recovery.md#fix-a-stale-recovery-command).
+- **After the rootfs flash:** run `45-flash-stock.sh os` (Step 3), which **erases all data**. Android 2.6 did not finish booting on the one test phone, cause unknown, so don't count on this to give you a working Android. **Do not run Nothing's `flash_all.sh`:** it writes `preloader` and `lk`, and a refused preloader can hard-brick the phone.
+- **Back to the stock system you backed up:** `45-flash-stock.sh undo <backup>` is the only route that restores `super`. It needs a backup made with `INCLUDE_SUPER=1` and has not been run on a real 2a.
+- **Worst case (no fastboot, no recovery):** follow [boot-loop recovery](docs/guides/boot-loop-recovery.md), the one route used on a phone here. As a last resort, use the official Nothing Flash Tool in MediaTek download mode, then restore your own `nv*` and `protect*` images. Do not count on mtkclient.

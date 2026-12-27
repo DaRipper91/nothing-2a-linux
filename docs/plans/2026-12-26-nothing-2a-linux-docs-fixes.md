@@ -1,5 +1,7 @@
 # nothing-2a-linux: make the docs match the code, and close the unsafe instructions
 
+> **Done.** The wording in this plan was applied. Remaining hazards are tracked in the 2026-12-25 docs-audit plan.
+
 > **Implement task-by-task, in order.** Start with Task 1: the FuriOS, Sailfish and Arch switch
 > commands can silently overwrite an installed Droidian's `rootfs.img`. Tasks 2 and 3 are next:
 > the Go installer can erase a phone without an identity backup, and the setup docs expect an

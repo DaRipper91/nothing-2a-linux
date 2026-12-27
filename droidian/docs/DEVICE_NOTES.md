@@ -85,6 +85,7 @@ Also: `mtk_gpufreq_mt6835` auto-loads ahead of the mt6886 one and is blacklisted
 ## Recovery, `misc` and TWRP (2026-12-25)
 
 - There is no recovery partition. Recovery is a ramdisk in the `vendor_boot` of the active slot.
+- Since 2026-12-26 slot `a` of the test phone holds Arch, not TWRP ([the boot-slot route](../../arch/README.md#the-boot-slot-route)).
 - `misc` holds two separate records: the boot command at byte 0 and the A/B slot record at byte 2048.
 - TWRP 0.1 from [sidharthify's release](https://github.com/sidharthify/twrp_device_nothing_pacman/releases/tag/0.1) started from `vendor_boot_a` with stock 2.6 `boot`, `init_boot`, `dtbo` and verification disabled. Touch worked.
 - The computer saw nothing over USB until **Mount → Disable MTP** and a replug (probably the fix; not repeated). `adb` then worked, and TWRP's modules loaded on the 5.15.104 kernel without symbol errors.

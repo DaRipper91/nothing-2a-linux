@@ -1,0 +1,11 @@
+#!/bin/sh
+# volume up|down|bar -- change the speaker volume and show it on screen with wob.
+PIPE=${XDG_RUNTIME_DIR:?}/wob.pipe
+case ${1:-} in
+    bar)  rm -f "$PIPE"; mkfifo "$PIPE"; tail -f "$PIPE" | exec wob ;;
+    up)   wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ ;;
+    down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
+    *)    echo "usage: volume up|down|bar" >&2; exit 1 ;;
+esac
+[ "$1" != bar ] && [ -p "$PIPE" ] &&
+    wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{printf "%d\n", $2 * 100 + 0.5}' > "$PIPE"

@@ -103,6 +103,8 @@ Brightness and suspend: see the [Device-Distro Map](../../DEVICE_DISTRO_MAP.md) 
 4. **Keep the backup private.** It contains your IMEI and app tokens. Never put it on shared storage unencrypted.
 5. **Do not count on mtkclient.** Its download agent is rejected on this phone (`DAA_SIG_VERIFY_FAILED`).
 
+> ⚠️ **Watch Out:** **Do not use these flash steps on a phone with the slot-`b` LVM dual-boot layout.** There Droidian uses the `_a` partitions inside `super`, and `45-flash-stock.sh os` or `undo` replaces `super`. See [the layout](DEVICE_NOTES.md#dual-boot-layout-on-the-test-phone-2026-12-23).
+
 ### The order of work
 
 ```text
@@ -136,7 +138,13 @@ The installer (`common/installer/`) and `scripts/60-build-userdata.sh` are the c
    ```
 4. Record the printed values in [`DEVICE_NOTES.md`](DEVICE_NOTES.md).
 
-`FLASH_SLOT` and `RECOVERY_SLOT` must differ. The flash script refuses to run otherwise.
+`FLASH_SLOT` and `RECOVERY_SLOT` must differ, but the scripts only partly enforce it:
+
+- `40-flash.sh kernel` refuses when the two are the same.
+- `40-flash.sh restore` and `restore-recovery` do not check. They write `FLASH_SLOT` even if it is your recovery slot.
+- `45-flash-stock.sh` always writes slot `a`, whatever `FLASH_SLOT` says. It refuses only when `RECOVERY_SLOT` is `a`.
+
+> ⚠️ **Watch Out:** **The installer sets `RECOVERY_SLOT=none` and writes slot `a`,** so neither refusal applies. A custom recovery on slot `a` is overwritten by any choice that writes the startup files (full install, repair, return to stock).
 
 ## SOP-2: Back up 🟨
 
@@ -202,7 +210,7 @@ Results:
    ./scripts/40-flash.sh kernel
    DRY_RUN=0 ./scripts/40-flash.sh kernel    # type YES
    ```
-4. Erase user data, then start the phone. The test phone's `userdata` already held an f2fs filesystem from an Android factory reset:
+4. **This erases all user data**, including anything Android saved since the downgrade, and the "user data intact" row in SOP-13 no longer applies afterwards. Erase it, then start the phone. The test phone's `userdata` already held an f2fs filesystem from an Android factory reset:
    ```bash
    fastboot -w
    fastboot reboot
@@ -211,6 +219,8 @@ Results:
 > 🟨 **Wrapper provenance:** the first run of `40-flash.sh kernel` wrote `boot`, `init_boot` and `vendor_boot` before failing on `vbmeta` (`AVB_MAGIC`) because of extra `--disable` flags. The test phone was finished manually with plain `fastboot flash vbmeta_a vbmeta.img`, `fastboot set_active a`, `fastboot reboot bootloader` and slot verification (see [section 3.2](#32-logo-loop-or-the-wrong-slot-boots)). The current wrapper removes those flags, but a fresh end-to-end rerun has not been recorded yet.
 
 ## SOP-6: Gate 1, prove the kernel boots ✅
+
+> ⚠️ **Watch Out:** **Treat Android's data as at risk at Gate 1.** The startup image listed in `droidian/boot-images.sha256` runs `e2fsck -y` on `userdata`, then `resize2fs -f` if the partition is larger than the filesystem, before it looks for a Linux system. This was read from the script inside the image; what it does to Android's data was not tested.
 
 With no Droidian root filesystem yet, the Halium initramfs offers a debug shell over USB.
 
@@ -345,10 +355,18 @@ For a phone that keeps restarting with no fastboot and no recovery, see [boot-lo
 
 | Situation | Command |
 |---|---|
-| Kernel bad, user data intact | `DRY_RUN=0 ./scripts/40-flash.sh restore <backup-dir>` |
-| You kept a recovery on the other slot | `fastboot set_active b && fastboot reboot recovery` |
-| Droidian already installed | `DRY_RUN=0 ./scripts/45-flash-stock.sh os` or Nothing's full firmware |
-| Restore the backup of stage 1 | `DRY_RUN=0 ./scripts/45-flash-stock.sh undo <backup-dir>` |
+| Kernel bad, user data intact (boot images only) | `DRY_RUN=0 ./scripts/40-flash.sh restore <backup-dir>` |
+| You kept a recovery on the other slot | `fastboot set_active <recovery slot>`, then `fastboot reboot recovery` |
+| Droidian already installed (**erases all data**) | `DRY_RUN=0 ./scripts/45-flash-stock.sh os` |
+| Restore the backup of stage 1 (untested) | `DRY_RUN=0 ./scripts/45-flash-stock.sh undo <backup-dir>` |
+
+> ⚠️ **Watch Out:** The slot you switch to needs a recovery of its own. If the phone loops after a slot change, a recovery request may still be pending in `misc`: see [a stale recovery command](guides/boot-loop-recovery.md#fix-a-stale-recovery-command).
+
+> ⚠️ **Watch Out:** `restore` writes only `boot`, `init_boot`, `vendor_boot` and `vbmeta`. The downgrade also changes `dtbo`, `vbmeta_system`, `vbmeta_vendor`, the partitions inside `super` and user data, and `restore` puts none of those back. Use it with a backup taken from the booted 2.6; a pre-downgrade backup over a 2.6 system is a mismatch whose boot result is untested.
+>
+> ⚠️ **Watch Out:** Android 2.6 did not finish booting on the one test phone, cause unknown (SOP-3). `45-flash-stock.sh undo` is the only route that restores `super`, and it has not been run on a real 2a.
+>
+> ⚠️ **Watch Out:** **Do not run Nothing's `flash_all.sh`:** it writes `preloader` and `lk`, and a refused preloader can hard-brick the phone.
 
 ---
 
@@ -398,6 +416,19 @@ Both extra packages are needed. Without `formcard` the home screen does not load
 Ubuntu Touch runs on the phone with Droidian's boot images and its own system file. **Finish the Droidian install first** and keep a copy of Droidian's `boot`, `init_boot` and `vendor_boot`.
 
 1. Move Droidian's `rootfs.img` on the data partition aside. The startup image picks it before anything else.
+
+   ```sh
+   # in Droidian, only while rootfs.img is Droidian's
+   test -e /userdata/rootfs.img && test ! -e /userdata/droidian-rootfs.img && sudo mv /userdata/rootfs.img /userdata/droidian-rootfs.img
+   ```
+
+   To go back to Droidian, from Ubuntu Touch:
+
+   ```sh
+   test ! -e /userdata/rootfs.img && test -e /userdata/droidian-rootfs.img && sudo mv /userdata/droidian-rootfs.img /userdata/rootfs.img && sudo reboot
+   ```
+
+   Neither command has been run as written.
 2. Download `ubuntu.img.zst` from the [releases page](https://github.com/DaRipper91/nothing-2a-linux/releases), decompress it, and put it on the data partition as `ubuntu.img`.
 3. Restart. The first start is slow.
 4. The published image predates the fixes in `ubuntu-touch/port/overlay`, so expect a black logo until `odm` is mounted (see below).
@@ -457,6 +488,8 @@ For a phone that keeps restarting with no fastboot and no recovery, see [boot-lo
 
 ## 3.2 Logo loop, or the wrong slot boots
 
+The commands below assume Droidian is on slot `a`. If yours is on `b`, use `b` instead, and slot number `1` in the last command.
+
 **Why it happens:** each slot has a retry counter (6). Every start that is not marked successful uses one. At zero, the bootloader marks the slot unbootable and tries the other one.
 
 ```bash
@@ -480,6 +513,8 @@ sudo lxc-attach -n android -- /system/bin/bootctl mark-boot-successful
 Exit code `0` from the second command means yes. Slot `0` is A.
 
 **If it loops with a correct slot:** restore your backup (SOP-13) or collect evidence with the debug shell (section 3.10).
+
+**If it started looping after a slot change:** a recovery request may still be pending in `misc`, and a slot without a recovery never clears it. See [a stale recovery command](guides/boot-loop-recovery.md#fix-a-stale-recovery-command).
 
 ## 3.3 The screen is black
 
@@ -638,16 +673,16 @@ To find which module panics, load them one at a time and record each name, with 
 
 The system is an 8 GB file (`/userdata/rootfs.img`) even though the data partition is much larger. The storage choice in the installer's **After install: extras (storage, Bluetooth)** (`common/installer/grow-system.py`) does the growing for you while the phone runs; on 2026-12-22 the script, run over SSH and not from the menu, grew the test phone's system from 8 GB to 97 GB and that held after a restart. The manual route below was written first. Check free space with `df -h / /userdata` and confirm the active root loop device and its backing file before resizing (do not assume `/dev/loop1` is invariant across boots or distros):
 
+> ⚠️ **Watch Out:** never shrink the image. Skip these commands if the installer's grow step has already run. Check the current size with `ls -lh /userdata/rootfs.img`, confirm `$ROOT_DEV` is backed by that file, and pick a target larger than it and smaller than the free space on `/userdata`. The `>` in `'>64G'` makes `truncate` grow the file only; keep it, and keep the quotes.
+
 ```sh
 ROOT_DEV=$(findmnt -no SOURCE /)
 losetup -l "$ROOT_DEV"                # confirm BACK-FILE is /userdata/rootfs.img
 sudo apt install e2fsprogs            # resize2fs is not installed by default
-sudo truncate -s 64G /userdata/rootfs.img
+sudo truncate -s '>64G' /userdata/rootfs.img
 sudo losetup -c "$ROOT_DEV"
 sudo resize2fs "$ROOT_DEV"
 ```
-
-> ⚠️ **Watch Out:** verify `$ROOT_DEV` is backed by `/userdata/rootfs.img`, pick a target larger than the current image and smaller than free space on `/userdata`, and never shrink the image with `truncate`.
 
 ## 3.10 Collect evidence for a bug report
 
@@ -915,7 +950,7 @@ python3 scripts/tools/check-fragments.py --help
 ```bash
 # bootloader
 fastboot getvar all
-fastboot set_active a
+fastboot set_active a            # a = your Droidian slot
 fastboot reboot bootloader
 
 # phone

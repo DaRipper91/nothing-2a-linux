@@ -22,7 +22,7 @@ The repository contains kernel packaging, device patches, preparation scripts an
 | **Ubuntu Touch** | [`ubuntu-touch/`](ubuntu-touch/) | Lomiri |
 | **Sailfish OS** | [`sailfish/`](sailfish/) | Lipstick (Silica) |
 | **FuriOS** | [`furios/`](furios/) | Phosh |
-| **Arch Linux ARM** | [`arch/`](arch/) | KDE Plasma |
+| **Arch Linux ARM** | [`arch/`](arch/) | KDE Plasma or Sway |
 
 > 🎯 **The goal:** each distro installs, boots and works by itself. Where that stands and the plan: [project handbook](PROJECT_HANDBOOK.md). Working rules: [AGENTS.md](AGENTS.md).
 
@@ -114,13 +114,32 @@ Retouched terminal preview: terminal error text was cleared for presentation (th
   <a href="droidian/docs/assets/screenshots/11-ubuntu-touch-about-nothing-phone-2a.png"><img src="droidian/docs/assets/screenshots/11-ubuntu-touch-about-nothing-phone-2a.png" alt="Ubuntu Touch: About page on Nothing Phone (2a)" width="220"></a>
 </p>
 
-### Arch Linux ARM — display test
+### Arch Linux ARM
 
 <p align="center">
-  <a href="droidian/docs/assets/screenshots/5-arch-test-pattern-photo.jpg"><img src="droidian/docs/assets/screenshots/5-arch-test-pattern-photo.jpg" alt="Arch Linux ARM: color test pattern drawn directly on the Nothing Phone (2a) display with modetest" width="220"></a>
+  <a href="arch/README.md"><img src="arch/screenshots/sway-home.png" alt="Arch Linux ARM: Sway home screen with touch dock on the Nothing Phone (2a)" width="220"></a>
+  <a href="arch/README.md"><img src="arch/screenshots/sway-launcher.png" alt="Arch Linux ARM: application launcher" width="220"></a>
+  <a href="arch/README.md"><img src="arch/screenshots/sway-keyboard.png" alt="Arch Linux ARM: terminal with on-screen keyboard" width="220"></a>
 </p>
 
-Arch Linux ARM booted natively, confirmed over USB SSH from an Asahi Linux MacBook. The photo shows a `modetest` color pattern drawn directly on the phone's panel through `mediatek-drm` KMS. A desktop or login screen has not appeared on the device yet; development is paused. See the [Arch notes](arch/README.md) and [paused work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip).
+Arch Linux ARM boots from slot `a` beside Droidian, with a touch desktop (Sway, or KDE Plasma,
+slowly). On the test phone (2026-12-26):
+
+- **Graphics:** Sway draws on the Mali GPU with a closed-source library you download yourself; apps
+  draw on the CPU.
+
+- **Works:** screen and touch, on-screen keyboard, Wi-Fi, SSH over USB, speaker, earpiece and
+  microphone, volume keys, and a battery percentage.
+- **Missing or unchecked:** no acceleration for apps; no keyboard on the login screen, so it logs
+  in by itself; the earpiece is switched by a command; battery not checked while running down;
+  Bluetooth, mobile data and camera untested.
+- **Not an easy install:** done only on a phone that already had the Droidian dual-boot layout,
+  never from stock. Sound needs a patched audio module built on a computer; **the unpatched one
+  crashes the kernel when playback starts**.
+
+Read the [Arch notes](arch/README.md) before trying it. The
+[work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip)
+predates all of this.
 
 ## Release downloads
 
@@ -303,7 +322,20 @@ Build the drivers with `DRY_RUN=0 ./scripts/33-build-connsys.sh`. The radio need
 
 Ubuntu Touch boots to Lomiri on the 2a. It borrows Droidian's boot images, so **install Droidian first**:
 
-1. Move Droidian's `rootfs.img` on the data partition aside.
+1. Move Droidian's `rootfs.img` on the data partition aside:
+
+   ```sh
+   # in Droidian, only while rootfs.img is Droidian's
+   test -e /userdata/rootfs.img && test ! -e /userdata/droidian-rootfs.img && sudo mv /userdata/rootfs.img /userdata/droidian-rootfs.img
+   ```
+
+   To go back to Droidian, from Ubuntu Touch:
+
+   ```sh
+   test ! -e /userdata/rootfs.img && test -e /userdata/droidian-rootfs.img && sudo mv /userdata/droidian-rootfs.img /userdata/rootfs.img && sudo reboot
+   ```
+
+   Neither command has been run as written.
 2. Download `ubuntu.img.zst` from the [releases page](https://github.com/DaRipper91/nothing-2a-linux/releases), decompress it, and put it there as `ubuntu.img`.
 3. Restart.
 
@@ -397,7 +429,7 @@ Key knobs in [`config/pacman.env`](droidian/config/pacman.env): `KERNEL_FORK`, `
 │   └── third_party/           # reference material under its own licences
 ├── sailfish/                  # Sailfish OS build and extras scripts, notes
 ├── furios/                    # FuriOS build and extras scripts
-├── arch/                      # Arch Linux ARM experiment (paused)
+├── arch/                      # Arch Linux ARM experiment
 └── ubuntu-touch/              # Ubuntu Touch
     ├── images/                # boot images (they loop, do not flash) and checksums
     ├── port/                  # device settings, overlay fixes, build script
@@ -443,10 +475,10 @@ What works, what is broken and what is left: [Device-Distro Map](DEVICE_DISTRO_M
   <img src="droidian/docs/assets/recovery-matrix.svg" alt="Recovery and escape-hatch decision matrix mapping failure states to fastboot restore, OrangeFox slot B, and Nothing OS 2.6 stock restore, with hard-blocked preloader/lk/mtkclient lane" width="100%">
 </p>
 
-- **Kernel bad, userdata intact:** `DRY_RUN=0 ./scripts/40-flash.sh restore <android14-backup-dir>`.
+- **Kernel bad, userdata intact:** `DRY_RUN=0 ./scripts/40-flash.sh restore <android14-backup-dir>`. `restore` writes only `boot`, `init_boot`, `vendor_boot` and `vbmeta`. The downgrade also changes `dtbo`, `vbmeta_system`, `vbmeta_vendor`, the partitions inside `super` and user data, and `restore` puts none of those back. It suits a backup taken from the booted 2.6; a pre-downgrade backup over a 2.6 system is a mismatch whose boot result is untested.
 - **Looping with no fastboot or recovery:** [boot-loop recovery](droidian/docs/guides/boot-loop-recovery.md).
-- **Rescue slot needed:** `fastboot set_active <recovery slot>` then `fastboot reboot recovery`, or use `restore-recovery` over adb from OrangeFox.
-- **After userdata flash:** restore with the Nothing OS 2.6 fastboot ROM flow (`45-flash-stock.sh os` / official images). Android setup starts over.
+- **Rescue slot needed:** `fastboot set_active <recovery slot>` then `fastboot reboot recovery`, or use `restore-recovery` over adb from OrangeFox. The slot you switch to needs a recovery of its own. If the phone loops after a slot change, a recovery request may still be pending in `misc`: see [a stale recovery command](droidian/docs/guides/boot-loop-recovery.md#fix-a-stale-recovery-command).
+- **After userdata flash:** `45-flash-stock.sh os` puts the Nothing OS 2.6 images back and **erases all data**. 2.6 did not finish booting on the one test phone, cause unknown. **Do not run Nothing's `flash_all.sh`:** it writes `preloader` and `lk`, and a refused preloader can hard-brick the phone. `45-flash-stock.sh undo <backup>` is the only route that restores `super`, and it is untested.
 - **Never rely on:** mtkclient preloader bypass on this device, or blind `preloader` / `lk` downgrades.
 
 ## Contributing / local checks

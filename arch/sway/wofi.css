@@ -1,0 +1,6 @@
+window { background-color: rgba(12,14,18,0.96); color: #bee3ff; font-family: "Comfortaa"; font-size: 15px; border: 2px solid #82acd6; border-radius: 16px; }
+#input { background: #101317; color: #bee3ff; border: 1px solid #385c84; border-radius: 10px; margin: 10px; padding: 6px; }
+#entry { padding: 9px; border-radius: 10px; }
+#entry:selected { background: #385c84; }
+#text:selected { color: #ffffff; }
+#img { margin-right: 10px; }

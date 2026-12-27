@@ -1,0 +1,11 @@
+* { font-family: "Comfortaa"; font-size: 14px; border: none; border-radius: 0; min-height: 0; }
+window#waybar { background: rgba(12,14,18,0.88); color: #bee3ff; }
+window#waybar.top { border-bottom: 1px solid #385c84; }
+window#waybar.dock { border-top: 1px solid #385c84; }
+#clock { padding: 0 14px; }
+#workspaces button { color: #7991b4; padding: 0 10px; }
+#workspaces button.focused { color: #ffffff; background: #385c84; }
+#custom-apps, #custom-term, #custom-files, #custom-close, #custom-keys {
+  background: #181c23; border: 1px solid #385c84; border-radius: 12px;
+  margin: 7px 3px; padding: 0 15px; }
+#custom-close { color: #ff4d6d; }
