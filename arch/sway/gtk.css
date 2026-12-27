@@ -1,0 +1,11 @@
+/* Futhark Frost on the on-screen keyboard (squeekboard). Same colours as waybar.css and wofi.css. */
+sq_view { background-color: #0c0e12; color: #bee3ff; }
+sq_view sq_button {
+    font-family: "Comfortaa"; color: #bee3ff; text-shadow: none; box-shadow: none;
+    background-image: none; background-color: #181c23;
+    border: 1px solid #385c84; border-radius: 10px;
+}
+sq_view sq_button.altline, sq_view sq_button.wide { background-color: #101317; color: #82acd6; }
+sq_view sq_button:active, sq_view sq_button.latched, sq_view sq_button.locked {
+    background-color: #385c84; color: #ffffff; border-color: #82acd6;
+}

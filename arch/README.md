@@ -2,11 +2,11 @@
 
 <p align="center">
   <img src="screenshots/sway-home.png" alt="Sway on the Nothing Phone (2a): wallpaper, clock bar and a dock with Apps, Term, Files, Close and Keys" width="250">
-  <img src="screenshots/sway-launcher.png" alt="Sway on the phone: application launcher" width="250">
-  <img src="screenshots/sway-keyboard.png" alt="Sway on the phone: terminal with a dark on-screen keyboard" width="250">
+  <img src="screenshots/sway-launcher.png" alt="Sway on the phone: touch app grid with a search box" width="250">
+  <img src="screenshots/sway-keyboard.png" alt="Sway on the phone: dark on-screen keyboard below the dock" width="250">
 </p>
 
-<p align="center"><em>Sway on the test phone, 2026-12-26: home screen, launcher and keyboard.</em></p>
+<p align="center"><em>Sway on the test phone, 2026-12-27: home screen, app grid and keyboard.</em></p>
 
 **Experimental.** Two desktops with touch have run on one test phone, set up partly by hand. Not a
 daily system: only the Sway desktop uses the GPU. Current status and what is left:
@@ -32,7 +32,7 @@ package or from the running system.
 
 ## Desktops
 
-| | [KDE Plasma](#desktop) | [Sway](#sway-a-touch-desktop-on-the-cpu) |
+| | [KDE Plasma](#desktop) | [Sway](#sway-a-touch-desktop) |
 |---|---|---|
 | Script | `setup-kde.sh` | `setup-sway.sh`, after `setup-kde.sh` |
 | Feel | Full desktop on a phone screen | Tiling, touch dock, launcher |
@@ -237,14 +237,20 @@ speaker; nothing switches by itself. It adds your user to the `audio` group.
 Run on the test phone on 2026-12-26: a tune through PipeWire was heard, one through the earpiece
 was heard from the top of the phone, and a voice recorded through PipeWire played back clearly.
 
-## Sway: a touch desktop on the CPU
+## Sway: a touch desktop
 
+| Part | What it does |
+|---|---|
+| Top bar | Clock and workspaces on the left; Wi-Fi, volume and battery on the right. Tap the right side for the panel |
+| Panel | Brightness and volume sliders, Wi-Fi on or off, earpiece (with `setup-sound.sh`), Restart and Power off (each needs a second tap) |
+| Dock | **Apps**, **Term**, **Files**, **Close**, **Keys** |
+| App grid | Large icons with a search box. Developer tools that come with other packages are left out; list your own in `~/.config/n2a-apps/hidden`, one desktop file name per line |
+| Keyboard | `squeekboard`, in the desktop's colours |
 
-
-
-Sway with a top clock bar, a bottom touch dock (**Apps**, **Term**, **Files**, **Close**,
-**Keys**), an application launcher and an on-screen keyboard. By itself it draws with wlroots'
-`pixman` renderer, so it needs no graphics chip; `setup-gpu.sh` below moves it to the GPU.
+The bars keep clear of the rounded corners and the camera hole. The idea of a touch app grid came
+from Roman's [grid-launcher](https://github.com/nikoro01/grid-launcher); `sway/apps.py` is a
+separate program. By itself Sway draws with wlroots' `pixman` renderer, so it needs no graphics
+chip; `setup-gpu.sh` below moves it to the GPU.
 
 With the internet proxy above open, copy the script and its folder and run it after
 `setup-kde.sh`:
@@ -254,11 +260,21 @@ scp -r setup-sway.sh sway root@10.15.19.82:
 ssh root@10.15.19.82 'ALL_PROXY=socks5h://127.0.0.1:1080 AUTOLOGIN=1 sh setup-sway.sh yourname'
 ```
 
-`AUTOLOGIN=1` means anyone holding the phone gets in. `setup-sway.sh` ran on a new image on 2026-12-26. Seen working: the desktop, the terminal, launcher and keyboard, and
-the touch dock (tapped on the phone by the owner, 2026-12-26).
+`AUTOLOGIN=1` means anyone holding the phone gets in.
 
-The screenshots show the author's icons and fonts. The script uses Papirus icons and whatever
-fonts are installed. Wallpaper credit: [sway/CREDITS.md](sway/CREDITS.md).
+What has been checked:
+
+- **Clean run (2026-12-26):** the script ran on a new image, and the owner saw the desktop,
+  terminal and keyboard and tapped the dock. That was an older look, with a `wofi` launcher.
+- **New look (2026-12-27):** the top bar, dock, panel, app grid and keyboard colours were installed
+  step by step on a running system, not from a new image. The owner saw the grid open, and screenshots
+  showed the bars, grid and panel. Not tried by touch: the panel's controls, and search, scrolling and
+  terminal programs in the grid. The last fixes, including what the grid leaves out, have not been
+  seen on the screen.
+
+The screenshots show the author's icons and predate the last fixes. The script uses Papirus icons
+if the author's are absent, and installs the Comfortaa font from [`sway/fonts`](sway/fonts). Credits:
+[sway/CREDITS.md](sway/CREDITS.md).
 
 **Hyprland does not work here.** Version 0.57.2 started but could not draw (`Can't create
 renderer, no matching devices found`), also with Mesa forced to software. Omarchy is built on
@@ -295,9 +311,12 @@ been tried on the GPU.
 
 ## Traps
 
-- **Without `setup-gpu.sh` there is no `/dev/mali0`** and the desktop is drawn on the CPU; the
-  load average sat around 15.
-- **The clock is in UTC** until you set a time zone (`timedatectl set-timezone`).
+- **Without `setup-gpu.sh` there is no `/dev/mali0`** and the desktop is drawn on the CPU.
+- **A load average near 16 does not mean a busy phone.** On 2026-12-27, with Sway on the GPU and
+  nothing running, the load read 16 while the CPU was 0% busy over 20 seconds. Vendor kernel threads
+  wait in uninterruptible sleep, which Linux counts as load.
+- **The clock is in UTC** until you set a time zone: `timedatectl set-timezone Europe/Paris`, or
+  give `setup-kde.sh` the zone as `TZ_NAME=Europe/Paris`.
 - **A short power-button press shut Arch down** (systemd's default). With the cable in,
   the phone then came back in **charger mode**, where Ubuntu Touch keeps `/userdata`
   read-only. It looks like disk damage and is not. Check `systemctl get-default`

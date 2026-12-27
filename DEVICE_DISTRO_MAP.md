@@ -150,7 +150,7 @@ starting, touch and `adb`). Android is not set up there, so this is not yet a du
 | Sailfish OS | **Lipstick/Silica** (works) | None: it is the system's own shell |
 | Ubuntu Touch | **Lomiri** (works, laggy) | None: it is the system's own shell |
 | FuriOS | **Phosh** (works) | Others |
-| Arch | **KDE Plasma** and SDDM running since 2026-12-26; **Phosh** installed and removed, never seen | GNOME Mobile, Plasma Mobile, Sway-based |
+| Arch | **KDE Plasma** and SDDM running since 2026-12-26; **Sway** with a touch dock and keyboard (works, on the GPU); **Phosh** installed and removed, never seen | GNOME Mobile, Plasma Mobile |
 | Debian | None | GNOME Shell Mobile, Plasma Mobile, Lomiri, Sway |
 | Kali | None | Phosh (NetHunter Pro style), Sway |
 | Mobian | None | Phosh |
@@ -435,10 +435,14 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **Testing and bugs:** 2026-12-26, one phone: login screen, auto-login, Plasma, touch and a copied
   desktop theme. Starting the desktop without the command-line option crashed the kernel each time
   (trace read from `pstore`). Battery reads `-1`. No on-screen keyboard on the login screen. The load
-  average sat around 15. Whether the panic seen on 2026-12-13 was this one is not known.
+  average sat around 15 (2026-12-27: load 16 at 0% CPU with Sway on the GPU, so the number is not
+  CPU work). Whether the panic seen on 2026-12-13 was this one is not known.
 - **Sway (2026-12-26):** a touch desktop with an on-screen keyboard runs on the CPU (`pixman`
   renderer); seen in screenshots, and the owner reports the touch dock works. Hyprland 0.57.2 cannot create a renderer
   here. Script: `arch/setup-sway.sh`.
+- **Sway look (2026-12-27):** top bar, quick-settings panel, dock and app grid installed on the running
+  test system, not from a new image. The owner saw the grid open; screenshots show the bars, grid and
+  panel. Panel controls and grid search and scrolling not tried by touch; the last fixes not seen on screen.
 - **Wi-Fi (2026-12-26):** `arch/setup-wifi.sh` was run on the test phone; after a restart the
   drivers loaded and `wlan0` listed networks. The owner joined a network; after another restart it
   reconnected by itself and reached the internet, with Sway and the dock back up. The radio needs the

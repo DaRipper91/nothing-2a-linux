@@ -1,4 +1,4 @@
-# Nothing 2a: touch-first Sway in Futhark Frost. CPU drawn (WLR_RENDERER=pixman).
+# Nothing 2a: touch-first Sway in Futhark Frost.
 output * scale 2
 output * bg /usr/share/backgrounds/nothing-2a-sway.jpg fill
 input type:touch map_to_output DSI-1
