@@ -442,15 +442,18 @@ Every distro needs these. Do them once on Droidian, then reuse.
   reconnected by itself and reached the internet, with Sway and the dock back up.
 - **Battery (2026-12-26):** `arch/setup-battery.sh` was run on the test phone; after a restart the
   level read 100% where it had read `-1`. It runs Android's `fuelgauged` in a chroot, with `nvcfg`
-  read-only. Discharge not checked; low-battery shutdown still off. The radio needs the
+  read-only. Discharge not checked; low-battery shutdown still off.
+- **Sound (2026-12-26):** `arch/setup-sound.sh` was run on the test phone; after a restart the owner
+  heard a tune played through PipeWire on the speaker. Needs the patched audio module from
+  `34-build-audio.sh`. Microphone, earpiece and volume keys untested. The radio needs the
   phone's NVRAM data first.
 - **Next step:** run the scripts from a new image and check that they give the same result.
-- **All steps left:** clean run; login keyboard; sound; check the battery level falls correctly; a plain startup image
+- **All steps left:** clean run; login keyboard; microphone and earpiece; check the battery level falls correctly; a plain startup image
   in `common/` that needs no Android layer; installer; release. No graphics acceleration is expected.
 - **Estimate:** not re-estimated.
 
 - **Also seen:** SSH answers over USB; internet over Wi-Fi or through the computer;
-  audio, Bluetooth and modem untested. Later work: graphics acceleration, Plasma Mobile or GNOME Mobile.
+  microphone, Bluetooth and modem untested. Later work: graphics acceleration, Plasma Mobile or GNOME Mobile.
 
 ### 10. postmarketOS
 
