@@ -52,11 +52,26 @@ There are two ways to start Arch. Both use one image file.
 | [Boot slot](#the-boot-slot-route) | Droidian dual-boot (LVM) | The slot `a` boot partitions | Boot slot | Yes |
 | [Rename](#the-rename-route) | Ubuntu Touch on `/userdata` | No partition | File name, one boot | No |
 
-## Known limit: slot `a` runs out of boots
+## Boot tries on the boot-slot route
 
-On the boot-slot route Arch does not tell the bootloader that it started successfully, so each
-start uses up one of the slot's seven tries. After that the phone starts Droidian on slot `b`.
-`fastboot set_active a` resets the count. Not fixed.
+The bootloader gives slot `a` seven tries. Android reports a good start and gets them back; Arch
+did not, so after about seven starts the phone went to Droidian on slot `b`.
+
+`refill-boot-tries.sh` tops the running slot back up to seven. It does not mark the slot
+successful, so an Arch that stops booting still falls back. It rewrites one byte and the checksum
+of the 32-byte boot control record in `misc`, and refuses a record it does not recognize. Without
+`--write` it only prints the change. In Arch:
+
+```sh
+sh refill-boot-tries.sh            # dry run: shows the old and new bytes
+sh refill-boot-tries.sh --write    # once, then restart and check the count went down from seven
+sh refill-boot-tries.sh --install  # then do it a minute after every good start
+```
+
+The original 32 bytes are kept in `/var/lib/n2a-slot/original.bin`. Run on the test phone on
+2026-12-26: the bootloader accepted the record, and the service refilled it after a restart.
+With the ten-minute safety timer still on, an Arch left unattended now restarts every ten minutes
+without falling back to Droidian.
 
 ## Four things the vendor kernel needs
 

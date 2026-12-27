@@ -4,13 +4,44 @@
 # that stops booting still runs out of tries and the phone returns to the other slot.
 # Writes 32 bytes of `misc`. Dry run unless --write is given.
 # Usage: refill-boot-tries.sh [--write]
+#        refill-boot-tries.sh --install   do this a minute after every start (writes nothing now)
 set -eu
 MISC=${MISC:-/dev/disk/by-partlabel/misc}
 STATE=${STATE:-/var/lib/n2a-slot}
 BOOTCONFIG=${BOOTCONFIG:-/proc/bootconfig}
 CMDLINE=${CMDLINE:-/proc/cmdline}
 WRITE=0
-case ${1:-} in --write) WRITE=1 ;; "") ;; *) echo "usage: $0 [--write]" >&2; exit 1 ;; esac
+case ${1:-} in
+    --write) WRITE=1 ;;
+    "") ;;
+    --install)
+        install -m 755 "$0" /usr/local/sbin/n2a-refill-boot-tries
+        cat > /etc/systemd/system/n2a-boot-tries.service <<'UNIT'
+[Unit]
+Description=Give the running boot slot its tries back
+
+[Service]
+Type=oneshot
+# A good start: the login screen is up, where one is installed.
+ExecCondition=/bin/sh -c '! systemctl -q is-enabled sddm || systemctl -q is-active sddm'
+ExecStart=/usr/local/sbin/n2a-refill-boot-tries --write
+UNIT
+        cat > /etc/systemd/system/n2a-boot-tries.timer <<'UNIT'
+[Unit]
+Description=A minute after start, give the boot slot its tries back
+
+[Timer]
+OnBootSec=60
+
+[Install]
+WantedBy=timers.target
+UNIT
+        systemctl daemon-reload
+        systemctl enable n2a-boot-tries.timer
+        echo "Installed: runs a minute after each start."
+        exit 0 ;;
+    *) echo "usage: $0 [--write|--install]" >&2; exit 1 ;;
+esac
 
 die() { echo "refusing: $1" >&2; exit 1; }
 hex() { od -An -v -tx1 "$@" | tr -d ' \n'; }
