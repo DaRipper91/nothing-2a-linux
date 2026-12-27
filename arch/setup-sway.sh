@@ -11,7 +11,7 @@ SRC=$(cd "$(dirname "$0")" && pwd)/sway
 HOMEDIR=$(getent passwd "$USERNAME" | cut -d: -f6)
 [ -n "$HOMEDIR" ] || { echo "no such user: $USERNAME (run setup-kde.sh first)" >&2; exit 1; }
 
-pacman -S --noconfirm --needed sway swaybg waybar wofi squeekboard foot papirus-icon-theme wob ttf-nerd-fonts-symbols
+pacman -S --noconfirm --needed sway swaybg waybar wofi squeekboard foot papirus-icon-theme wob ttf-nerd-fonts-symbols python-gobject gtk-layer-shell
 
 install -D -m 644 "$SRC/wallpaper.jpg" /usr/share/backgrounds/nothing-2a-sway.jpg
 put() { install -D -o "$USERNAME" -g "$USERNAME" -m "$1" "$SRC/$2" "$HOMEDIR/$3"; }
@@ -23,6 +23,12 @@ put 644 wofi.css    .config/wofi/style.css
 put 644 foot.ini    .config/foot/foot.ini
 put 755 toggle-keyboard .local/bin/toggle-keyboard
 put 755 volume          .local/bin/volume
+install -m 755 "$SRC/panel.py" /usr/local/bin/n2a-panel
+# The panel's brightness slider writes the backlight as your user, through the video group.
+cat > /etc/udev/rules.d/90-n2a-backlight.rules <<'RULE'
+ACTION=="add", SUBSYSTEM=="leds", KERNEL=="lcd-backlight", RUN+="/usr/bin/chgrp video /sys%p/brightness", RUN+="/usr/bin/chmod g+w /sys%p/brightness"
+RULE
+usermod -aG video "$USERNAME"
 put 644 wob.ini         .config/wob/wob.ini
 put 644 gtk.css         .config/gtk-3.0/gtk.css
 # Comfortaa (SIL Open Font License, fonts/OFL.txt) is not in the Arch repositories.
