@@ -19,6 +19,10 @@ set $menu wofi --show drun
 bindsym Mod4+Return exec $term
 bindsym Mod4+d exec $menu
 bindsym Mod4+q kill
+# the phone's volume buttons
+bindsym --locked XF86AudioRaiseVolume exec ~/.local/bin/volume up
+bindsym --locked XF86AudioLowerVolume exec ~/.local/bin/volume down
+exec ~/.local/bin/volume bar
 # portrait screen: new windows stack top to bottom
 default_orientation vertical
 

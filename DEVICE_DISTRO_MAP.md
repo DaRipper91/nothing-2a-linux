@@ -445,7 +445,8 @@ Every distro needs these. Do them once on Droidian, then reuse.
   read-only. Discharge not checked; low-battery shutdown still off.
 - **Sound (2026-12-26):** `arch/setup-sound.sh` was run on the test phone; after a restart the owner
   heard a tune played through PipeWire on the speaker. Needs the patched audio module from
-  `34-build-audio.sh`. Microphone, earpiece and volume keys untested. The radio needs the
+  `34-build-audio.sh`. In Sway the volume buttons change the level and `wob` shows a bar: Volume Down checked on the
+  phone, the bar seen in a screenshot. Microphone and earpiece untested. The radio needs the
   phone's NVRAM data first.
 - **Next step:** run the scripts from a new image and check that they give the same result.
 - **All steps left:** clean run; login keyboard; microphone and earpiece; check the battery level falls correctly; a plain startup image
