@@ -453,9 +453,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
   scripts ran without errors on the test phone; after a restart Sway, sound output, battery and
   Wi-Fi came up, the owner joined a network and heard a tune. Dock, keyboard and volume buttons not
   rechecked on that image. The boot partitions were not reflashed.
-- **Retry limit:** slot `a` is never marked successful, so after about seven starts the phone falls
-  back to Droidian. Seen 2026-12-26.
-- **Next step:** make Arch mark its slot successful.
+- **Boot tries (2026-12-26):** slot `a` ran out after about seven starts and the phone fell back to
+  Droidian. `arch/refill-boot-tries.sh` now restores the seven tries a minute after a good start;
+  seen working on the test phone.
 - **All steps left:** clean run; login keyboard; microphone and earpiece; check the battery level falls correctly; a plain startup image
   in `common/` that needs no Android layer; installer; release. No graphics acceleration is expected.
 - **Estimate:** not re-estimated.
