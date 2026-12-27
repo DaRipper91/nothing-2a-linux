@@ -439,10 +439,13 @@ Every distro needs these. Do them once on Droidian, then reuse.
   here. Script: `arch/setup-sway.sh`, not run.
 - **Wi-Fi (2026-12-26):** `arch/setup-wifi.sh` was run on the test phone; after a restart the
   drivers loaded and `wlan0` listed networks. The owner joined a network; after another restart it
-  reconnected by itself and reached the internet, with Sway and the dock back up. The radio needs the
+  reconnected by itself and reached the internet, with Sway and the dock back up.
+- **Battery (2026-12-26):** `arch/setup-battery.sh` was run on the test phone; after a restart the
+  level read 100% where it had read `-1`. It runs Android's `fuelgauged` in a chroot, with `nvcfg`
+  read-only. Discharge not checked; low-battery shutdown still off. The radio needs the
   phone's NVRAM data first.
 - **Next step:** run the scripts from a new image and check that they give the same result.
-- **All steps left:** clean run; login keyboard; sound; battery level; a plain startup image
+- **All steps left:** clean run; login keyboard; sound; check the battery level falls correctly; a plain startup image
   in `common/` that needs no Android layer; installer; release. No graphics acceleration is expected.
 - **Estimate:** not re-estimated.
 
