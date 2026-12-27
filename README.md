@@ -125,9 +125,12 @@ Retouched terminal preview: terminal error text was cleared for presentation (th
 Arch Linux ARM boots from slot `a` beside Droidian, with a touch desktop (Sway, or KDE Plasma,
 slowly). On the test phone (2026-12-26):
 
+- **Graphics:** Sway draws on the Mali GPU with a closed-source library you download yourself; apps
+  draw on the CPU.
+
 - **Works:** screen and touch, on-screen keyboard, Wi-Fi, SSH over USB, speaker, earpiece and
   microphone, volume keys, and a battery percentage.
-- **Missing or unchecked:** no graphics acceleration; no keyboard on the login screen, so it logs
+- **Missing or unchecked:** no acceleration for apps; no keyboard on the login screen, so it logs
   in by itself; the earpiece is switched by a command; battery not checked while running down;
   Bluetooth, mobile data and camera untested.
 - **Not an easy install:** done only on a phone that already had the Droidian dual-boot layout,

@@ -119,7 +119,7 @@ covers release assets too. The owner does the posting.
 | Feature | Droidian | Sailfish | Ubuntu Touch | FuriOS | Arch |
 |---|---|---|---|---|---|
 | Boots | 🟩 | 🟩 | 🟩 | 🟩 one boot | 🟩 |
-| Screen and graphics chip | 🟩 | 🟩 | 🟨 laggy | 🟩 | 🟨 desktop on the CPU, no acceleration |
+| Screen and graphics chip | 🟩 | 🟩 | 🟨 laggy | 🟩 | 🟨 desktop on the GPU, apps on the CPU |
 | Touch | 🟨 | 🟩 | 🟩 | 🟩 | 🟩 driver loaded by name |
 | Wi-Fi | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
 | SSH over USB | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
@@ -168,8 +168,9 @@ run on this phone. X11-only desktops are left out, including XFCE (its Wayland s
 experimental), MATE and Openbox.
 
 **Two graphics paths.** With the Android layer, a compositor must be able to draw through
-libhybris, so "it is Wayland" is not enough. On plain Linux there is no graphics
-acceleration here, so anything that needs the graphics chip will be slow or not start.
+libhybris, so "it is Wayland" is not enough. On plain Linux here only Arch's Sway desktop
+uses the graphics chip so far (through Arm's library), so anything else that needs it will be slow
+or not start.
 
 ### Made for phones
 
@@ -442,6 +443,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
   drivers loaded and `wlan0` listed networks. The owner joined a network; after another restart it
   reconnected by itself and reached the internet, with Sway and the dock back up. The radio needs the
   phone's NVRAM data first.
+- **GPU (2026-12-26):** `arch/setup-gpu.sh` was run on the test phone; after a restart Sway drew
+  on the Mali-G610 (vendor driver plus Rockchip's `libmali` g13p0) and the owner reports the
+  wallpaper and everything else working. Apps still draw on the CPU.
 - **Battery (2026-12-26):** `arch/setup-battery.sh` was run on the test phone; after a restart the
   level read 100% where it had read `-1`. It runs Android's `fuelgauged` in a chroot, with `nvcfg`
   read-only. Discharge not checked; low-battery shutdown still off.
@@ -456,11 +460,12 @@ Every distro needs these. Do them once on Droidian, then reuse.
   Droidian. `arch/refill-boot-tries.sh` now restores the seven tries a minute after a good start;
   seen working on the test phone.
 - **All steps left:** a run from a stock phone; login keyboard; automatic earpiece switching; check the battery level falls correctly; a plain startup image
-  in `common/` that needs no Android layer; installer; release. No graphics acceleration is expected.
+  in `common/` that needs no Android layer; installer; release. Graphics acceleration covers only the Sway desktop.
 - **Estimate:** not re-estimated.
 
 - **Also seen:** SSH answers over USB; internet over Wi-Fi or through the computer;
-  Bluetooth and modem untested. Later work: graphics acceleration, Plasma Mobile or GNOME Mobile.
+  Bluetooth and modem untested. Later work: graphics acceleration for apps, Plasma
+  Mobile or GNOME Mobile.
 
 ### 10. postmarketOS
 

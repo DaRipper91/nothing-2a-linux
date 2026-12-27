@@ -9,7 +9,7 @@
 <p align="center"><em>Sway on the test phone, 2026-12-26: home screen, launcher and keyboard.</em></p>
 
 **Experimental.** Two desktops with touch have run on one test phone, set up partly by hand. Not a
-daily system: no graphics acceleration. Current status and what is left:
+daily system: only the Sway desktop uses the GPU. Current status and what is left:
 [Device-Distro Map](../DEVICE_DISTRO_MAP.md#9-arch-linux-arm).
 
 **Not standalone:** it needs Droidian's boot images. It takes modules from this project's kernel
@@ -19,7 +19,8 @@ package or from the running system.
 
 | | State |
 |---|---|
-| Screen and touch | Work, drawn on the CPU |
+| Screen and touch | Work |
+| Graphics | Sway draws on the GPU with `setup-gpu.sh`; apps and KDE on the CPU |
 | KDE Plasma | Runs, slowly |
 | Sway with touch dock and on-screen keyboard | Runs, lighter than KDE |
 | SSH over USB | Works |
@@ -242,8 +243,8 @@ was heard from the top of the phone, and a voice recorded through PipeWire playe
 
 
 Sway with a top clock bar, a bottom touch dock (**Apps**, **Term**, **Files**, **Close**,
-**Keys**), an application launcher and an on-screen keyboard. It draws with wlroots' `pixman`
-renderer, so it needs no graphics chip.
+**Keys**), an application launcher and an on-screen keyboard. By itself it draws with wlroots'
+`pixman` renderer, so it needs no graphics chip; `setup-gpu.sh` below moves it to the GPU.
 
 With the internet proxy above open, copy the script and its folder and run it after
 `setup-kde.sh`:
@@ -263,10 +264,39 @@ fonts are installed. Wallpaper credit: [sway/CREDITS.md](sway/CREDITS.md).
 renderer, no matching devices found`), also with Mesa forced to software. Omarchy is built on
 Hyprland.
 
+## Graphics: Sway on the GPU
+
+The vendor Mali driver in [`common/drivers/mali`](../common/drivers/mali) works on Arch with Arm's
+library as packaged for Rockchip boards, with no Android layer. `setup-gpu.sh` needs that library,
+which is closed-source and not in this repository: download
+`libmali-valhall-g610-g13p0-wayland-gbm.so` from
+[armbian/libmali-rockchip](https://github.com/armbian/libmali-rockchip/tree/master/lib/aarch64-linux-gnu)
+and read its licence. After `setup-sway.sh`, with the internet proxy open:
+
+```sh
+scp -r setup-gpu.sh ../common/drivers/mali libmali-valhall-g610-g13p0-wayland-gbm.so root@10.15.19.82:
+ssh root@10.15.19.82 'ALL_PROXY=socks5h://127.0.0.1:1080 sh setup-gpu.sh ./mali libmali-valhall-g610-g13p0-wayland-gbm.so'
+```
+
+Restart. The script:
+
+- blocks `mtk_gpufreq_mt6835`, which otherwise takes the GPU clock device from the MT6886 driver;
+- loads the three Mali modules at each start. If a start does not last 90 seconds, the next one
+  skips them (`/var/lib/n2a-gpu.loading`);
+- runs a copy of Sway on the library, because Sway's file capability makes Linux ignore the
+  library path, and supplies the one function the library lacks;
+- starts the ordinary CPU Sway if the GPU is not there or that copy fails or no longer matches the
+  installed Sway. After a Sway update, run the script again.
+
+Only Sway itself is accelerated. Programs it starts draw on the CPU as before. Run on the test
+phone on 2026-12-26: after a restart the owner saw the wallpaper, dock, keyboard and volume bar
+working, and an earlier trial felt smoother. No frame rate was measured. KDE and Hyprland have not
+been tried on the GPU.
+
 ## Traps
 
-- **No graphics acceleration.** There is no `/dev/mali0`; the desktop is drawn on the CPU, and
-  the load average sat around 15.
+- **Without `setup-gpu.sh` there is no `/dev/mali0`** and the desktop is drawn on the CPU; the
+  load average sat around 15.
 - **The clock is in UTC** until you set a time zone (`timedatectl set-timezone`).
 - **A short power-button press shut Arch down** (systemd's default). With the cable in,
   the phone then came back in **charger mode**, where Ubuntu Touch keeps `/userdata`
