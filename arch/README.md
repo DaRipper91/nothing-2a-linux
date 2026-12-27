@@ -9,8 +9,7 @@
 <p align="center"><em>Sway on the test phone, 2026-12-26: home screen, launcher and keyboard.</em></p>
 
 **Experimental.** Two desktops with touch have run on one test phone, set up partly by hand. Not a
-daily system: no sound, no graphics
-acceleration. Current status and what is left:
+daily system: no graphics acceleration. Current status and what is left:
 [Device-Distro Map](../DEVICE_DISTRO_MAP.md#9-arch-linux-arm).
 
 **Not standalone:** it needs Droidian's boot images. It takes modules from this project's kernel
@@ -27,7 +26,8 @@ package or from the running system.
 | Hyprland | Cannot draw |
 | Wi-Fi | Works: joined a network, and reconnected after a restart |
 | Battery level | Reads a percentage with `setup-battery.sh`; counting down not yet checked |
-| Sound, Bluetooth, modem | Untested |
+| Sound | Speaker works with `setup-sound.sh`; microphone, earpiece and volume keys untested |
+| Bluetooth, modem | Untested |
 
 ## Desktops
 
@@ -192,7 +192,27 @@ ssh root@10.15.19.82 'sh setup-battery.sh'
 Run on the test phone on 2026-12-26: after a restart the battery read 100%, on the cable. Whether
 the number falls correctly on battery has not been checked, so low-battery shutdown stays off.
 
+## Sound
+
+`setup-sound.sh` needs one file that is not in the repository: the patched audio module, built on a
+computer with [`droidian/scripts/34-build-audio.sh`](../droidian/scripts/34-build-audio.sh) against
+the kernel that is installed. The unpatched one **crashes the kernel when playback starts**.
+
+```sh
+scp setup-sound.sh root@10.15.19.82:
+scp "$WORK_ROOT/audio/snd-soc-audiodsp-common.ko" root@10.15.19.82:patched.ko
+ssh root@10.15.19.82 'ALL_PROXY=socks5h://127.0.0.1:1080 sh setup-sound.sh patched.ko yourname'
+```
+
+It installs the module, keeps the sound drivers from loading by themselves, and adds a boot service
+that checks the module, loads the drivers and switches on the speaker route. A crash guard leaves
+sound off if a start with it did not last. PipeWire gets one output, **Speaker**: there is no ALSA
+profile for this card. It adds your user to the `audio` group.
+
+Run on the test phone on 2026-12-26: after a restart a tune played through PipeWire was heard.
+
 ## Sway: a touch desktop on the CPU
+
 
 
 
