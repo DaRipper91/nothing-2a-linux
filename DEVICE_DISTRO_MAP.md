@@ -150,7 +150,7 @@ starting, touch and `adb`). Android is not set up there, so this is not yet a du
 | Sailfish OS | **Lipstick/Silica** (works) | None: it is the system's own shell |
 | Ubuntu Touch | **Lomiri** (works, laggy) | None: it is the system's own shell |
 | FuriOS | **Phosh** (works) | Others |
-| Arch | **KDE Plasma** and SDDM running since 2026-12-26; **Phosh** installed and removed, never seen | GNOME Mobile, Plasma Mobile, Sway-based |
+| Arch | **KDE Plasma** and SDDM running since 2026-12-26; **Sway** with a touch dock and keyboard (works, on the GPU); **Phosh** installed and removed, never seen | GNOME Mobile, Plasma Mobile |
 | Debian | None | GNOME Shell Mobile, Plasma Mobile, Lomiri, Sway |
 | Kali | None | Phosh (NetHunter Pro style), Sway |
 | Mobian | None | Phosh |
