@@ -82,19 +82,36 @@ def memory_file(root=None):
     return (root or core.work_root()) / "phone-system.json"
 
 
-def remember(system, root=None):
+def remember(system, root=None, phone_id=""):
     path = memory_file(root)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"system": system, "when": time.strftime("%Y-%m-%d %H:%M")}))
+    data = {"system": system, "when": time.strftime("%Y-%m-%d %H:%M")}
+    if phone_id:
+        data["phone"] = phone_id
+    path.write_text(json.dumps(data))
 
 
 def forget(root=None):
     memory_file(root).unlink(missing_ok=True)
 
 
-def recall(root=None):
+def connected_phone(mode, run):
+    """The hashed serial of the phone on the cable, or "" where the mode does not give one."""
+    if mode == "android":
+        serial = run(["adb", "get-serialno"]).strip()
+    elif mode == "bootloader":
+        serial = core.fastboot_var("serialno", run(["fastboot", "getvar", "serialno"]))
+    else:
+        return ""
+    return core.phone_id(serial) if serial and serial != "unknown" else ""
+
+
+def recall(root=None, phone_id=""):
     try:
         data = json.loads(memory_file(root).read_text())
+        # What was seen on another phone says nothing about this one.
+        if phone_id and data.get("phone") not in (None, phone_id):
+            return None, ""
         return (data["system"], data["when"]) if data["system"] in SYSTEMS else (None, "")
     except (OSError, ValueError, KeyError):
         return None, ""
@@ -120,9 +137,9 @@ def scan(run=core.run, listening=firstboot.listening, release=read_release, bann
             if len(result["guess"]) == 1:
                 result["system"] = result["guess"][0]
     if result["system"]:
-        remember(result["system"], root)
+        remember(result["system"], root, connected_phone(mode, run))
     elif mode != "several":
-        system, when = recall(root)
+        system, when = recall(root, connected_phone(mode, run))
         # A guess that rules the remembered system out means something else is installed now.
         if system and (not result["guess"] or system in result["guess"]):
             result["system"], result["seen"] = system, when

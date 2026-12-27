@@ -103,8 +103,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert all("needs_files" in m for m in flash.modes(droidian) if any("kernel" in s for s in m["steps"]))
     assert not flash.preflight(droidian, system, root, answering(slot="b"))[0]
     assert not flash.preflight(droidian, system, root, answering(battery="no"))[0]
+    # The same file checks, without a phone: a dry run uses them to say whether a real run is ready.
+    assert flash.check_files(droidian, system, root) == (True, ["The built image matches its checksum."])
+    assert not flash.check_files(droidian, full, root)[0]
     image.write_bytes(b"tampered")
     assert not flash.preflight(droidian, system, root, answering())[0]
+    assert not flash.check_files(droidian, system, root)[0]
 
     log = root / "l"
     assert flash.run_steps([["true"], ["false"], ["true"]], env, log) != 0
@@ -226,6 +230,13 @@ with tempfile.TemporaryDirectory() as tmp:
     found = look_at(state(fast="x\tfastboot\n"))                               # remembered
     assert found["system"] == "sailfish" and found["seen"]
     assert look_at(state(ssh=True), banner="SSH-2.0-OpenSSH_9 Debian-1")["system"] is None
+    # What was seen on one phone is not recalled for another.
+    scan.remember("sailfish", root, core.phone_id("AAA"))
+    assert scan.recall(root, core.phone_id("AAA"))[0] == "sailfish"
+    assert scan.recall(root, core.phone_id("BBB")) == (None, "")
+    assert scan.recall(root)[0] == "sailfish"                          # this phone gives no serial
+    scan.remember("sailfish", root)
+    assert scan.recall(root, core.phone_id("BBB"))[0] == "sailfish"    # older memory names no phone
     droidian_modes = flash.modes(distros[0])
     assert [scan.fit(m, "nothing-os") for m in droidian_modes] == [
         "not suitable", "recommended", "not suitable", ""]

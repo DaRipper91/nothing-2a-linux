@@ -195,14 +195,19 @@ def run_install(distro, mode, dry, system=None):
         core.write_journal({"phone": core.phone_id(serial), "mode": mode.get("id"),
                             "system": system, "stage": "writing"})
         scan.forget()
+        identity = core.phone_id(serial) if serial else ""
     code = flash.run_steps(flash.commands(distro, mode), flash.script_env(dry), log)
     if code != 0:
         return False, [f"Stopped with an error. See {log}"]
     if dry:
+        ready, notes = flash.check_files(distro, mode)
+        if not ready:
+            return False, ["Dry run finished; nothing was written. A real install would stop:",
+                           ""] + notes + ["", f"Log: {log}"]
         return True, [f"Dry run finished; nothing was written. Log: {log}"]
     core.set_stage("written")
     if "leaves" in mode:
-        scan.remember(mode["leaves"])
+        scan.remember(mode["leaves"], phone_id=identity)
     if input("\nRestart the phone now and watch it start? [Y/n] ").strip().lower() != "n":
         subprocess.run(["fastboot", "reboot"])
         return True, follow(distro)
