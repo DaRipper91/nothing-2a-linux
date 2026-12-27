@@ -122,7 +122,21 @@ Retouched terminal preview: terminal error text was cleared for presentation (th
   <a href="arch/README.md"><img src="arch/screenshots/sway-keyboard.png" alt="Arch Linux ARM: terminal with on-screen keyboard" width="220"></a>
 </p>
 
-Arch Linux ARM runs KDE Plasma or Sway with touch on the test phone (2026-12-26), drawn on the CPU and set up partly by hand. Wi-Fi and the speaker work. See the [Arch notes](arch/README.md); the [work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip) predates this.
+Arch Linux ARM boots from slot `a` beside Droidian, with a touch desktop (Sway, or KDE Plasma,
+slowly). On the test phone (2026-12-26):
+
+- **Works:** screen and touch, on-screen keyboard, Wi-Fi, SSH over USB, speaker, earpiece and
+  microphone, volume keys, and a battery percentage.
+- **Missing or unchecked:** no graphics acceleration; no keyboard on the login screen, so it logs
+  in by itself; the earpiece is switched by a command; battery not checked while running down;
+  Bluetooth, mobile data and camera untested.
+- **Not an easy install:** done only on a phone that already had the Droidian dual-boot layout,
+  never from stock. Sound needs a patched audio module built on a computer; **the unpatched one
+  crashes the kernel when playback starts**.
+
+Read the [Arch notes](arch/README.md) before trying it. The
+[work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip)
+predates all of this.
 
 ## Release downloads
 
