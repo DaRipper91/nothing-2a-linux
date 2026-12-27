@@ -21,6 +21,7 @@ tests:
     python3 droidian/scripts/test_restore_device.py
     python3 droidian/scripts/test_firstboot.py
     python3 droidian/scripts/test_sound.py
+    python3 arch/sway/test_ui.py
     cd ubuntu-touch/tweaks && python3 test_aptpick.py
 
 # Rebuild the handbook PDF only when its source changed against origin/main.

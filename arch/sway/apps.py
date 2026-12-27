@@ -4,6 +4,7 @@
 The idea of a touch grid here came from Roman's grid-launcher (github.com/nikoro01/grid-launcher);
 this is a separate program.
 """
+import os
 import re
 
 import gi
@@ -29,9 +30,28 @@ button:active { background-color: #385c84; border-color: #82acd6; }
 """
 
 
-def installed_apps():
+# Helpers and developer tools that come in with other packages. To choose your own list, put one
+# desktop file name per line in HIDDEN_FILE; an empty file shows everything.
+HIDDEN_FILE = os.path.expanduser("~/.config/n2a-apps/hidden")
+CLUTTER = {
+    "footclient.desktop", "foot-server.desktop", "lstopo.desktop",
+    "assistant.desktop", "designer.desktop", "linguist.desktop", "qdbusviewer.desktop",
+    "org.qt-project.qdbusviewer.desktop", "qv4l2.desktop", "qvidcap.desktop",
+    "xgps.desktop", "xgpsspeed.desktop",
+}
+
+
+def hidden_apps(path=HIDDEN_FILE):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return {line.strip() for line in f if line.strip() and not line.startswith("#")}
+    except OSError:
+        return CLUTTER
+
+
+def installed_apps(hidden):
     """One entry per application, hidden ones left out, sorted by name."""
-    apps = [a for a in Gio.AppInfo.get_all() if a.should_show()]
+    apps = [a for a in Gio.AppInfo.get_all() if a.should_show() and a.get_id() not in hidden]
     return sorted(apps, key=lambda a: a.get_display_name().lower())
 
 
@@ -70,7 +90,7 @@ class Grid(Gtk.Window):
         self.flow = Gtk.FlowBox(homogeneous=True, valign=Gtk.Align.START,
                                 selection_mode=Gtk.SelectionMode.NONE,
                                 min_children_per_line=4, max_children_per_line=4)
-        for app in installed_apps():
+        for app in installed_apps(hidden_apps()):
             self.flow.add(self.tile(app))
         self.flow.set_filter_func(self.matches)
         self.search.connect("search-changed", lambda _: self.flow.invalidate_filter())

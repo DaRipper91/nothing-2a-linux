@@ -3,6 +3,7 @@
 
 Opened from the status items in the top bar. Tap outside the panel to close it.
 """
+import shutil
 import subprocess
 
 import gi
@@ -50,6 +51,12 @@ def read_int(path):
         return 0
 
 
+def earpiece_on(amixer_text):
+    """Whether amixer's report of the amplifier profile says anything but item 0, the speaker."""
+    text = amixer_text.rstrip()
+    return ": values=" in text and not text.endswith("values=0")
+
+
 class Panel(Gtk.Window):
     def __init__(self):
         super().__init__()
@@ -88,11 +95,11 @@ class Panel(Gtk.Window):
         box.pack_start(row, False, False, 0)
         self.toggle(row, "Wi-Fi", output("nmcli", "radio", "wifi").strip() == "enabled",
                     lambda on: subprocess.Popen(["nmcli", "radio", "wifi", "on" if on else "off"]))
-        profile = output("amixer", "-c", "0", "cget", "name=TFA Profile")
-        # Item 0 is the speaker profile; anything else here means the earpiece.
-        earpiece = ": values=" in profile and not profile.rstrip().endswith("values=0")
-        self.toggle(row, "Earpiece", earpiece,
-                    lambda on: subprocess.Popen(["n2a-earpiece", "on" if on else "off"]))
+        # Only where setup-sound.sh has been run.
+        if shutil.which("n2a-earpiece"):
+            self.toggle(row, "Earpiece",
+                        earpiece_on(output("amixer", "-c", "0", "cget", "name=TFA Profile")),
+                        lambda on: subprocess.Popen(["n2a-earpiece", "on" if on else "off"]))
 
         row = Gtk.Box(spacing=10, homogeneous=True)
         box.pack_start(row, False, False, 0)

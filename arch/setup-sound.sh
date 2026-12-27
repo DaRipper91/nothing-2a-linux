@@ -13,7 +13,10 @@ MOD=$(modinfo -n snd-soc-audiodsp-common)
 [ "$(modinfo -F vermagic "$NEW")" = "$(modinfo -F vermagic "$MOD")" ] || { echo "that module is for another kernel" >&2; exit 1; }
 STATE=/var/lib/n2a-sound
 mkdir -p $STATE
-if ! cmp -s "$NEW" "$MOD"; then cp "$MOD" $STATE/stock.ko; fi
+# Keep the stock module: not when the installed one is the patched one from an earlier run.
+if ! cmp -s "$NEW" "$MOD" && ! sha256sum -c --status /etc/n2a-sound.enabled 2>/dev/null; then
+    cp "$MOD" $STATE/stock.ko
+fi
 if [ -f $STATE/stock.ko ] && cmp -s "$NEW" $STATE/stock.ko; then echo "that is the unpatched module" >&2; exit 1; fi
 
 pacman -S --noconfirm --needed alsa-utils pipewire pipewire-pulse wireplumber

@@ -1,7 +1,6 @@
 #!/bin/sh
 # Run as root inside the booted Arch system, with internet, after setup-kde.sh. Adds a
-# touch-first Sway desktop drawn entirely on the CPU. STATUS: these settings ran on the
-# test phone, applied by hand; this file has not been run (see README.md).
+# touch-first Sway desktop, drawn on the CPU until setup-gpu.sh is run.
 # Usage: setup-sway.sh USERNAME            installs; choose Sway yourself
 #        AUTOLOGIN=1 setup-sway.sh USERNAME   sign in to Sway at start, no password
 set -eu
@@ -31,6 +30,9 @@ ACTION=="add", SUBSYSTEM=="leds", KERNEL=="lcd-backlight", RUN+="/usr/bin/chgrp 
 RULE
 usermod -aG video "$USERNAME"
 put 644 wob.ini         .config/wob/wob.ini
+GTKCSS="$HOMEDIR/.config/gtk-3.0/gtk.css"
+# Keep a copy of styling that was there before.
+[ ! -f "$GTKCSS" ] || cmp -s "$SRC/gtk.css" "$GTKCSS" || cp -n "$GTKCSS" "$GTKCSS.before-n2a"
 put 644 gtk.css         .config/gtk-3.0/gtk.css
 # Comfortaa (SIL Open Font License, fonts/OFL.txt) is not in the Arch repositories.
 for f in "$SRC"/fonts/*; do
