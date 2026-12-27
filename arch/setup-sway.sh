@@ -24,12 +24,22 @@ put 644 foot.ini    .config/foot/foot.ini
 put 755 toggle-keyboard .local/bin/toggle-keyboard
 put 755 volume          .local/bin/volume
 put 644 wob.ini         .config/wob/wob.ini
+put 644 gtk.css         .config/gtk-3.0/gtk.css
+# Comfortaa (SIL Open Font License, fonts/OFL.txt) is not in the Arch repositories.
+for f in "$SRC"/fonts/*; do
+    install -D -m 644 "$f" "/usr/local/share/fonts/comfortaa/${f##*/}"
+done
+fc-cache -f >/dev/null
 chown -R "$USERNAME:" "$HOMEDIR/.config" "$HOMEDIR/.local"
 
 # The author's icon theme if it is installed, otherwise Papirus.
 ICONS=Papirus-Dark
 [ -d "$HOMEDIR/.local/share/icons/Niflheim-Dusk" ] && ICONS=Niflheim-Dusk
 sed -i "s/@ICONS@/$ICONS/" "$HOMEDIR/.config/sway/config"
+# Likewise the cursor: keep the author's if it is installed.
+CURSOR=X-Steel-violet-teal-cyan-three-runefrost-full
+[ -d "$HOMEDIR/.local/share/icons/$CURSOR" ] ||
+    sed -i "s/$CURSOR/breeze_cursors/" "$HOMEDIR/.config/sway/config"
 
 # No usable GPU: wlroots draws with pixman. The other two are for Qt apps and fonts.
 for v in WLR_RENDERER=pixman WLR_DRM_DEVICES=/dev/dri/card0 WLR_NO_HARDWARE_CURSORS=1 \
