@@ -39,5 +39,14 @@ with tempfile.TemporaryDirectory() as tmp:
     # An empty list is an error, not "nothing to do".
     sums.write_text("")
     assert fetch().returncode != 0
+    # fetch-twrp.sh is the same fetcher aimed at the TWRP release, into $WORK_ROOT.
+    pin = SCRIPT.parent / "twrp-0.1.sha256"
+    assert pin.read_text().split()[1] == "vendor_boot.img"
+    (served / "vendor_boot.img").write_bytes(b"twrp")
+    sums.write_text(f"{hashlib.sha256(b'twrp').hexdigest()}  vendor_boot.img\n")
+    twrp = subprocess.run(["bash", str(SCRIPT.parent / "fetch-twrp.sh")], capture_output=True, text=True, timeout=60,
+                          env={**env, "WORK_ROOT": tmp, "TWRP_URL": env["STOCK_URL"], "TWRP_SUMS": str(sums)})
+    assert twrp.returncode == 0, twrp.stdout + twrp.stderr
+    assert Path(tmp, "downloads/twrp-0.1/vendor_boot.img").read_bytes() == b"twrp"
     server.shutdown()
 print("ok")

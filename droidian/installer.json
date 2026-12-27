@@ -124,6 +124,24 @@
       ]
     },
     {
+      "id": "rescue",
+      "name": "Add TWRP rescue to slot b (untested)",
+      "backup": "warn",
+      "needs_slot": true,
+      "about": "For a phone running Linux from slot a. Writes stock 2.6 startup files and TWRP to slot b and REPLACES anything there: do not use it if a system is on slot b. Keeps your data and slot a. Never run on a phone in this form.",
+      "steps": [
+        [
+          "common/installer/extract-stock.sh"
+        ],
+        [
+          "common/installer/fetch-twrp.sh"
+        ],
+        [
+          "droidian/scripts/46-flash-twrp.sh"
+        ]
+      ]
+    },
+    {
       "id": "stock",
       "name": "Return to stock Nothing OS",
       "backup": "warn",

@@ -178,7 +178,8 @@ def plan(distro):
     for number, step in enumerate(distro["plan"], 1):
         mark = "built" if step["built"] else "NOT BUILT YET"
         lines.append(f"{number}. {step['text']}  [{mark}]")
-    lines += ["", "Writes only to slot A, userdata and, for the stock base, the logical partitions. Never preloader or lk."]
+    lines += ["", "Writes only to slot A, userdata and, for the stock base, the logical partitions; the TWRP rescue "
+                 "option writes slot B's startup files. Never preloader or lk."]
     return lines
 
 
