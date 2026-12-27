@@ -1,5 +1,6 @@
 #!/bin/sh
-# Run as root inside the booted Arch system, with internet. Speaker sound at every start.
+# Run as root inside the booted Arch system, with internet. Speaker, earpiece and microphone
+# at every start.
 # Usage: setup-sound.sh PATCHED_MODULE USERNAME
 # PATCHED_MODULE is snd-soc-audiodsp-common.ko built by droidian/scripts/34-build-audio.sh.
 # Without that patch, starting playback crashes the kernel.
@@ -55,9 +56,29 @@ done
 # Playback 1 to I2S3, which feeds both speaker amplifiers.
 amixer -q -c 0 cset "name=I2S3_CH1 DL1_CH1" 1 || fail "speaker route"
 amixer -q -c 0 cset "name=I2S3_CH2 DL1_CH2" 1 || fail "speaker route"
+# Microphone 2 to Capture 1. The names and values are those in the stock audio_device.xml.
+# A microphone that fails leaves the speaker working.
+for set in "UL1_CH1 ADDA_UL_CH1=1" "UL1_CH2 ADDA_UL_CH2=1" "MISO0_MUX=UL1_CH2" "MISO1_MUX=UL1_CH2" \
+           "ADC_R_Mux=Right Preamplifier" "PGA_R_Mux=AIN2" "DMIC0_MUX=DMIC_DATA1_R" \
+           "DMIC1_MUX=DMIC_DATA1_R" "PGA1 Volume=3" "PGA2 Volume=3" "PGA3 Volume=3"; do
+    amixer -q -c 0 cset "name=${set%%=*}" "${set#*=}" || echo "microphone: could not set ${set%%=*}"
+done
 systemd-run --quiet --on-active=180 rm -f "$FLAG"
 LOADER
 chmod 755 /usr/local/sbin/n2a-sound
+
+cat > /usr/local/bin/n2a-earpiece <<'EAR'
+#!/bin/sh
+# n2a-earpiece on|off -- send sound to the earpiece instead of the speaker. Takes effect when the
+# next sound starts.
+case ${1:-} in
+    on)  chip=1; profile=receiver ;;
+    off) chip=0; profile=speaker ;;
+    *)   echo "usage: n2a-earpiece on|off" >&2; exit 1 ;;
+esac
+amixer -q -c 0 cset name=TFA_CHIP_SELECTOR $chip && amixer -q -c 0 cset "name=TFA Profile" $profile
+EAR
+chmod 755 /usr/local/bin/n2a-earpiece
 
 cat > /etc/systemd/system/n2a-sound.service <<'UNIT'
 [Unit]
@@ -100,6 +121,20 @@ context.objects = [
       node.description = "Speaker"
       media.class      = "Audio/Sink"
       api.alsa.path    = "plughw:0,0"
+      audio.rate       = 48000
+      audio.channels   = 2
+      audio.position   = [ FL FR ]
+    }
+  }
+  {
+    factory = adapter
+    flags = [ nofail ]
+    args = {
+      factory.name     = api.alsa.pcm.source
+      node.name        = "n2a-microphone"
+      node.description = "Microphone"
+      media.class      = "Audio/Source"
+      api.alsa.path    = "plughw:0,11"
       audio.rate       = 48000
       audio.channels   = 2
       audio.position   = [ FL FR ]

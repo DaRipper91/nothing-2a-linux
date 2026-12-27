@@ -440,27 +440,27 @@ Every distro needs these. Do them once on Droidian, then reuse.
   here. Script: `arch/setup-sway.sh`.
 - **Wi-Fi (2026-12-26):** `arch/setup-wifi.sh` was run on the test phone; after a restart the
   drivers loaded and `wlan0` listed networks. The owner joined a network; after another restart it
-  reconnected by itself and reached the internet, with Sway and the dock back up.
+  reconnected by itself and reached the internet, with Sway and the dock back up. The radio needs the
+  phone's NVRAM data first.
 - **Battery (2026-12-26):** `arch/setup-battery.sh` was run on the test phone; after a restart the
   level read 100% where it had read `-1`. It runs Android's `fuelgauged` in a chroot, with `nvcfg`
   read-only. Discharge not checked; low-battery shutdown still off.
 - **Sound (2026-12-26):** `arch/setup-sound.sh` was run on the test phone; after a restart the owner
   heard a tune played through PipeWire on the speaker. Needs the patched audio module from
   `34-build-audio.sh`. In Sway the volume buttons change the level and `wob` shows a bar: Volume Down checked on the
-  phone, the bar seen in a screenshot. Microphone and earpiece untested. The radio needs the
-  phone's NVRAM data first.
+  phone, the bar seen in a screenshot. Earpiece and microphone 2 work (the owner heard both, 2026-12-26).
 - **Clean run (2026-12-26):** a new image from `build-on-computer.sh` and the five `setup-*.sh`
   scripts ran without errors on the test phone; after a restart Sway, sound output, battery and
   Wi-Fi came up, the owner joined a network and heard a tune. The owner reports the dock, keyboard and volume buttons work on that image. The boot partitions were not reflashed.
 - **Boot tries (2026-12-26):** slot `a` ran out after about seven starts and the phone fell back to
   Droidian. `arch/refill-boot-tries.sh` now restores the seven tries a minute after a good start;
   seen working on the test phone.
-- **All steps left:** clean run; login keyboard; microphone and earpiece; check the battery level falls correctly; a plain startup image
+- **All steps left:** a run from a stock phone; login keyboard; automatic earpiece switching; check the battery level falls correctly; a plain startup image
   in `common/` that needs no Android layer; installer; release. No graphics acceleration is expected.
 - **Estimate:** not re-estimated.
 
 - **Also seen:** SSH answers over USB; internet over Wi-Fi or through the computer;
-  microphone, Bluetooth and modem untested. Later work: graphics acceleration, Plasma Mobile or GNOME Mobile.
+  Bluetooth and modem untested. Later work: graphics acceleration, Plasma Mobile or GNOME Mobile.
 
 ### 10. postmarketOS
 
