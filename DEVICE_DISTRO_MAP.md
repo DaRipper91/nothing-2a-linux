@@ -67,7 +67,7 @@ bar; expect them to stay experimental.
 | | Droidian | Ubuntu Touch | Sailfish | FuriOS | Arch |
 |---|---|---|---|---|---|
 | Installs by itself | 🟨 installer, full route run once | 🟥 | 🟥 | 🟥 | 🟥 |
-| Stays selected | 🟩 | 🟨 only if Droidian's image is moved away | 🟩 | 🟥 one boot | 🟨 boot-slot route until the slot runs out of tries |
+| Stays selected | 🟩 | 🟨 only if Droidian's image is moved away | 🟩 | 🟥 one boot | 🟩 boot-slot route, with the boot-tries service |
 | Needs no other distro | 🟩 | 🟥 | 🟥 | 🟥 | 🟥 |
 | Reproducible from the repo | 🟥 | 🟥 | 🟥 | 🟥 | 🟥 |
 
@@ -118,12 +118,12 @@ covers release assets too. The owner does the posting.
 
 | Feature | Droidian | Sailfish | Ubuntu Touch | FuriOS | Arch |
 |---|---|---|---|---|---|
-| Boots | 🟩 | 🟩 | 🟩 | 🟩 one boot | 🟩 one boot |
+| Boots | 🟩 | 🟩 | 🟩 | 🟩 one boot | 🟩 |
 | Screen and graphics chip | 🟩 | 🟩 | 🟨 laggy | 🟩 | 🟨 desktop on the CPU, no acceleration |
 | Touch | 🟨 | 🟩 | 🟩 | 🟩 | 🟩 driver loaded by name |
-| Wi-Fi | 🟩 | 🟩 | 🟩 | 🟩 | ⬜ |
+| Wi-Fi | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
 | SSH over USB | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
-| Sound | 🟨 speaker, earpiece, mic | 🟥 | 🟥 | 🟥 | ⬜ |
+| Sound | 🟨 speaker, earpiece, mic | 🟥 | 🟥 | 🟥 | 🟩 speaker, earpiece, mic |
 | Calls | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
 | Mobile data | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
 | Bluetooth | 🟨 pairs | 🟥 | ⬜ | ⬜ | ⬜ |
@@ -134,7 +134,7 @@ covers release assets too. The owner does the posting.
 | Fingerprint | 🟥 | ⬜ | ⬜ | ⬜ | ⬜ |
 | Vibration | ⬜ | ⬜ | ⬜ | 🟩 very strong | ⬜ |
 | Suspend and wake | 🟨 | ⬜ | ⬜ | ⬜ | ⬜ |
-| Battery level | 🟩 | ⬜ | ⬜ | ⬜ | 🟥 reads -1 |
+| Battery level | 🟩 | ⬜ | ⬜ | ⬜ | 🟨 reads; not checked running down |
 
 Brightness works on Droidian, including the pull-down slider (owner, 2026-12-20), and is untested elsewhere. Flashlight and Glyph lights are untested everywhere. Charging works on Droidian (owner); its behaviour is untested elsewhere.
 
