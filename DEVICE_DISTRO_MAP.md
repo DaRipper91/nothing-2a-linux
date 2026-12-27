@@ -105,8 +105,10 @@ covers release assets too. The owner does the posting.
   `33-build-connsys.sh` are unproven. The published `vendor_boot`
   is the hand-patched one.
 - **Ubuntu Touch:** no rebuilt image with the current overlay has been tried.
-- **Sailfish, FuriOS, Arch:** the scripts record steps done by hand and have not been run
-  start to finish. For Arch, `make-vendor-boot.py` does reproduce the flashed startup image.
+- **Sailfish, FuriOS:** the scripts record steps done by hand and have not been run
+  start to finish.
+- **Arch:** the setup scripts ran on a new image on 2026-12-26 on a phone already set up for it,
+  not from stock. `make-vendor-boot.py` reproduces the flashed startup image.
 - **Fedora container:** neither starting it nor exporting apps has been shown on the phone.
 - A screenshot proves only the screen it shows, not calls, audio, camera, suspend or stability.
 
@@ -423,8 +425,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
 
 - **Stage:** 3. KDE Plasma first seen on the screen 2026-12-26.
 - **Build status:** boots from an image file, either by renaming it (Ubuntu Touch layout) or from
-  slot `a` (Droidian dual-boot layout). The desktop was set up by hand on the second route; the
-  scripts now record those steps and have not been run start to finish. Release `arch-20261214-wip`
+  slot `a` (Droidian dual-boot layout). The scripts for the second route ran on a new image on 2026-12-26 (below). Release `arch-20261214-wip`
   predates this work.
 - **Patch notes:** `video=Writeback-1:d` (the driver's write-back output is reported as a connected
   screen); `upower` takes no action on critical battery; `focaltech_touch` loaded at boot;
@@ -436,7 +437,7 @@ Every distro needs these. Do them once on Droidian, then reuse.
   average sat around 15. Whether the panic seen on 2026-12-13 was this one is not known.
 - **Sway (2026-12-26):** a touch desktop with an on-screen keyboard runs on the CPU (`pixman`
   renderer); seen in screenshots, and the owner reports the touch dock works. Hyprland 0.57.2 cannot create a renderer
-  here. Script: `arch/setup-sway.sh`, not run.
+  here. Script: `arch/setup-sway.sh`.
 - **Wi-Fi (2026-12-26):** `arch/setup-wifi.sh` was run on the test phone; after a restart the
   drivers loaded and `wlan0` listed networks. The owner joined a network; after another restart it
   reconnected by itself and reached the internet, with Sway and the dock back up.
@@ -448,7 +449,13 @@ Every distro needs these. Do them once on Droidian, then reuse.
   `34-build-audio.sh`. In Sway the volume buttons change the level and `wob` shows a bar: Volume Down checked on the
   phone, the bar seen in a screenshot. Microphone and earpiece untested. The radio needs the
   phone's NVRAM data first.
-- **Next step:** run the scripts from a new image and check that they give the same result.
+- **Clean run (2026-12-26):** a new image from `build-on-computer.sh` and the five `setup-*.sh`
+  scripts ran without errors on the test phone; after a restart Sway, sound output, battery and
+  Wi-Fi came up, the owner joined a network and heard a tune. Dock, keyboard and volume buttons not
+  rechecked on that image. The boot partitions were not reflashed.
+- **Retry limit:** slot `a` is never marked successful, so after about seven starts the phone falls
+  back to Droidian. Seen 2026-12-26.
+- **Next step:** make Arch mark its slot successful.
 - **All steps left:** clean run; login keyboard; microphone and earpiece; check the battery level falls correctly; a plain startup image
   in `common/` that needs no Android layer; installer; release. No graphics acceleration is expected.
 - **Estimate:** not re-estimated.
