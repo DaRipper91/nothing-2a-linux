@@ -46,6 +46,36 @@ Each script says in its first lines what else it needs. Copy the whole `fedora` 
 since they install files from it. The GPU library is closed-source and not in this repository.
 `PROXY=socks5h://127.0.0.1:1080` shares the computer's internet, as for Arch.
 
+## Rendered dock and top bar
+
+<p align="center">
+  <img src="screenshots/dock.png" alt="Fedora: the cube desktop with scaled, beaded dock buttons and a scaled top bar" width="240">
+</p>
+
+The six dock buttons and the top bar of the cube desktop are still pictures, rendered in Blender on the
+computer. The phone only displays them. After the Cube step, copy [`art/`](art) to the phone and run,
+as root:
+
+```sh
+python3 apply-dock.py
+python3 apply-topbar.py
+```
+
+Then restart the phone. `apply-dock.py` also removes `~fedora/use-gnome`, so the phone starts the cube
+desktop. The previous files are kept as `waybar.json.before-art` and `style.css.before-topbar` in
+`~fedora/.config/n2a-wayfire`; Sway's files are not changed.
+
+To render the pictures again (Blender 5.3 was used):
+
+```sh
+blender -b -noaudio -P buttons.py -- b-cube.png 400 80 cube    # also: apps term files close keys
+magick b-cube.png -resize 168x168 dock-cube.png
+blender -b -noaudio -P topbar.py -- "$PWD/topbar.png" 1084 84 128
+```
+
+Both were applied to the test phone and checked in a screenshot. Tapping the new buttons has not been
+checked.
+
 ## What works
 
 | | State |

@@ -494,7 +494,9 @@ Every distro needs these. Do them once on Droidian, then reuse.
 - **Testing and bugs:** 2026-12-27/28, one phone. SSH over USB; Sway with `wvkbd` keyboard; Wayfire
   desktop cube on the Mali GPU, turned by faked touches and key presses (seen in screenshots); GNOME
   Shell 51 running on the GPU, screen not looked at. Installing GNOME made the phone power off about
-  30 seconds after each start until `upower` was changed. Battery reads `-1`.
+  30 seconds after each start until `upower` was changed. Battery reads `-1`. 2026-12-28: rendered pictures for the cube
+  desktop's dock and top bar applied ([how](fedora/README.md#rendered-dock-and-top-bar)), seen in a
+  screenshot; button taps not checked.
 - **All steps left:** a run of the scripts on a new image; owner check of touch, cube,
   keyboard and GNOME; Wi-Fi; sound; battery; a login that asks for a password; release.
 - **Container inside Droidian:** still only the unrun `droidian/scripts/50-fedora-distrobox.sh`.
