@@ -1,7 +1,7 @@
 # Device-Distro Map: Nothing Phone (2a)
 
 Where every distro stands, what is patched, what is broken and what is left before a beta.
-**Snapshot: 2026-12-19**, with later entries dated in place (latest 2026-12-26). The goal and the definition of *standalone* and *beta* are in
+**Snapshot: 2026-12-19**, with later entries dated in place (latest 2026-12-28). The goal and the definition of *standalone* and *beta* are in
 [PROJECT_HANDBOOK.md](PROJECT_HANDBOOK.md). Distro READMEs hold the how-to detail.
 **This file is the only place that records status.** Other documents link here.
 
@@ -41,7 +41,7 @@ test phone has no SIM card, so they cannot be tested.
 | 8 | [Ubuntu desktop flavours](#8-ubuntu-desktop-flavours) | Android layer | 0 | Not started | Later |
 | 9 | [Arch](#9-arch-linux-arm) | Plain Linux | 3 | Desktop runs, set up by hand | Proves the plain startup image |
 | 10 | [postmarketOS](#10-postmarketos) | Plain Linux | 0 | Not started | Second on that track |
-| 11 | [Fedora](#11-fedora) | Container first | 1 | Script never run | Container inside Droidian |
+| 11 | [Fedora](#11-fedora) | Plain Linux | 2 | Desktops start, set up by hand | Scripts into the repository |
 | 12 | [Alpine](#12-alpine) | Plain Linux | 0 | Not started | Test system only |
 | 13 | [openSUSE](#13-opensuse) | Plain Linux | 0 | Not started | Later, if asked |
 | 14 | [NixOS](#14-nixos) | Plain Linux | 0 | Not started | Later |
@@ -53,7 +53,7 @@ The numbers in brackets are the distro's number in the overview.
 | Wave | Order |
 |---|---|
 | 1: already boot | Droidian (1), FuriOS (4), Sailfish OS (2), Ubuntu Touch (3) |
-| 2: added on Droidian | Fedora container (11), Debian desktop choices (5), Kali (6) |
+| 2: added on Droidian | Fedora container (11, optional now that Fedora boots by itself), Debian desktop choices (5), Kali (6) |
 | 3: later | Ubuntu desktop flavours (8), Arch (9), Alpine (12), postmarketOS (10), openSUSE (13), NixOS (14) |
 | Skipped | Mobian (7), which duplicates Droidian |
 
@@ -64,12 +64,12 @@ bar; expect them to stay experimental.
 
 ## Standalone status
 
-| | Droidian | Ubuntu Touch | Sailfish | FuriOS | Arch |
-|---|---|---|---|---|---|
-| Installs by itself | 🟨 installer, full route run once | 🟥 | 🟥 | 🟥 | 🟥 |
-| Stays selected | 🟩 | 🟨 only if Droidian's image is moved away | 🟩 | 🟥 one boot | 🟩 boot-slot route, with the boot-tries service |
-| Needs no other distro | 🟩 | 🟥 | 🟥 | 🟥 | 🟥 |
-| Reproducible from the repo | 🟥 | 🟥 | 🟥 | 🟥 | 🟥 |
+| | Droidian | Ubuntu Touch | Sailfish | FuriOS | Arch | Fedora |
+|---|---|---|---|---|---|---|
+| Installs by itself | 🟨 installer, full route run once | 🟥 | 🟥 | 🟥 | 🟥 | 🟥 |
+| Stays selected | 🟩 | 🟨 only if Droidian's image is moved away | 🟩 | 🟥 one boot | 🟩 boot-slot route, with the boot-tries service | 🟩 as Arch |
+| Needs no other distro | 🟩 | 🟥 | 🟥 | 🟥 | 🟥 | 🟥 |
+| Reproducible from the repo | 🟥 | 🟥 | 🟥 | 🟥 | 🟥 | 🟥 |
 
 **What each one borrows**
 
@@ -80,6 +80,7 @@ bar; expect them to stay experimental.
   modules from the running system. Its script no longer reads the parked Droidian image (not yet run).
 - **Arch:** Droidian's boot partitions and, on the boot-slot route, Droidian's volume to hold its
   image. It is built on a computer or in Ubuntu Touch.
+- **Fedora:** the same as Arch's boot-slot route, under the same image file name.
 
 ## Published releases
 
@@ -109,6 +110,8 @@ covers release assets too. The owner does the posting.
   start to finish.
 - **Arch:** the setup scripts ran on a new image on 2026-12-26 on a phone already set up for it,
   not from stock. `make-vendor-boot.py` reproduces the flashed startup image.
+- **Fedora:** the image and setup scripts are not in the repository, and no run from a new
+  image has repeated the setup.
 - **Fedora container:** neither starting it nor exporting apps has been shown on the phone.
 - A screenshot proves only the screen it shows, not calls, audio, camera, suspend or stability.
 
@@ -116,25 +119,25 @@ covers release assets too. The owner does the posting.
 
 🟩 works · 🟨 partly · 🟥 broken · ⬜ untested
 
-| Feature | Droidian | Sailfish | Ubuntu Touch | FuriOS | Arch |
-|---|---|---|---|---|---|
-| Boots | 🟩 | 🟩 | 🟩 | 🟩 one boot | 🟩 |
-| Screen and graphics chip | 🟩 | 🟩 | 🟨 laggy | 🟩 | 🟨 desktop on the GPU, apps on the CPU |
-| Touch | 🟨 | 🟩 | 🟩 | 🟩 | 🟩 driver loaded by name |
-| Wi-Fi | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
-| SSH over USB | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
-| Sound | 🟨 speaker, earpiece, mic | 🟥 | 🟥 | 🟥 | 🟩 speaker, earpiece, mic |
-| Calls | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
-| Mobile data | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ |
-| Bluetooth | 🟨 pairs | 🟥 | ⬜ | ⬜ | ⬜ |
-| Camera photos | 🟩 | 🟩 | ⬜ | ⬜ | ⬜ |
-| Video recording | 🟨 slight lag | 🟥 | ⬜ | ⬜ | ⬜ |
-| Location (GNSS) | ⬜ | 🟥 no fix | ⬜ | ⬜ | ⬜ |
-| Sensors and rotation | 🟥 | 🟥 | ⬜ | 🟥 | ⬜ |
-| Fingerprint | 🟥 | ⬜ | ⬜ | ⬜ | ⬜ |
-| Vibration | ⬜ | ⬜ | ⬜ | 🟩 very strong | ⬜ |
-| Suspend and wake | 🟨 | ⬜ | ⬜ | ⬜ | ⬜ |
-| Battery level | 🟩 | ⬜ | ⬜ | ⬜ | 🟨 reads; not checked running down |
+| Feature | Droidian | Sailfish | Ubuntu Touch | FuriOS | Arch | Fedora |
+|---|---|---|---|---|---|---|
+| Boots | 🟩 | 🟩 | 🟩 | 🟩 one boot | 🟩 | 🟩 |
+| Screen and graphics chip | 🟩 | 🟩 | 🟨 laggy | 🟩 | 🟨 desktop on the GPU, apps on the CPU | 🟨 compositor on the GPU |
+| Touch | 🟨 | 🟩 | 🟩 | 🟩 | 🟩 driver loaded by name | 🟨 not confirmed by the owner |
+| Wi-Fi | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 | ⬜ not set up |
+| SSH over USB | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 | 🟩 |
+| Sound | 🟨 speaker, earpiece, mic | 🟥 | 🟥 | 🟥 | 🟩 speaker, earpiece, mic | ⬜ not set up |
+| Calls | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ | ⬜ |
+| Mobile data | 🟥 | ⬜ | ⬜ | 🟥 | ⬜ | ⬜ |
+| Bluetooth | 🟨 pairs | 🟥 | ⬜ | ⬜ | ⬜ | ⬜ |
+| Camera photos | 🟩 | 🟩 | ⬜ | ⬜ | ⬜ | ⬜ |
+| Video recording | 🟨 slight lag | 🟥 | ⬜ | ⬜ | ⬜ | ⬜ |
+| Location (GNSS) | ⬜ | 🟥 no fix | ⬜ | ⬜ | ⬜ | ⬜ |
+| Sensors and rotation | 🟥 | 🟥 | ⬜ | 🟥 | ⬜ | ⬜ |
+| Fingerprint | 🟥 | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| Vibration | ⬜ | ⬜ | ⬜ | 🟩 very strong | ⬜ | ⬜ |
+| Suspend and wake | 🟨 | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| Battery level | 🟩 | ⬜ | ⬜ | ⬜ | 🟨 reads; not checked running down | 🟥 reads -1 |
 
 Brightness works on Droidian, including the pull-down slider (owner, 2026-12-20), and is untested elsewhere. Flashlight and Glyph lights are untested everywhere. Charging works on Droidian (owner); its behaviour is untested elsewhere.
 
@@ -156,7 +159,7 @@ starting, touch and `adb`). Android is not set up there, so this is not yet a du
 | Mobian | None | Phosh |
 | Ubuntu flavours | None | GNOME, Plasma, Sway |
 | postmarketOS | None | Phosh, Plasma Mobile, Sxmo, GNOME Mobile |
-| Fedora | None | Phosh (host), GNOME, KDE, Sway |
+| Fedora | **Wayfire** with a desktop cube, and **Sway** (both seen in screenshots); **GNOME** 51 starts, screen not looked at | KDE; Phosh |
 | Alpine | None | None planned |
 | openSUSE | None | GNOME, KDE |
 | NixOS | None | GNOME, Plasma |
@@ -168,9 +171,9 @@ run on this phone. X11-only desktops are left out, including XFCE (its Wayland s
 experimental), MATE and Openbox.
 
 **Two graphics paths.** With the Android layer, a compositor must be able to draw through
-libhybris, so "it is Wayland" is not enough. On plain Linux here only Arch's Sway desktop
-uses the graphics chip so far (through Arm's library), so anything else that needs it will be slow
-or not start.
+libhybris, so "it is Wayland" is not enough. On plain Linux here Arch's Sway, and Sway, Wayfire
+and GNOME Shell on Fedora, have used the graphics chip (through Arm's library). Anything not set
+up for it will be slow or not start.
 
 ### Made for phones
 
@@ -193,11 +196,11 @@ These need an on-screen keyboard such as `wvkbd` or `squeekboard`, and gestures 
 |---|---|---|---|
 | Sway | Needs the wlroots libhybris fork | Good candidate, light | |
 | labwc | As Sway | Good candidate, light | Window-based, small on a phone |
-| Wayfire | Already runs under Plasma Mobile on Droidian | Possible | Has a software renderer option that is untested here |
+| Wayfire | Already runs under Plasma Mobile on Droidian | Runs on Fedora on the GPU (2026-12-28) | Has a software renderer option that is untested here |
 | niri | Unknown | Likely slow | Supports touch screens, no touch gestures. An outside tester reports it fails on the Android graphics layer (not seen here) |
 | Noctalia (shell) | Reported to run smoothly on the Phone (2a) by an outside tester (2026-12-20, not seen here) | Unknown | Candidate shell option beside Phosh and Plasma Mobile; ask the tester for the exact setup |
 | Hyprland | Unknown | Poor | Expects a working graphics chip |
-| GNOME desktop | Needs the newer display stack | Likely slow | |
+| GNOME desktop | Needs the newer display stack | GNOME 51 starts on Fedora on the GPU (2026-12-28) | Not looked at or used yet |
 | KDE Plasma desktop | Unknown | Likely slow | Runs on Arch (2026-12-26), slow: no acceleration |
 | COSMIC | Unknown | Likely slow | No phone support found |
 
@@ -482,14 +485,19 @@ Every distro needs these. Do them once on Droidian, then reuse.
 
 ### 11. Fedora
 
-- **Stage:** 1. `droidian/scripts/50-fedora-distrobox.sh` is written and never run.
-- **Build status:** nothing built. **Patch notes:** none.
-- **Testing and bugs:** none. Container apps would be drawn by the processor. Whether the
-  kernel supports containers well enough is unchecked.
-- **Next step:** run the script's dry run, then the real run, on Droidian.
-- **All steps left:** container; app launchers; test. A native Fedora install would follow
-  the plain Linux track.
-- **Estimate:** current step 1–4 h. Container overall 3–8 h; native 30–60 h.
+- **Stage:** 2. Fedora 45 boots by itself from slot `a` and starts a desktop; no Wi-Fi or sound, and
+  touch is not confirmed by the owner. Details: [Fedora notes](fedora/README.md).
+- **Build status:** built by hand on a computer (2026-12-27). Scripts not in the repository. No release.
+- **Patch notes:** as Arch for the startup image and GPU driver; also a preloaded GPU library shim,
+  access to `dma_heap`, a `/vendor` link, and `upower` set to ignore the false empty battery.
+- **Testing and bugs:** 2026-12-27/28, one phone. SSH over USB; Sway with `wvkbd` keyboard; Wayfire
+  desktop cube on the Mali GPU, turned by faked touches and key presses (seen in screenshots); GNOME
+  Shell 51 running on the GPU, screen not looked at. Installing GNOME made the phone power off about
+  30 seconds after each start until `upower` was changed. Battery reads `-1`.
+- **All steps left:** scripts into the repository; a run from a new image; owner check of touch, cube,
+  keyboard and GNOME; Wi-Fi; sound; battery; a login that asks for a password; release.
+- **Container inside Droidian:** still only the unrun `droidian/scripts/50-fedora-distrobox.sh`.
+- **Estimate:** not re-estimated.
 
 ### 12. Alpine
 
