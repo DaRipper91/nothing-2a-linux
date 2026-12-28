@@ -55,7 +55,7 @@ Asked to test Droidian on your own phone? Start with [the testing guide](droidia
 
 ## Core pillars
 
-- **Real device stack, no fantasy layers.** Stock Nothing OS 2.6 vendor (API 33) stays underneath; the Nothing 5.15 GKI kernel carries Halium/Droidian config; Droidian, Ubuntu Touch, Sailfish OS, FuriOS and Arch use rootfs image files on `userdata`. Fedora in distrobox remains an untested optional plan. See [the stack](#stack).
+- **Real device stack, no fantasy layers.** Stock Nothing OS 2.6 vendor (API 33) stays underneath; the Nothing 5.15 GKI kernel carries Halium/Droidian config; Droidian, Ubuntu Touch, Sailfish OS, FuriOS and Arch use rootfs image files on `userdata`. Fedora 45 also boots from slot `a` as an early experiment ([notes](fedora/README.md)); Fedora in distrobox remains an untested optional plan. See [the stack](#stack).
 - **Droidian host scripts default to dry-run.** [`config/pacman.env`](droidian/config/pacman.env) sets `DRY_RUN="${DRY_RUN:-1}"`; [`scripts/lib.sh`](droidian/scripts/lib.sh) makes every `run()` print before it acts, and `confirm()` requires typing `YES` for real destructive actions. Set `DRY_RUN=0` only when you mean it. Exception: `60-build-userdata.sh` has no dry run. It acts at once and deletes the previous images in its output folder.
 - **Droidian’s partition-writing entry points.** [`scripts/40-flash.sh`](droidian/scripts/40-flash.sh) and [`scripts/45-flash-stock.sh`](droidian/scripts/45-flash-stock.sh) provide the guarded kernel/rootfs/restore and stock-flash paths. [`scripts/50-fedora-distrobox.sh`](droidian/scripts/50-fedora-distrobox.sh) runs on the phone and installs packages there; [`scripts/55-device-fixes.sh`](droidian/scripts/55-device-fixes.sh) installs modules and config over SSH on a phone already running Droidian; distro preparation and setup scripts also write image or system files directly; consult their READMEs before running them.
 - **A/B slots treated as a safety system.** Droidian targets `FLASH_SLOT`; OrangeFox recovery (inside `vendor_boot`) stays on `RECOVERY_SLOT`. The kernel flash aborts when `FLASH_SLOT == RECOVERY_SLOT`.
@@ -85,6 +85,12 @@ Asked to test Droidian on your own phone? Start with [the testing guide](droidia
 </p>
 
 ## Screenshots
+
+<p align="center">
+  <a href="assets/linux-distros.mp4"><img src="assets/linux-distros-poster.jpg" alt="Video: six Linux distros on one Nothing Phone (2a)" width="720"></a>
+</p>
+
+<p align="center"><em>Showcase video, one minute: <a href="assets/linux-distros.mp4">six distros on one phone</a>.</em></p>
 
 Captured on a real Nothing Phone (2a). Select a screenshot to view it at full size. Build status and known limitations are listed above.
 
@@ -141,6 +147,18 @@ slowly). On the test phone (2026-12-26):
 Read the [Arch notes](arch/README.md) before trying it. The
 [work-in-progress release](https://github.com/DaRipper91/nothing-2a-linux/releases/tag/arch-20261214-wip)
 predates all of this.
+
+### Fedora
+
+<p align="center">
+  <a href="fedora/README.md"><img src="fedora/screenshots/home.png" alt="Fedora: Wayfire home screen with touch dock on the Nothing Phone (2a)" width="220"></a>
+  <a href="fedora/README.md"><img src="fedora/screenshots/cube.png" alt="Fedora: desktop cube half way through a turn" width="220"></a>
+  <a href="fedora/README.md"><img src="fedora/screenshots/keyboard.png" alt="Fedora: Sway with the on-screen keyboard" width="220"></a>
+</p>
+
+Fedora 45 boots from slot `a` in place of Arch, with a Wayfire desktop cube, Sway, or GNOME. It is
+the newest and least tested system here: no Wi-Fi or sound yet, and its scripts have not been run
+from a clean start. Read the [Fedora notes](fedora/README.md).
 
 ## Release downloads
 

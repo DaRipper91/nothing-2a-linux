@@ -1,0 +1,16 @@
+#!/usr/bin/python3
+# Turn the cube one face by pressing Super+Right inside Wayfire (needs the stipc plugin).
+# wtype cannot do this: it invents its own key codes, so the shortcut never matches.
+import json, os, socket, struct, sys, time
+key = 'KEY_LEFT' if sys.argv[1:] == ['left'] else 'KEY_RIGHT'
+s = socket.socket(socket.AF_UNIX); s.settimeout(5); s.connect(os.environ['WAYFIRE_SOCKET'])
+def read(n):
+    b = b''
+    while len(b) < n: b += s.recv(n - len(b))
+    return b
+for k, down in (('KEY_LEFTMETA', True), (key, True), (key, False), ('KEY_LEFTMETA', False)):
+    m = json.dumps({'method': 'stipc/feed_key', 'data': {'key': k, 'state': down}}).encode()
+    s.sendall(struct.pack('<I', len(m)) + m)
+    r = json.loads(read(struct.unpack('<I', read(4))[0]))
+    if 'error' in r: print(r)
+    time.sleep(0.05)
