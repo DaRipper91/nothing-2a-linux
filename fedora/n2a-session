@@ -1,0 +1,14 @@
+#!/bin/sh
+# Started by greetd. GNOME if ~/use-gnome exists, else Wayfire, else Sway. ~/use-sway forces Sway.
+if [ -e /dev/mali0 ] && [ -e "$HOME/use-gnome" ] && [ -x /usr/local/bin/n2a-gnome ]; then
+    /usr/local/bin/n2a-gnome
+    echo "GNOME ended" >> "$HOME/gnome-fail.log"
+fi
+if [ -e /dev/mali0 ] && [ -x /usr/bin/wayfire ] && [ ! -e "$HOME/use-sway" ]; then
+    env LD_LIBRARY_PATH=/opt/n2a-mali LD_PRELOAD=/opt/n2a-mali/libgbm-shim.so WLR_RENDERER=gles2 \
+        WLR_DRM_DEVICES=/dev/dri/card0 WLR_NO_HARDWARE_CURSORS=1 LANG=en_US.UTF-8 \
+        XDG_CURRENT_DESKTOP=wayfire XDG_SESSION_TYPE=wayland PATH="$HOME/.local/bin:$PATH" \
+        wayfire > "$HOME/wayfire.log" 2>&1 && exit 0
+    echo "Wayfire failed; starting Sway" >> "$HOME/wayfire-fail.log"
+fi
+exec /usr/local/bin/n2a-sway

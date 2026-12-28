@@ -157,8 +157,8 @@ predates all of this.
 </p>
 
 Fedora 45 boots from slot `a` in place of Arch, with a Wayfire desktop cube, Sway, or GNOME. It is
-the newest and least tested system here: no Wi-Fi or sound yet, and the scripts that built it are
-not in the repository. Read the [Fedora notes](fedora/README.md).
+the newest and least tested system here: no Wi-Fi or sound yet, and its scripts have not been run
+from a clean start. Read the [Fedora notes](fedora/README.md).
 
 ## Release downloads
 

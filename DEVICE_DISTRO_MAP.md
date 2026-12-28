@@ -41,7 +41,7 @@ test phone has no SIM card, so they cannot be tested.
 | 8 | [Ubuntu desktop flavours](#8-ubuntu-desktop-flavours) | Android layer | 0 | Not started | Later |
 | 9 | [Arch](#9-arch-linux-arm) | Plain Linux | 3 | Desktop runs, set up by hand | Proves the plain startup image |
 | 10 | [postmarketOS](#10-postmarketos) | Plain Linux | 0 | Not started | Second on that track |
-| 11 | [Fedora](#11-fedora) | Plain Linux | 2 | Desktops start, set up by hand | Scripts into the repository |
+| 11 | [Fedora](#11-fedora) | Plain Linux | 2 | Desktops start, set up by hand | Run the scripts on a new image |
 | 12 | [Alpine](#12-alpine) | Plain Linux | 0 | Not started | Test system only |
 | 13 | [openSUSE](#13-opensuse) | Plain Linux | 0 | Not started | Later, if asked |
 | 14 | [NixOS](#14-nixos) | Plain Linux | 0 | Not started | Later |
@@ -110,8 +110,8 @@ covers release assets too. The owner does the posting.
   start to finish.
 - **Arch:** the setup scripts ran on a new image on 2026-12-26 on a phone already set up for it,
   not from stock. `make-vendor-boot.py` reproduces the flashed startup image.
-- **Fedora:** the image and setup scripts are not in the repository, and no run from a new
-  image has repeated the setup.
+- **Fedora:** the scripts in `fedora/` are a tidied copy of the steps run by hand; they have not
+  been run in that form, and no run from a new image has repeated the setup.
 - **Fedora container:** neither starting it nor exporting apps has been shown on the phone.
 - A screenshot proves only the screen it shows, not calls, audio, camera, suspend or stability.
 
@@ -487,14 +487,15 @@ Every distro needs these. Do them once on Droidian, then reuse.
 
 - **Stage:** 2. Fedora 45 boots by itself from slot `a` and starts a desktop; no Wi-Fi or sound, and
   touch is not confirmed by the owner. Details: [Fedora notes](fedora/README.md).
-- **Build status:** built by hand on a computer (2026-12-27). Scripts not in the repository. No release.
+- **Build status:** built on a computer (2026-12-27). Scripts in [`fedora/`](fedora/README.md), not yet
+  run in their tidied form. No release.
 - **Patch notes:** as Arch for the startup image and GPU driver; also a preloaded GPU library shim,
   access to `dma_heap`, a `/vendor` link, and `upower` set to ignore the false empty battery.
 - **Testing and bugs:** 2026-12-27/28, one phone. SSH over USB; Sway with `wvkbd` keyboard; Wayfire
   desktop cube on the Mali GPU, turned by faked touches and key presses (seen in screenshots); GNOME
   Shell 51 running on the GPU, screen not looked at. Installing GNOME made the phone power off about
   30 seconds after each start until `upower` was changed. Battery reads `-1`.
-- **All steps left:** scripts into the repository; a run from a new image; owner check of touch, cube,
+- **All steps left:** a run of the scripts on a new image; owner check of touch, cube,
   keyboard and GNOME; Wi-Fi; sound; battery; a login that asks for a password; release.
 - **Container inside Droidian:** still only the unrun `droidian/scripts/50-fedora-distrobox.sh`.
 - **Estimate:** not re-estimated.

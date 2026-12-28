@@ -13,8 +13,9 @@
 **Experimental.** Fedora 45 runs as its own system on one test phone, set up by hand. Current
 status: [Device-Distro Map](../DEVICE_DISTRO_MAP.md#11-fedora).
 
-**The build and setup scripts are not in this repository yet**, so you cannot reproduce this from
-here. This page records how it was done and what stopped it on the way.
+**The scripts here are a tidied copy of what was run by hand, and have not been run in this form.**
+Read them first. They act directly as root, with no dry run, and nothing has been tried from a stock
+phone.
 
 ## How it starts
 
@@ -25,6 +26,25 @@ renamed out of the way. Droidian stays on slot `b`.
 
 The image was built on an aarch64 computer from Fedora's repositories, with this project's kernel
 package and the Android system image.
+
+## Building and setting it up
+
+Needs the Droidian dual-boot layout and startup image from
+[Arch's boot-slot route](../arch/README.md#the-boot-slot-route), steps 3 and 4.
+
+| Step | Where | Command |
+|---|---|---|
+| Build the image | aarch64 Fedora computer | `unshare -r --map-auto -m bash build-fedora.sh KEY.pub linux-image-*.deb android-rootfs.img` |
+| Copy it | to the phone | `fedora.img` to `/home/droidian/arch.img` (move an Arch image aside first) |
+| First start | phone | `systemctl disable --now deadman.timer`, then `sh refill-boot-tries.sh --install` from [`arch/`](../arch/refill-boot-tries.sh) |
+| Desktop and keyboard | phone | `sh setup-sway.sh ./sway ./wvkbd-mobintl`, with [`arch/sway`](../arch/sway) |
+| GPU | phone | `sh setup-gpu.sh ./mali libmali.so libgbm-shim.so`, then restart |
+| Cube | phone | `sh setup-cube.sh`, then restart |
+| GNOME (optional) | phone | `sh setup-gnome.sh`, then restart |
+
+Each script says in its first lines what else it needs. Copy the whole `fedora` folder to the phone,
+since they install files from it. The GPU library is closed-source and not in this repository.
+`PROXY=socks5h://127.0.0.1:1080` shares the computer's internet, as for Arch.
 
 ## What works
 

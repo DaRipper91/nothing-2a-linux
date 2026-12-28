@@ -1,0 +1,5 @@
+#!/bin/sh
+# GNOME on the GPU. Returns when GNOME ends, so the caller can fall back.
+export XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_DESKTOP=gnome XDG_SESSION_TYPE=wayland LANG=en_US.UTF-8
+export PATH="$HOME/.local/bin:$PATH"
+gnome-session > "$HOME/gnome.log" 2>&1
