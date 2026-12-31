@@ -1,0 +1,435 @@
+From 7b6c9b6dcfa7ec7ceaa46e6e21c4572ae345c965 Mon Sep 17 00:00:00 2001
+From: DaRipper91 <DaRipper91@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 20:34:36 +0000
+Subject: [PATCH] fbdev: pacman-cmdfb: panel brightness and real sleep over DSI
+
+The screen driver reuses the display LK leaves running and has no panel
+driver behind it, so there is no brightness control and blanking only hides
+our OVL layer while the panel stays awake.
+
+Send MIPI DCS commands the way MediaTek's mtk_dsi.c does from the CPU on
+MT6886: wait for DSI to be idle, load the command queue at 0xd00, set
+CMDQ_SIZE, start, wait for idle, then put LK's one-entry frame command back
+so the refresh worker keeps sending frames.
+
+With that:
+- a backlight device (panel0-backlight, 0-4095) writes DCS 0x51, the
+  brightness command Nothing's RM692H5 panel drivers use (vnx, boe and
+  boe-raydium variants in the 5.15 vendor tree all send the same bytes);
+- fb_blank stops the refresh worker and puts the panel to sleep (0x28,
+  20 ms, 0x10, 100 ms, as the vendor lcm_unprepare does), and unblank wakes
+  it (0x11, 120 ms, 0x29, as the vendor init ends) and restores brightness.
+
+New parameters: panel_sleep (default on) falls back to the old layer-only
+blank, default_brightness (default 2047, 0 = leave LK's level alone).
+
+Select BACKLIGHT_CLASS_DEVICE: arm64 defconfig builds it as a module, and
+this driver is built in.
+
+Untested on the phone.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ drivers/video/fbdev/Kconfig        |   1 +
+ drivers/video/fbdev/pacman-cmdfb.c | 287 +++++++++++++++++++++++++++--
+ 2 files changed, 275 insertions(+), 13 deletions(-)
+
+diff --git a/drivers/video/fbdev/Kconfig b/drivers/video/fbdev/Kconfig
+index 2b7e55099..a0acd05be 100644
+--- a/drivers/video/fbdev/Kconfig
++++ b/drivers/video/fbdev/Kconfig
+@@ -1808,6 +1808,7 @@ config FB_PACMAN_CMD
+ 	bool "Nothing Phone (2a) command-mode panel framebuffer (bring-up)"
+ 	depends on FB=y && ARM64
+ 	select FB_SYSMEM_HELPERS
++	select BACKLIGHT_CLASS_DEVICE
+ 	help
+ 	  Framebuffer on the display pipeline the bootloader leaves running
+ 	  on the Nothing Phone (2a), for a DSI command-mode panel. Periodically
+diff --git a/drivers/video/fbdev/pacman-cmdfb.c b/drivers/video/fbdev/pacman-cmdfb.c
+index a6a963a65..06e790f01 100644
+--- a/drivers/video/fbdev/pacman-cmdfb.c
++++ b/drivers/video/fbdev/pacman-cmdfb.c
+@@ -17,27 +17,65 @@
+  *  - turns off any OVL layer LK left enabled that does not scan out our
+  *    framebuffer: the unlocked-bootloader ("Orange State") warning sits in
+  *    such a layer (ovl0 L1) on top of everything we draw,
+- *  - implements fb_blank by switching our own OVL layer off and on: with no
+- *    layer the OLED panel shows the black background, i.e. its pixels are off.
++ *  - implements fb_blank by switching our own OVL layer off and on and, by
++ *    default, putting the panel to sleep (DCS 0x28 display off + 0x10 sleep
++ *    in) and waking it again (0x11 sleep out + 0x29 display on),
++ *  - registers a backlight device that sets the panel brightness with DCS
++ *    0x51 (12-bit, 0-4095), the same command Nothing's RM692H5 panel drivers
++ *    send (panel-{vnx,boe,boe-raydium}-rm692h5-cmd.c in the 5.15 vendor tree).
++ *
++ * DCS commands go out the way MediaTek's mtk_dsi.c sends them from the CPU:
++ * wait for DSI to be idle, put the packet in the DSI command queue (CMDQ at
++ * 0xd00 on MT6886), set CMDQ_SIZE, start, wait for idle. The command queue
++ * normally holds LK's one-entry "send a frame" command (0x002c3909), so it is
++ * saved at probe and put back after every DCS command.
+  *
+  * Bring-up hack, not meant for upstream as is.
+  */
+ 
++#include <linux/backlight.h>
+ #include <linux/delay.h>
+ #include <linux/fb.h>
+ #include <linux/io.h>
++#include <linux/iopoll.h>
+ #include <linux/mm.h>
+ #include <linux/module.h>
++#include <linux/mutex.h>
+ #include <linux/of.h>
+ #include <linux/of_address.h>
+ #include <linux/platform_device.h>
+ #include <linux/workqueue.h>
++#include <linux/bitfield.h>
++#include <video/mipi_display.h>
+ #include <asm/cacheflush.h>
+ 
+ #define DSI_START		0x00
+ #define DSI_INTSTA		0x0c
++#define DSI_BUSY		BIT(31)
+ #define DSI_MODE_CTRL		0x14
+ 
++/* DSI command queue (MediaTek's mtk_dsi.c, mt6886_dsi_driver_data) */
++#define DSI_CMDQ_SIZE		0x60
++#define CMDQ_SIZE		GENMASK(7, 0)
++#define CMDQ_SIZE_SEL		BIT(15)
++#define CMDQ_PAGE		GENMASK(18, 16)
++#define DSI_CMDQ(n)		(0xd00 + 4 * (n))
++#define CMDQ_SHORT_PACKET	0
++#define CMDQ_LONG_PACKET	2
++#define CMDQ_HSTX		BIT(3)
++#define CMDQ_MAX_ENTRIES	8	/* plenty for the short commands sent here */
++#define DSI_IDLE_TIMEOUT_US	100000
++
++/* MIPI DCS commands, as sent by Nothing's RM692H5 panel drivers */
++#define DCS_EXIT_SLEEP_MODE	0x11
++#define DCS_ENTER_SLEEP_MODE	0x10
++#define DCS_SET_DISPLAY_OFF	0x28
++#define DCS_SET_DISPLAY_ON	0x29
++#define DCS_SET_BRIGHTNESS	0x51
++#define DCS_PAGE_SELECT		0xfe	/* Raydium: 0x00 = user command set */
++
++#define PANEL_MAX_BRIGHTNESS	4095
++
+ #define MUTEX_EN(n)		(0x20 + 0x20 * (n))
+ #define MUTEX_SOF(n)		(0x2c + 0x20 * (n))
+ #define MUTEX_MOD0(n)		(0x30 + 0x20 * (n))
+@@ -53,6 +91,16 @@
+ #define OVL_NUM_LAYERS		4
+ #define OVL_NUM_EXT_LAYERS	3
+ 
++static bool panel_sleep = true;
++module_param(panel_sleep, bool, 0644);
++MODULE_PARM_DESC(panel_sleep,
++		 "Put the panel to sleep on blank, wake it on unblank (default: yes)");
++
++static unsigned int default_brightness = 2047;
++module_param(default_brightness, uint, 0444);
++MODULE_PARM_DESC(default_brightness,
++		 "Brightness set at boot, 0-4095; 0 leaves LK's level alone (default: 2047)");
++
+ static bool hide_lk_layers = true;
+ module_param(hide_lk_layers, bool, 0444);
+ MODULE_PARM_DESC(hide_lk_layers,
+@@ -69,16 +117,26 @@ struct pacman_cmdfb {
+ 	struct fb_info *info;
+ 	struct delayed_work work;
+ 	u32 pseudo_palette[16];
++	/* serialises frame kicks and DCS commands on the DSI command queue */
++	struct mutex lock;
++	bool asleep;		/* panel in sleep mode, refresh stopped */
++	u32 frame_cmdq0;	/* LK's "send a frame" queue entry */
++	u32 frame_cmdq_size;
++	struct backlight_device *bl;
+ 	/* the OVL layer that scans out our framebuffer, for fb_blank */
+ 	void __iomem *fb_ovl;
+ 	unsigned int fb_ovl_reg;
+ 	u32 fb_ovl_bit;
+ };
+ 
+-static void pacman_cmdfb_kick(struct pacman_cmdfb *p)
++/* call with p->lock held */
++static void pacman_cmdfb_kick_locked(struct pacman_cmdfb *p)
+ {
+ 	unsigned long start = (unsigned long)p->vaddr;
+ 
++	if (p->asleep)
++		return;
++
+ 	/* make what the CPU drew visible to the display engine */
+ 	dcache_clean_poc(start, start + p->visible);
+ 
+@@ -88,13 +146,160 @@ static void pacman_cmdfb_kick(struct pacman_cmdfb *p)
+ 	writel(1, p->dsi + DSI_START);
+ }
+ 
++static void pacman_cmdfb_kick(struct pacman_cmdfb *p)
++{
++	mutex_lock(&p->lock);
++	pacman_cmdfb_kick_locked(p);
++	mutex_unlock(&p->lock);
++}
++
+ static void pacman_cmdfb_work(struct work_struct *w)
+ {
+ 	struct pacman_cmdfb *p = container_of(to_delayed_work(w),
+ 					      struct pacman_cmdfb, work);
++	bool asleep;
+ 
+-	pacman_cmdfb_kick(p);
+-	schedule_delayed_work(&p->work, msecs_to_jiffies(REFRESH_MS));
++	mutex_lock(&p->lock);
++	pacman_cmdfb_kick_locked(p);
++	asleep = p->asleep;
++	mutex_unlock(&p->lock);
++
++	if (!asleep)
++		schedule_delayed_work(&p->work, msecs_to_jiffies(REFRESH_MS));
++}
++
++static int pacman_cmdfb_wait_idle(struct pacman_cmdfb *p)
++{
++	u32 val;
++	int ret;
++
++	ret = readl_poll_timeout(p->dsi + DSI_INTSTA, val, !(val & DSI_BUSY),
++				 20, DSI_IDLE_TIMEOUT_US);
++	if (ret)
++		dev_warn(p->dev, "DSI still busy (INTSTA=%08x)\n", val);
++	return ret;
++}
++
++static void pacman_cmdfb_set_cmdq_size(struct pacman_cmdfb *p, u32 size)
++{
++	u32 val = readl(p->dsi + DSI_CMDQ_SIZE);
++
++	val &= ~(CMDQ_SIZE | CMDQ_PAGE);
++	val |= FIELD_PREP(CMDQ_SIZE, size) | CMDQ_SIZE_SEL;
++	writel(val, p->dsi + DSI_CMDQ_SIZE);
++}
++
++/*
++ * Send one DCS write in low-power mode (the panel drivers set
++ * MIPI_DSI_MODE_LPM), then put LK's frame command back. Call with p->lock
++ * held. data[0] is the DCS command, the rest its parameters.
++ */
++static int pacman_cmdfb_dcs_write_locked(struct pacman_cmdfb *p,
++					 const u8 *data, size_t len)
++{
++	u32 entry[CMDQ_MAX_ENTRIES] = { };
++	unsigned int n, i;
++	int ret;
++
++	if (!len || len > 4 * (CMDQ_MAX_ENTRIES - 1))
++		return -EINVAL;
++
++	if (len <= 2) {
++		u8 type = len == 1 ? MIPI_DSI_DCS_SHORT_WRITE :
++				     MIPI_DSI_DCS_SHORT_WRITE_PARAM;
++
++		entry[0] = (len == 2 ? data[1] << 24 : 0) | data[0] << 16 |
++			   type << 8 | CMDQ_SHORT_PACKET;
++		n = 1;
++	} else {
++		entry[0] = len << 16 | MIPI_DSI_DCS_LONG_WRITE << 8 |
++			   CMDQ_LONG_PACKET;
++		for (i = 0; i < len; i++)
++			entry[1 + i / 4] |= data[i] << (8 * (i % 4));
++		n = 1 + DIV_ROUND_UP(len, 4);
++	}
++
++	ret = pacman_cmdfb_wait_idle(p);
++	if (ret)
++		return ret;
++
++	for (i = 0; i < n; i++)
++		writel(entry[i], p->dsi + DSI_CMDQ(i));
++	pacman_cmdfb_set_cmdq_size(p, n);
++	writel(0, p->dsi + DSI_START);
++	writel(1, p->dsi + DSI_START);
++
++	ret = pacman_cmdfb_wait_idle(p);
++
++	/* the next kick must send a frame again, not this command */
++	writel(p->frame_cmdq0, p->dsi + DSI_CMDQ(0));
++	writel(p->frame_cmdq_size, p->dsi + DSI_CMDQ_SIZE);
++	return ret;
++}
++
++#define pacman_cmdfb_dcs_seq(p, ...) ({					\
++	static const u8 d[] = { __VA_ARGS__ };				\
++	pacman_cmdfb_dcs_write_locked(p, d, ARRAY_SIZE(d));		\
++})
++
++/* call with p->lock held */
++static int pacman_cmdfb_set_brightness_locked(struct pacman_cmdfb *p,
++					      unsigned int level)
++{
++	u8 cmd[3] = { DCS_SET_BRIGHTNESS, (level >> 8) & 0x0f, level & 0xff };
++	int ret;
++
++	if (p->asleep)
++		return 0;	/* applied on wake */
++
++	/* make sure the user command page is selected, as the vendor's AOD path does */
++	ret = pacman_cmdfb_dcs_seq(p, DCS_PAGE_SELECT, 0x00);
++	if (ret)
++		return ret;
++	return pacman_cmdfb_dcs_write_locked(p, cmd, sizeof(cmd));
++}
++
++static int pacman_cmdfb_bl_update_status(struct backlight_device *bl)
++{
++	struct pacman_cmdfb *p = bl_get_data(bl);
++	int ret;
++
++	mutex_lock(&p->lock);
++	ret = pacman_cmdfb_set_brightness_locked(p, backlight_get_brightness(bl));
++	mutex_unlock(&p->lock);
++	return ret;
++}
++
++static const struct backlight_ops pacman_cmdfb_bl_ops = {
++	.options	= BL_CORE_SUSPENDRESUME,
++	.update_status	= pacman_cmdfb_bl_update_status,
++};
++
++/* Vendor lcm_unprepare(): 0x28, 20 ms, 0x10, 100 ms. Call with p->lock held. */
++static int pacman_cmdfb_panel_sleep_locked(struct pacman_cmdfb *p)
++{
++	int ret;
++
++	ret = pacman_cmdfb_dcs_seq(p, DCS_SET_DISPLAY_OFF);
++	msleep(20);
++	ret = pacman_cmdfb_dcs_seq(p, DCS_ENTER_SLEEP_MODE) ?: ret;
++	msleep(100);
++	p->asleep = true;
++	return ret;
++}
++
++/* Vendor lcm_panel_init() tail: 0x11, 120 ms, 0x29. Call with p->lock held. */
++static int pacman_cmdfb_panel_wake_locked(struct pacman_cmdfb *p)
++{
++	int ret;
++
++	ret = pacman_cmdfb_dcs_seq(p, DCS_EXIT_SLEEP_MODE, 0x00);
++	msleep(120);
++	ret = pacman_cmdfb_dcs_seq(p, DCS_SET_DISPLAY_ON, 0x00) ?: ret;
++	p->asleep = false;
++	if (p->bl)
++		pacman_cmdfb_set_brightness_locked(p, backlight_get_brightness(p->bl));
++	return ret;
+ }
+ 
+ static int pacman_cmdfb_setcolreg(unsigned int regno, unsigned int red,
+@@ -128,18 +333,48 @@ static int pacman_cmdfb_mmap(struct fb_info *info, struct vm_area_struct *vma)
+ static int pacman_cmdfb_blank(int blank, struct fb_info *info)
+ {
+ 	struct pacman_cmdfb *p = info->par;
++	bool unblank = blank == FB_BLANK_UNBLANK;
++	bool was_asleep;
++	int ret = 0;
+ 	u32 val;
+ 
+-	if (!p->fb_ovl)
++	if (!p->fb_ovl && !panel_sleep)
+ 		return -EINVAL;
+ 
+-	val = readl(p->fb_ovl + p->fb_ovl_reg);
+-	if (blank == FB_BLANK_UNBLANK)
+-		val |= p->fb_ovl_bit;
+-	else
+-		val &= ~p->fb_ovl_bit;
+-	writel(val, p->fb_ovl + p->fb_ovl_reg);
+-	pacman_cmdfb_kick(p);
++	/* stop refreshing before the panel sleeps: it sends no TE then */
++	if (!unblank && panel_sleep)
++		cancel_delayed_work_sync(&p->work);
++
++	mutex_lock(&p->lock);
++	was_asleep = p->asleep;
++
++	if (p->fb_ovl) {
++		val = readl(p->fb_ovl + p->fb_ovl_reg);
++		if (unblank)
++			val |= p->fb_ovl_bit;
++		else
++			val &= ~p->fb_ovl_bit;
++		writel(val, p->fb_ovl + p->fb_ovl_reg);
++	}
++
++	if (unblank && was_asleep) {
++		/* no frame before sleep out: a sleeping panel sends no TE */
++		ret = pacman_cmdfb_panel_wake_locked(p);
++		pacman_cmdfb_kick_locked(p);
++	} else if (!unblank && panel_sleep && !was_asleep) {
++		pacman_cmdfb_kick_locked(p);	/* black frame with the layer off */
++		ret = pacman_cmdfb_panel_sleep_locked(p);
++	} else {
++		pacman_cmdfb_kick_locked(p);
++	}
++	mutex_unlock(&p->lock);
++
++	if (unblank && was_asleep)
++		schedule_delayed_work(&p->work, msecs_to_jiffies(REFRESH_MS));
++
++	if (ret)
++		dev_warn(p->dev, "%s: DCS command failed: %d\n",
++			 unblank ? "wake" : "sleep", ret);
+ 	return 0;
+ }
+ 
+@@ -176,6 +411,11 @@ static void pacman_cmdfb_dump(struct pacman_cmdfb *p)
+ 			p->mutex_id = i;
+ 	}
+ 	dev_info(p->dev, "using mutex %d\n", p->mutex_id);
++
++	p->frame_cmdq0 = readl(p->dsi + DSI_CMDQ(0));
++	p->frame_cmdq_size = readl(p->dsi + DSI_CMDQ_SIZE);
++	dev_info(p->dev, "DSI: CMDQ0=%08x CMDQ_SIZE=%08x (LK's frame command)\n",
++		 p->frame_cmdq0, p->frame_cmdq_size);
+ }
+ 
+ /*
+@@ -263,6 +503,7 @@ static int pacman_cmdfb_probe(struct platform_device *pdev)
+ 	p = info->par;
+ 	p->dev = dev;
+ 	p->info = info;
++	mutex_init(&p->lock);
+ 
+ 	/* regs: 0 = DSI0, 1 = display mutex, 2 = framebuffer */
+ 	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
+@@ -332,6 +573,26 @@ static int pacman_cmdfb_probe(struct platform_device *pdev)
+ 		goto err_work;
+ 	}
+ 
++	{
++		struct backlight_properties props = {
++			.type		= BACKLIGHT_RAW,
++			.max_brightness	= PANEL_MAX_BRIGHTNESS,
++			.brightness	= min_t(unsigned int, default_brightness,
++						       PANEL_MAX_BRIGHTNESS),
++			.scale		= BACKLIGHT_SCALE_NON_LINEAR,
++		};
++
++		/* name it after the panel so userspace (brightnessctl, KDE) finds it */
++		p->bl = devm_backlight_device_register(dev, "panel0-backlight", dev, p,
++						       &pacman_cmdfb_bl_ops, &props);
++		if (IS_ERR(p->bl)) {
++			dev_warn(dev, "no backlight device: %pe\n", p->bl);
++			p->bl = NULL;
++		} else if (default_brightness) {
++			backlight_update_status(p->bl);
++		}
++	}
++
+ 	platform_set_drvdata(pdev, p);
+ 	dev_info(dev, "fb%d: %ux%u stride %u at %pa, refresh every %d ms\n",
+ 		 info->node, width, height, stride, &p->paddr, REFRESH_MS);
+-- 
+2.43.0
+
